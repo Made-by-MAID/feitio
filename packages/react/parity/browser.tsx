@@ -2,7 +2,7 @@
  * The React port in a real browser: the page is rendered on the server, hydrated (with no mismatch),
  * and each behavior the hooks wire is driven as a person would: the Menu with the keyboard, the
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
- * typed word, the FilterField and a StatusOverlay driven by state.
+ * typed word, the FilterField, the Textarea's counter and a StatusOverlay driven by state.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -124,6 +124,17 @@ check(
   'FilterField: filters',
 );
 check((await page.textContent('[data-count="fruits"]')) === '2 / 3', 'FilterField: counts');
+
+// Textarea: the counter follows the text; past the limit it says how many too many, never cutting.
+await page.fill('#post', 'Hello');
+check((await page.textContent('#post-count')) === '5 / 5', 'Textarea: counts');
+await page.fill('#post', 'Hello, world');
+check((await page.textContent('#post-count')) === '7 a mais', 'Textarea: says how many too many');
+check(
+  (await page.getAttribute('#post', 'aria-invalid')) === 'true',
+  'Textarea: invalid past the limit',
+);
+check((await page.inputValue('#post')) === 'Hello, world', 'Textarea: the text was cut');
 
 // StatusOverlay: driven by React state.
 await page.click('#save');

@@ -872,6 +872,16 @@ export const cases: ParityCase[] = [
     component: 'Textarea',
     props: { id: 'ta2', invalid: true, describedBy: 'h', rows: 4, class: 'x' },
   },
+  {
+    id: 'textarea-limit',
+    component: 'Textarea',
+    props: { id: 'ta3', limit: 280, describedBy: 'ta3-hint', rows: 3 },
+  },
+  {
+    id: 'textarea-limit-invalid',
+    component: 'Textarea',
+    props: { id: 'ta4', limit: 10, invalid: true, overLabel: 'too many' },
+  },
   { id: 'time', component: 'TimeInput', props: {} },
   {
     id: 'time-12',

@@ -655,6 +655,19 @@
     border-style: dashed;
     cursor: not-allowed;
   }
+  /* A Textarea's counter, under it at the end; past the limit, in the error color and bold (its words
+     say so too: "7 a mais"). */
+  .feitio-textarea-count {
+    display: block;
+    text-align: end;
+    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-textarea-count[data-over] {
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-error);
+  }
   .feitio-error-message {
     display: inline-flex;
     align-items: center;
