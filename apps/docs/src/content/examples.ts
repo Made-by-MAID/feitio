@@ -1,11 +1,16 @@
 import Anchor from '@feitio/astro/Anchor.astro';
 import Block from '@feitio/astro/Block.astro';
+import Field from '@feitio/astro/Field.astro';
 import Heatmap from '@feitio/astro/Heatmap.astro';
 import Inline from '@feitio/astro/Inline.astro';
 import Masonry from '@feitio/astro/Masonry.astro';
+import Menu from '@feitio/astro/Menu.astro';
+import Nav from '@feitio/astro/Nav.astro';
 import Page from '@feitio/astro/Page.astro';
 import Skeleton from '@feitio/astro/Skeleton.astro';
 import Stack from '@feitio/astro/Stack.astro';
+import Tag from '@feitio/astro/Tag.astro';
+import Textarea from '@feitio/astro/Textarea.astro';
 import type { Locale } from '../i18n/ui.ts';
 import { renderHtml } from '../lib/render.ts';
 import { w } from './components/types.ts';
@@ -313,6 +318,170 @@ export async function liveExamples(
       ),
       'masonry-list': await renderHtml(Masonry, { gap: 3, as: 'ul' }, await areaBlocks(lang, 'li')),
     };
+  if (slug === 'menu')
+    return {
+      'menu-actions': await renderHtml(Menu, {
+        id: 'ex-menu-acoes',
+        label: w('Ações', 'Actions', 'Acciones', 'Actions', 'Aktionen')[lang],
+        size: 'small',
+        sprite,
+        items: [
+          {
+            text: w(
+              'Duplicar este agendamento',
+              'Duplicate this booking',
+              'Duplicar esta cita',
+              'Dupliquer ce rendez-vous',
+              'Diesen Termin duplizieren',
+            )[lang],
+            icon: 'copy',
+          },
+          {
+            text: w(
+              'Mover para amanhã',
+              'Move to tomorrow',
+              'Mover a mañana',
+              'Déplacer à demain',
+              'Auf morgen verschieben',
+            )[lang],
+            icon: 'clock',
+          },
+          {
+            text: w('Apagar', 'Delete', 'Borrar', 'Supprimer', 'Löschen')[lang],
+            icon: 'trash',
+            danger: true,
+          },
+        ],
+      }),
+      'menu-links': await renderHtml(Menu, {
+        id: 'ex-menu-conta',
+        label: w('Conta', 'Account', 'Cuenta', 'Compte', 'Konto')[lang],
+        size: 'small',
+        sprite,
+        items: [
+          {
+            text: w('Perfil', 'Profile', 'Perfil', 'Profil', 'Profil')[lang],
+            href: '#ex-menu-conta',
+            icon: 'person',
+            current: true,
+          },
+          {
+            text: w('Ajustes', 'Settings', 'Ajustes', 'Réglages', 'Einstellungen')[lang],
+            href: '#ex-menu-conta',
+            icon: 'sliders',
+          },
+          {
+            text: w('Sair', 'Sign out', 'Salir', 'Se déconnecter', 'Abmelden')[lang],
+            href: '#ex-menu-conta',
+            icon: 'logout',
+            danger: true,
+          },
+        ],
+      }),
+    };
+  if (slug === 'tag') {
+    const kinds = [
+      w('Novo', 'New', 'Nuevo', 'Nouveau', 'Neu'),
+      w('Mudanças', 'Moves', 'Cambios', 'Changements', 'Änderungen'),
+      w('Agendado', 'Scheduled', 'Programado', 'Planifié', 'Geplant'),
+      w('Publicado', 'Published', 'Publicado', 'Publié', 'Veröffentlicht'),
+    ];
+    let tags = '';
+    for (const kind of kinds) tags += await renderHtml(Tag, { variant: 'plain' }, kind[lang]);
+    return { 'tag-plain': await renderHtml(Inline, { gap: 2 }, tags) };
+  }
+  if (slug === 'textarea')
+    return {
+      'textarea-limit': await renderHtml(
+        Field,
+        {
+          label: w(
+            'Texto do post',
+            'Post text',
+            'Texto del post',
+            'Texte du post',
+            'Text des Beitrags',
+          )[lang],
+          for: 'ex-ta-limit',
+          hint: w(
+            'Até 120 caracteres',
+            'Up to 120 characters',
+            'Hasta 120 caracteres',
+            "Jusqu'à 120 caractères",
+            'Bis zu 120 Zeichen',
+          )[lang],
+          sprite,
+        },
+        await renderHtml(
+          Textarea,
+          {
+            id: 'ex-ta-limit',
+            rows: 3,
+            limit: 120,
+            describedBy: 'ex-ta-limit-hint',
+            overLabel: w('a mais', 'too many', 'de más', 'en trop', 'zu viel')[lang],
+          },
+          w(
+            'A agenda da semana já está no ar.',
+            "This week's schedule is up.",
+            'La agenda de la semana ya está publicada.',
+            "L'agenda de la semaine est en ligne.",
+            'Der Wochenplan ist online.',
+          )[lang],
+        ),
+      ),
+    };
+  if (slug === 'nav') {
+    const items = (counts: boolean) => [
+      {
+        text: w('Início', 'Home', 'Inicio', 'Accueil', 'Start')[lang],
+        href: '#exemplos',
+        icon: 'home',
+        current: true,
+      },
+      {
+        text: w('Revisar', 'Review', 'Revisar', 'Relire', 'Prüfen')[lang],
+        href: '#exemplos',
+        icon: 'list',
+        ...(counts && {
+          count: 4,
+          countLabel: w('4 a revisar', '4 waiting', '4 por revisar', '4 en attente', '4 warten')[
+            lang
+          ],
+        }),
+      },
+      {
+        text: w('Agenda', 'Calendar', 'Agenda', 'Agenda', 'Kalender')[lang],
+        href: '#exemplos',
+        icon: 'calendar',
+      },
+    ];
+    return {
+      'nav-count': await renderHtml(Nav, {
+        label: w(
+          'Exemplo com contagem',
+          'Example with a count',
+          'Ejemplo con recuento',
+          'Exemple avec un compte',
+          'Beispiel mit Anzahl',
+        )[lang],
+        groups: [{ items: items(true) }],
+        sprite,
+      }),
+      'nav-rail': await renderHtml(Nav, {
+        label: w(
+          'Exemplo de trilho',
+          'Rail example',
+          'Ejemplo de riel',
+          'Exemple de rail',
+          'Beispiel einer Leiste',
+        )[lang],
+        collapsed: true,
+        groups: [{ items: items(true) }],
+        sprite,
+      }),
+    };
+  }
   if (slug === 'page') {
     const back = [{ text: w('Início', 'Home', 'Inicio', 'Accueil', 'Start')[lang], href: '#' }];
     const part = (text: string) => renderHtml(Block, {}, `<p>${text}</p>`);
@@ -342,6 +511,26 @@ export async function liveExamples(
           level: 3,
         },
         await parts(),
+      ),
+      'page-back': await renderHtml(
+        Page,
+        {
+          as: 'div',
+          level: 3,
+          title: w(
+            'A agenda da semana',
+            "This week's schedule",
+            'La agenda de la semana',
+            "L'agenda de la semaine",
+            'Der Wochenplan',
+          )[lang],
+          back: {
+            href: '#exemplos',
+            label: w('Posts', 'Posts', 'Posts', 'Posts', 'Beiträge')[lang],
+          },
+          sprite,
+        },
+        await part('1'),
       ),
       'page-detail': await renderHtml(
         Page,

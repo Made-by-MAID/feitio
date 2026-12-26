@@ -470,6 +470,38 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// Textarea with a limit, on its page: the counter follows the typing and, past the limit, says how many
+// too many and marks the field invalid, without cutting the text. Tag: the plain one has no icon.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'textarea limit');
+  await page.goto(`${origin}/en/components/textarea/`);
+  const field = page.locator('#ex-ta-limit');
+  const long = 'x'.repeat(127);
+  await field.fill('Hello');
+  check(
+    (await page.locator('#ex-ta-limit-count').textContent()) === '5 / 120',
+    'textarea limit: the counter did not follow',
+  );
+  await field.fill(long);
+  check(
+    (await page.locator('#ex-ta-limit-count').textContent()) === '7 too many',
+    `textarea limit: past it, the counter says "${await page.locator('#ex-ta-limit-count').textContent()}"`,
+  );
+  check(
+    (await field.getAttribute('aria-invalid')) === 'true',
+    'textarea limit: not invalid past it',
+  );
+  check((await field.inputValue()) === long, 'textarea limit: the text was cut');
+  await page.goto(`${origin}/en/components/tag/`);
+  check(
+    (await page.locator('.feitio-example .feitio-tag[data-variant="plain"]').count()) === 4 &&
+      (await page.locator('.feitio-example .feitio-tag[data-variant="plain"] svg').count()) === 0,
+    'tag: the plain examples are missing or carry an icon',
+  );
+  await page.close();
+}
+
 // Forms: the Switch says its state, AM/PM swaps once per click, the SegmentedControl marks its choice,
 // the FilterField filters and counts, and the playground re-renders with its controls.
 {
