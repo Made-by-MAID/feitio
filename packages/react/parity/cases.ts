@@ -648,6 +648,53 @@ export const cases: ParityCase[] = [
   },
   { id: 'nav', component: 'Nav', props: { groups: nav } },
   { id: 'nav-label', component: 'Nav', props: { groups: nav, label: 'Produto', sprite: '/s.svg' } },
+  {
+    id: 'nav-count',
+    component: 'Nav',
+    props: {
+      label: 'MAID',
+      groups: [
+        {
+          title: 'Posts',
+          items: [
+            {
+              text: 'Revisar',
+              href: '#revisar',
+              icon: 'list',
+              count: 4,
+              countLabel: '4 a revisar',
+            },
+            { text: 'Agenda', href: '#agenda', icon: 'calendar', count: 0, current: true },
+            { text: 'Ideias', href: '#ideias', icon: 'idea' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'nav-rail',
+    component: 'Nav',
+    props: {
+      label: 'MAID',
+      collapsed: true,
+      groups: [
+        {
+          title: 'Posts',
+          items: [
+            { text: 'Início', href: '#inicio', icon: 'home', current: true },
+            {
+              text: 'Revisar',
+              href: '#revisar',
+              icon: 'list',
+              count: 12,
+              countLabel: '12 a revisar',
+            },
+            { text: 'Agenda', href: '#agenda', icon: 'calendar' },
+          ],
+        },
+      ],
+    },
+  },
   { id: 'notice', component: 'Notice', props: { title: 'Atenção' } },
   {
     id: 'notice-text',

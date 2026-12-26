@@ -1708,6 +1708,10 @@
          banner, or as an example inside a page, set --feitio-app-min (the window less the banner, auto). */
       min-block-size: var(--feitio-app-min, 100dvh);
     }
+    /* A collapsed Nav (a rail) makes the navigation column as narrow as it is. */
+    .feitio-app:has(.feitio-app-nav .feitio-nav[data-collapsed]) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
     .feitio-app-header {
       position: static;
       padding: var(--feitio-space-3) var(--feitio-space-5);
@@ -1993,6 +1997,60 @@
     inline-size: 1.1em;
     block-size: 1.1em;
     flex: none;
+  }
+  /* A count: what waits there, in ink at the end of the item. Its words are for a screen reader. */
+  .feitio-nav .count {
+    margin-inline-start: auto;
+    min-inline-size: 1.6em;
+    padding: 0 var(--feitio-space-1);
+    border-radius: var(--feitio-radius);
+    font-weight: var(--feitio-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--feitio-color-surface-top);
+    background: var(--feitio-color-text);
+  }
+  /* Collapsed: a rail of icons. The text stays each link's name and shows beside it, on lifted paper,
+     on hover and focus; the count sits on the icon's corner; the group titles go. */
+  .feitio-nav[data-collapsed] {
+    justify-items: center;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-nav[data-collapsed] .group-title {
+    display: none;
+  }
+  .feitio-nav[data-collapsed] a:has(> .feitio-icon) {
+    position: relative;
+    justify-content: center;
+    inline-size: 40px;
+    padding: 0;
+  }
+  .feitio-nav[data-collapsed] a:has(> .feitio-icon) > .text {
+    position: absolute;
+    inset-inline-start: calc(100% + var(--feitio-space-2));
+    z-index: 3;
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    white-space: nowrap;
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .feitio-nav[data-collapsed] a:hover > .text,
+  .feitio-nav[data-collapsed] a:focus-visible > .text {
+    clip-path: none;
+  }
+  .feitio-nav[data-collapsed] a:has(> .feitio-icon) > .count {
+    position: absolute;
+    inset-block-start: -0.35em;
+    inset-inline-end: -0.35em;
+    min-inline-size: 1.4em;
+    padding: 0 0.2em;
+    font-size: 0.8em;
   }
 
   /* Breadcrumbs: o caminho até aqui; a página atual é a última e não é link. */

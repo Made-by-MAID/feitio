@@ -421,6 +421,55 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// Nav: a count is read with its words; collapsed, a rail of icons whose links keep their text as
+// their name, shown beside them on focus. Page: one link back above the title, in place of the trail.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'nav rail');
+  await page.goto(`${origin}/fixture?ids=nav-count,nav-rail,page-back&mode=light`);
+  const count = page.locator('[data-case="nav-count"]');
+  check(
+    (await count.getByRole('link', { name: 'Revisar 4 a revisar' }).count()) === 1,
+    'nav: the count is not read with its words',
+  );
+  const rail = page.locator('[data-case="nav-rail"]');
+  check(
+    (await rail.getByRole('link', { name: 'Revisar 12 a revisar' }).count()) === 1,
+    'nav rail: a link lost its name',
+  );
+  const shown = async (): Promise<number> =>
+    rail.locator('a[href="#revisar"] > .text').evaluate((t) => t.getBoundingClientRect().width);
+  const before = await rail
+    .locator('a[href="#revisar"] > .text')
+    .evaluate((t) => getComputedStyle(t).clipPath);
+  check(before.startsWith('inset(50%'), `nav rail: the text shows before focus (${before})`);
+  check(
+    (await rail.locator('.group-title').evaluate((t) => getComputedStyle(t).display)) === 'none',
+    'nav rail: the group title still shows',
+  );
+  const width = await rail.locator('.feitio-nav').evaluate((n) => n.getBoundingClientRect().width);
+  check(width <= 48, `nav rail: ${width}px wide, not a rail`);
+  await rail.locator('a[href="#revisar"]').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  check(
+    (await rail
+      .locator('a[href="#revisar"] > .text')
+      .evaluate((t) => getComputedStyle(t).clipPath)) === 'none' && (await shown()) > 0,
+    'nav rail: the text does not show on focus',
+  );
+  const back = page.locator('[data-case="page-back"] .feitio-page-header');
+  check(
+    (await back.getByRole('link', { name: 'Posts' }).getAttribute('href')) === '/posts/',
+    'page: no link back',
+  );
+  check(
+    (await back.locator('.feitio-breadcrumbs').count()) === 0,
+    'page: the trail shows beside the link back',
+  );
+  await page.close();
+}
+
 // Forms: the Switch says its state, AM/PM swaps once per click, the SegmentedControl marks its choice,
 // the FilterField filters and counts, and the playground re-renders with its controls.
 {
