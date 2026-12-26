@@ -374,6 +374,53 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// Menu items keep their words on one line, actions as links, and the list grows to fit them: an
+// action item (a button) once laid its text in the icon's narrow column, one word per line. A danger
+// item is in the error color, after a line.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'menu items');
+  await page.goto(`${origin}/fixture?ids=menu,menu-actions-long&mode=light`);
+  const lines = (await page.evaluate(`(() => {
+    // One at a time: opening a popover closes the other.
+    return [...document.querySelectorAll('.feitio-menu-list')].flatMap((list) => {
+      list.showPopover();
+      const lines = [...list.querySelectorAll('li > a, li > button')].map((item) => {
+        const range = document.createRange();
+        range.selectNodeContents(item.querySelector('span') ?? item);
+        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+        return [item.textContent.trim(), tops.size, list.scrollWidth <= list.clientWidth];
+      });
+      list.hidePopover();
+      return lines;
+    });
+  })()`)) as [string, number, boolean][];
+  check(lines.length === 5, `menu items: ${lines.length} items instead of 5`);
+  for (const [text, count, fits] of lines) {
+    check(count === 1, `menu items: "${text}" takes ${count} lines`);
+    check(fits, `menu items: the list does not fit "${text}"`);
+  }
+  const danger = (await page.evaluate(`(() => {
+    const list = document.querySelector('[data-case="menu-actions-long"] .feitio-menu-list');
+    list.showPopover();
+    const item = list.querySelector('[data-variant="danger"]');
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--feitio-color-error)';
+    list.append(probe);
+    const error = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      same: getComputedStyle(item).color === error,
+      line: getComputedStyle(item.parentElement).borderTopStyle,
+      icons: list.querySelectorAll('.feitio-icon').length,
+    };
+  })()`)) as { same: boolean; line: string; icons: number };
+  check(danger.same, 'menu items: the danger item is not in the error color');
+  check(danger.line === 'solid', 'menu items: no line before the danger item');
+  check(danger.icons === 3, `menu items: ${danger.icons} icons instead of 3`);
+  await page.close();
+}
+
 // Forms: the Switch says its state, AM/PM swaps once per click, the SegmentedControl marks its choice,
 // the FilterField filters and counts, and the playground re-renders with its controls.
 {

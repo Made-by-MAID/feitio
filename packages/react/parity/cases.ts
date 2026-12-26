@@ -603,6 +603,33 @@ export const cases: ParityCase[] = [
     component: 'Menu',
     props: { id: 'm', label: 'Ações', items: [{ text: 'Duplicar' }, { text: 'Apagar' }] },
   },
+  {
+    id: 'menu-actions-long',
+    component: 'Menu',
+    props: {
+      id: 'm2',
+      label: '⋯',
+      size: 'small',
+      items: [
+        { text: 'Duplicar este agendamento', icon: 'copy' },
+        { text: 'Mover para amanhã', icon: 'clock' },
+        { text: 'Apagar', icon: 'trash', danger: true },
+      ],
+    },
+  },
+  {
+    id: 'menu-links-icons',
+    component: 'Menu',
+    props: {
+      id: 'm3',
+      label: 'Conta',
+      items: [
+        { text: 'Perfil', href: '/perfil/', icon: 'person', current: true },
+        { text: 'Ajustes', href: '/ajustes/', icon: 'sliders' },
+        { text: 'Sair', href: '/sair/', icon: 'logout', danger: true },
+      ],
+    },
+  },
   { id: 'nav', component: 'Nav', props: { groups: nav } },
   { id: 'nav-label', component: 'Nav', props: { groups: nav, label: 'Produto', sprite: '/s.svg' } },
   { id: 'notice', component: 'Notice', props: { title: 'Atenção' } },

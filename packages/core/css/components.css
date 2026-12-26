@@ -497,7 +497,9 @@
   }
 
   /* Menu: a button with a short list under it, lifted paper that arrives as placed paper. The
-     current item carries the check; the list never passes the window (the script places it). */
+     current item carries the check, any other its icon; words stay on one line and the list grows
+     to fit them, never past the window (the script places it). A danger item is in the error color,
+     after a line. */
   .feitio-menu-list {
     position: fixed;
     inset: auto;
@@ -534,9 +536,11 @@
     border-radius: var(--feitio-radius);
     cursor: pointer;
   }
+  /* The words, in the second column: a button's text once fell in the icon's, one word a line. */
   .feitio-menu-list a > span,
-  .feitio-menu-list button {
+  .feitio-menu-list button > span {
     grid-column: 2;
+    white-space: nowrap;
   }
   .feitio-menu-list a:hover,
   .feitio-menu-list button:hover,
@@ -548,6 +552,20 @@
   }
   .feitio-menu-list a[aria-current="true"] {
     font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-menu-list [data-variant="danger"],
+  .feitio-menu-list [data-variant="danger"]:hover,
+  .feitio-menu-list [data-variant="danger"]:focus-visible {
+    color: var(--feitio-color-error);
+  }
+  .feitio-menu-list [data-variant="danger"]:hover,
+  .feitio-menu-list [data-variant="danger"]:focus-visible {
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-menu-list li:not(:has(> [data-variant="danger"])) + li:has(> [data-variant="danger"]) {
+    margin-block-start: var(--feitio-space-1);
+    padding-block-start: var(--feitio-space-1);
+    border-block-start: var(--feitio-border-width) solid var(--feitio-color-line);
   }
   .feitio-menu .feitio-menu-list .feitio-icon {
     grid-column: 1;
