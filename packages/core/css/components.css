@@ -2026,6 +2026,13 @@
     inline-size: 40px;
     padding: 0;
   }
+  /* A page's reset (svg { max-width: 100% }) would squeeze the icon in the rail's shrink-to-fit
+     columns: it keeps its size. */
+  .feitio-nav[data-collapsed] a > .feitio-icon {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    max-inline-size: none;
+  }
   .feitio-nav[data-collapsed] a:has(> .feitio-icon) > .text {
     position: absolute;
     inset-inline-start: calc(100% + var(--feitio-space-2));
