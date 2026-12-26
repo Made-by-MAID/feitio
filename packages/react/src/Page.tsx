@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Breadcrumbs } from './Breadcrumbs.tsx';
+import { Icon } from './Icon.tsx';
 
 export interface PageProps {
   layout?: 'dashboard' | 'sections' | 'detail' | 'board';
@@ -11,6 +12,8 @@ export interface PageProps {
   trail?: { text: string; href: string }[];
   /** The name of the way back, for a screen reader (Breadcrumbs' own by default). */
   trailLabel?: string;
+  /** One link back above the title ("← Agenda"), for a page one step deep; it takes the trail's place. */
+  back?: { href: string; label: string };
   /** The name of the detail's summary, for a screen reader. */
   asideLabel?: string;
   sprite?: string;
@@ -34,6 +37,7 @@ export function Page({
   lede,
   trail = [],
   trailLabel,
+  back,
   asideLabel = 'Resumo',
   sprite,
   as: Tag = 'main',
@@ -55,8 +59,15 @@ export function Page({
       data-width={layout === 'detail' && width === 'full' ? 'full' : undefined}
     >
       <header className="feitio-page-header">
-        {trail.length > 0 && (
-          <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />
+        {back ? (
+          <a className="back" href={back.href}>
+            <Icon name="arrow-left" sprite={sprite} />
+            <span>{back.label}</span>
+          </a>
+        ) : (
+          trail.length > 0 && (
+            <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />
+          )
         )}
         <Title>{title}</Title>
         {lede && <p className="lede">{lede}</p>}

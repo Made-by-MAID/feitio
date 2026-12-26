@@ -1776,6 +1776,27 @@
   .feitio-page-header :is(h1, h2, h3, h4) {
     margin: 0;
   }
+  /* The one link back, above the title: the arrow and the place it goes to. */
+  .feitio-page-header > .back {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+    min-block-size: var(--feitio-control-min-size-small);
+    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-accent-strong);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .feitio-page-header > .back:hover {
+    text-decoration-thickness: calc(var(--feitio-border-width) * 2);
+  }
+  .feitio-page-header > .back .feitio-icon {
+    inline-size: 1em;
+    block-size: 1em;
+    flex: none;
+  }
   .feitio-page-header .lede {
     margin: 0;
     max-inline-size: var(--feitio-measure-reading);

@@ -258,6 +258,16 @@ export const cases: ParityCase[] = [
     slots: { default: 'Checks', aside: 'Index' },
   },
   {
+    id: 'page-back',
+    component: 'Page',
+    props: {
+      title: 'Um post',
+      back: { href: '/posts/', label: 'Posts' },
+      trail: [{ text: 'MAID', href: '/' }],
+    },
+    slots: { default: 'The post' },
+  },
+  {
     id: 'page-detail-alone',
     component: 'Page',
     props: { layout: 'detail', title: 'A post' },

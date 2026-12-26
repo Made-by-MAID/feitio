@@ -1,12 +1,13 @@
 ---
 /**
- * Page: a page's frame inside an AppShell, its header (the way back when deep, the title, the sentence
- * under it) and its content in one of four layouts. dashboard: the top of an app, the whole width, no way
+ * Page: a page's frame inside an AppShell, its header (the way back when deep: the trail, or one
+ * "← back" link; the title, the sentence under it) and its content in one of four layouts. dashboard: the top of an app, the whole width, no way
  * back. sections: parts one under the other, in the middle of a wide screen. detail: the thing in a reading
  * column and its summary beside it (above it on a phone), or the whole width with width="full" for long
  * lines. board: one wide piece (a Kanban, a big table). A screen that fits none is a new layout.
  */
 import Breadcrumbs from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   layout?: 'dashboard' | 'sections' | 'detail' | 'board';
@@ -18,6 +19,8 @@ interface Props {
   trail?: { text: string; href: string }[];
   /** The name of the way back, for a screen reader (Breadcrumbs' own by default). */
   trailLabel?: string;
+  /** One link back above the title ("← Agenda"), for a page one step deep; it takes the trail's place. */
+  back?: { href: string; label: string };
   /** The name of the detail's summary, for a screen reader. The aside slot is the detail's only: other layouts drop it. */
   asideLabel?: string;
   sprite?: string;
@@ -33,6 +36,7 @@ const {
   lede,
   trail = [],
   trailLabel,
+  back,
   asideLabel = 'Resumo',
   sprite,
   as: Tag = 'main',
@@ -43,4 +47,4 @@ const Title = Tag === 'main' ? 'h1' : `h${level}`;
 const aside =
   layout === 'detail' && Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
 ---
-<Tag class="feitio-page" data-layout={layout} data-width={layout === 'detail' && width === 'full' ? 'full' : undefined}><header class="feitio-page-header">{trail.length > 0 && <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />}<Title>{title}</Title>{lede && <p class="lede">{lede}</p>}</header>{layout === 'detail' ? <div class="feitio-page-detail">{aside && <aside class="aside" aria-label={asideLabel} set:html={aside} />}<div class="main"><slot /></div></div> : <slot />}</Tag>
+<Tag class="feitio-page" data-layout={layout} data-width={layout === 'detail' && width === 'full' ? 'full' : undefined}><header class="feitio-page-header">{back ? <a class="back" href={back.href}><Icon name="arrow-left" sprite={sprite} /><span>{back.label}</span></a> : trail.length > 0 && <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />}<Title>{title}</Title>{lede && <p class="lede">{lede}</p>}</header>{layout === 'detail' ? <div class="feitio-page-detail">{aside && <aside class="aside" aria-label={asideLabel} set:html={aside} />}<div class="main"><slot /></div></div> : <slot />}</Tag>
