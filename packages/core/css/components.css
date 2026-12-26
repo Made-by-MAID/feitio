@@ -373,6 +373,14 @@
     padding-block: var(--feitio-inset-word-block);
     font-weight: var(--feitio-font-weight-medium);
   }
+  /* Plain: a kind, not a status ("New", "Scheduled"). A word on a ground: no icon, no line and a
+     lighter weight, so it never reads as a status that lost its icon. */
+  .feitio-tag[data-variant="plain"] {
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+    border-color: transparent;
+  }
   .feitio-tag .feitio-icon {
     inline-size: 1.05em;
     block-size: 1.05em;

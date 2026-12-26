@@ -43,6 +43,12 @@ function glyphCases(word: string, n: number): ParityCase[] {
       slots: { default: word },
     },
     {
+      id: `glyph-${n}-tag-plain`,
+      component: 'Tag',
+      props: { variant: 'plain' },
+      slots: { default: word },
+    },
+    {
       id: `glyph-${n}-tag-small`,
       component: 'Tag',
       props: { size: 'small' },
@@ -821,6 +827,18 @@ export const cases: ParityCase[] = [
     component: 'Tag',
     props: { status: 'error', size: 'small' },
     slots: { default: 'Falhou' },
+  },
+  {
+    id: 'tag-plain',
+    component: 'Tag',
+    props: { variant: 'plain', status: 'ok' },
+    slots: { default: 'Agendado' },
+  },
+  {
+    id: 'tag-plain-small',
+    component: 'Tag',
+    props: { variant: 'plain', size: 'small' },
+    slots: { default: 'Novo' },
   },
   {
     id: 'task-list',
