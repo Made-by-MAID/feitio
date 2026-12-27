@@ -2463,3 +2463,21 @@
   gap: var(--feitio-space-3);
   inline-size: 100%;
 }
+/* The Memory demos: the editor and the graph take the whole width of their example. */
+.live > .feitio-markdown-editor,
+.live > .feitio-graph,
+.live > [data-demo-graph] {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+[data-demo-graph] {
+  display: grid;
+  gap: var(--feitio-space-2);
+}
+.demo-graph-panel {
+  margin: 0;
+  padding: var(--feitio-space-2) var(--feitio-space-3);
+  font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+  background: var(--feitio-color-surface-raised);
+  border-radius: var(--feitio-radius);
+}

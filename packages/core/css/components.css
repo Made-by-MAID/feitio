@@ -3131,6 +3131,345 @@
     color: var(--feitio-color-text-soft);
   }
 
+  /* MarkdownEditor: a note written as the file it is. The source in monospace over a layer that
+     draws only the wavy wine line under a link to no note; Write, Preview, or both side by side on a
+     wide screen. The list of notes opens under the caret. */
+  .feitio-markdown-editor {
+    position: relative;
+    display: grid;
+    inline-size: 100%;
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-markdown-editor [hidden] {
+    display: none;
+  }
+  .feitio-markdown-editor .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-1) var(--feitio-space-2);
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    background: var(--feitio-color-surface-raised);
+    border-bottom: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-start-start-radius: var(--feitio-radius-top-left);
+    border-start-end-radius: var(--feitio-radius-top-right);
+  }
+  .feitio-markdown-editor .views {
+    display: flex;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-markdown-editor .views button {
+    min-block-size: var(--feitio-control-min-size-small);
+    padding: 0 var(--feitio-space-2);
+    font: inherit;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-markdown-editor .views button:hover {
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-markdown-editor .views button[aria-pressed="true"] {
+    background: var(--feitio-color-surface-top);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-markdown-editor .views button:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  /* Side by side only on a wide screen; below, Write and Preview are the choice. */
+  .feitio-markdown-editor .views [data-view="side"] {
+    display: none;
+  }
+  .feitio-markdown-editor .kind {
+    margin-inline-start: auto;
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-markdown-editor .panes {
+    display: grid;
+  }
+  .feitio-markdown-editor .write {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .feitio-markdown-editor .write:has(.source:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-markdown-editor .source,
+  .feitio-markdown-editor .marks {
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--feitio-space-3);
+    font:
+      0.88rem / 1.6 ui-monospace,
+      "SF Mono",
+      Menlo,
+      monospace;
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .feitio-markdown-editor .source {
+    position: relative;
+    z-index: 1;
+    display: block;
+    inline-size: 100%;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    outline: none;
+    resize: vertical;
+  }
+  .feitio-markdown-editor .marks {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+  }
+  .feitio-markdown-editor .marks mark {
+    color: transparent;
+    background: transparent;
+    text-decoration: underline wavy var(--feitio-color-error);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.25em;
+  }
+  .feitio-markdown-editor .preview {
+    display: none;
+    min-inline-size: 0;
+    padding: var(--feitio-space-3) var(--feitio-space-4);
+  }
+  .feitio-markdown-editor .preview:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-markdown-editor[data-view="preview"] .write {
+    display: none;
+  }
+  .feitio-markdown-editor[data-view="preview"] .preview {
+    display: block;
+  }
+  @media (min-width: 68.75rem) {
+    .feitio-markdown-editor .views [data-view="side"] {
+      display: block;
+    }
+    .feitio-markdown-editor[data-view="side"] .panes {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .feitio-markdown-editor[data-view="side"] .preview {
+      display: block;
+      border-inline-start: var(--feitio-border-width) solid var(--feitio-color-line);
+    }
+  }
+  .feitio-markdown-editor .preview :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: 0 var(--feitio-space-2);
+    font-family: var(--feitio-font-ui);
+    font-size: var(--feitio-font-size-body);
+    line-height: var(--feitio-line-height-heading);
+  }
+  .feitio-markdown-editor .preview :is(h1, h2) {
+    font-size: var(--feitio-font-size-h3);
+  }
+  .feitio-markdown-editor .preview pre {
+    margin-block: 0 var(--feitio-space-2);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    overflow-x: auto;
+    font:
+      0.88rem / 1.6 ui-monospace,
+      "SF Mono",
+      Menlo,
+      monospace;
+    background: var(--feitio-color-surface-raised);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-markdown-editor .broken {
+    margin: 0;
+    padding: 0 var(--feitio-space-3) var(--feitio-space-2);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-error);
+  }
+  .feitio-markdown-editor .broken:empty {
+    display: none;
+  }
+  .feitio-markdown-editor .pick {
+    position: absolute;
+    z-index: 30;
+    inline-size: max-content;
+    max-inline-size: min(24rem, 100%);
+    padding: var(--feitio-space-1);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  .feitio-markdown-editor .pick [role="option"] {
+    display: grid;
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    overflow-wrap: anywhere;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-markdown-editor .pick [role="option"][hidden] {
+    display: none;
+  }
+  .feitio-markdown-editor .pick [role="option"][aria-selected="true"] {
+    font-weight: var(--feitio-font-weight-bold);
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-markdown-editor .pick .folder {
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-markdown-editor .pick .note {
+    margin: 0;
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* NetworkGraph: dots and lines on a canvas on top paper, coloured by group (the legend under it
+     says which), the zoom in a corner. The same nodes and links as tables, hidden for the eye until
+     "Show as a table" puts them in the drawing's place. */
+  .feitio-graph {
+    display: grid;
+    gap: var(--feitio-space-2);
+    min-inline-size: 0;
+    font-family: var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+  }
+  .feitio-graph .stage {
+    position: relative;
+    block-size: clamp(18rem, 60vh, 32rem);
+    overflow: hidden;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-graph canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: var(--feitio-font-size-small);
+    touch-action: none;
+    cursor: grab;
+  }
+  .feitio-graph canvas[data-over] {
+    cursor: pointer;
+  }
+  .feitio-graph canvas:active {
+    cursor: grabbing;
+  }
+  .feitio-graph canvas:focus {
+    outline: none;
+  }
+  .feitio-graph canvas:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-graph .tip:not([hidden]) {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    max-inline-size: 16rem;
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    font-size: var(--feitio-font-size-small);
+    color: var(--feitio-color-surface);
+    pointer-events: none;
+    background: var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-graph .tip span {
+    font-weight: var(--feitio-font-weight-medium);
+  }
+  .feitio-graph .zoom {
+    position: absolute;
+    inset-block-start: var(--feitio-space-2);
+    inset-inline-end: var(--feitio-space-2);
+    display: flex;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-graph .zoom .feitio-button {
+    background: var(--feitio-color-surface-top);
+  }
+  .feitio-graph .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-graph .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-1) var(--feitio-space-3);
+    margin: 0;
+    padding: 0;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    list-style: none;
+  }
+  .feitio-graph .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-graph .legend .n {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-graph .dot {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background: var(--feitio-color-text-soft);
+    border-radius: 50%;
+  }
+  .feitio-graph .dot[data-color="1"] {
+    background: var(--feitio-color-group-1);
+  }
+  .feitio-graph .dot[data-color="2"] {
+    background: var(--feitio-color-group-2);
+  }
+  .feitio-graph .dot[data-color="3"] {
+    background: var(--feitio-color-group-3);
+  }
+  .feitio-graph .dot[data-color="4"] {
+    background: var(--feitio-color-group-4);
+  }
+  .feitio-graph .dot[data-color="5"] {
+    background: var(--feitio-color-group-5);
+  }
+  .feitio-graph .dot[data-color="6"] {
+    background: var(--feitio-color-group-6);
+  }
+  .feitio-graph:not([data-table]) .tables {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .feitio-graph[data-table] .stage {
+    display: none;
+  }
+  .feitio-graph[data-table] .tables {
+    display: grid;
+    gap: var(--feitio-space-4);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .feitio-graph .tables tr[hidden] {
+    display: none;
+  }
   /* Status and numbers: StatCard, ProgressBar, SegmentedBar, Stepper, StatusDot, Avatar, Timestamp and
      ActivityList. The bars are SVG rects sized by their attributes, so a strict CSP draws them too. */
   /* ProgressBar: the words, then the bar: a soft track with the ink (or a status) filling it. */

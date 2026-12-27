@@ -1,0 +1,78 @@
+---
+/**
+ * MarkdownEditor: a note written as the file it is. The source in monospace, saved byte for byte (no
+ * reformatting, the file's own line ends kept); Write, Preview, or both side by side from 1100px.
+ * Typing "[[" lists the notes the page gives (name and path): Enter writes a relative Markdown link
+ * [name](path.md), Esc keeps what was typed. A link to no note gets a wavy wine line and is counted
+ * under the editor, never blocking. Tab writes two spaces; Esc then Tab leaves. With a name, the text
+ * goes in a hidden field; feitio-markdown-change says when it changes. Its behavior is
+ * `markdownEditors(window)` from @feitio/vanilla/markdown. Save and discard live in the page's bar.
+ */
+import {
+  brokenLinks,
+  brokenSummary,
+  folderOf,
+  lineEndOf,
+  MARKDOWN_EDITOR_WORDS,
+  type MarkdownEditorWords,
+  type MarkdownView,
+  markedSourceHtml,
+  type Note,
+  previewHtml,
+} from '@feitio/vanilla/markdown/source';
+
+interface Props {
+  id: string;
+  /** The text, as the file holds it. */
+  value?: string;
+  /** The name of the hidden field that carries the text in a form. */
+  name?: string;
+  /** Its name for screen readers, when no visible label (a Label for the id) names it. */
+  label?: string;
+  describedBy?: string;
+  /** The notes "[[" lists and links are checked against. None: no list, nothing marked. */
+  notes?: Note[];
+  /** The path of the note being written, from the same root as the notes': links are relative to it. */
+  path?: string;
+  /** The view it opens in. */
+  view?: MarkdownView;
+  /** The preview's first heading level: "#" is an h2 by default. */
+  level?: number;
+  /** The field's height, in lines. */
+  rows?: number;
+  words?: Partial<MarkdownEditorWords>;
+}
+const {
+  id,
+  value = '',
+  name,
+  label,
+  describedBy,
+  notes = [],
+  path = '',
+  view = 'write',
+  level = 2,
+  rows = 12,
+  words,
+} = Astro.props;
+const said = { ...MARKDOWN_EDITOR_WORDS, ...words };
+const broken = brokenLinks(value.replace(/\r\n?/g, '\n'), notes, path);
+const summary = brokenSummary(broken, said.brokenOne, said.brokenMany);
+const views: [MarkdownView, string][] = [
+  ['write', said.write],
+  ['preview', said.preview],
+  ['side', said.side],
+];
+const described = [describedBy, `${id}-broken`].filter(Boolean).join(' ');
+// A field drops the first line break after its tag: one more keeps a text that starts with one.
+const text = value.startsWith('\n') ? `\n${value}` : value;
+---
+<div class="feitio-markdown-editor" data-view={view} data-path={path || undefined} data-level={level} data-line-end={lineEndOf(value) === '\r\n' ? 'crlf' : undefined} data-broken-one={said.brokenOne} data-broken-many={said.brokenMany} data-pick-one={said.pickOne} data-pick-count={said.pickCount} data-pick-nothing={said.pickNothing} data-pick-hint={said.pickHint}><div class="bar"><div class="views" role="group" aria-label={said.view}>{views.map(([v, word]) => <button type="button" data-view={v} aria-pressed={String(v === view)} aria-controls={`${id}-panes`}>{word}</button>)}</div><span class="kind">{said.kind}</span></div><div class="panes" id={`${id}-panes`}><div class="write"><div class="marks" aria-hidden="true" set:html={markedSourceHtml(value.replace(/\r\n?/g, '\n'), broken)} /><textarea id={id} class="source" rows={rows} spellcheck="false" autocapitalize="off" aria-label={label} aria-describedby={described} aria-autocomplete={notes.length ? 'list' : undefined} aria-controls={notes.length ? `${id}-notes` : undefined}>{text}</textarea></div><div class="preview feitio-rich-text" role="region" aria-label={said.preview} tabindex="0" set:html={previewHtml(value, notes, path, level)} /></div><p class="broken" id={`${id}-broken`} aria-live="polite">{summary}</p>{notes.length > 0 && <div class="pick" hidden><div class="options" role="listbox" id={`${id}-notes`} aria-label={said.notes}>{notes.map((note, i) => <div role="option" tabindex="-1" id={`${id}-note-${i}`} aria-selected="false" data-name={note.name} data-path={note.path}><span class="name">{note.name}</span><span class="folder">{folderOf(note.path) || '/'}</span></div>)}</div><p class="note" role="status"></p></div>}{name && <input type="hidden" name={name} value={value} />}</div>
+<script>
+  import { markdownEditors } from '@feitio/vanilla/markdown/source';
+  const page = window as Window & { feitioMarkdownEditors?: boolean };
+  if (!page.feitioMarkdownEditors) {
+    page.feitioMarkdownEditors = true;
+    markdownEditors(window);
+  }
+</script>

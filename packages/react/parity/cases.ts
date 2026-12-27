@@ -926,6 +926,87 @@ export const cases: ParityCase[] = [
     props: { label: 'Mudanças', before: 'igual', after: 'igual' },
   },
   {
+    id: 'markdown-editor',
+    component: 'MarkdownEditor',
+    props: {
+      id: 'pm-md',
+      label: 'Nota',
+      name: 'nota',
+      path: 'tasks/fluxo.md',
+      value:
+        '# Fluxo dos posts\n\nVer também [[rules|career/linkedin/posts/rules.md]] e [[fluxo-antigo]].\n\n- 02:00: <os textos>\n',
+      notes: [
+        {
+          name: 'publicacao-automatica-no-linkedin',
+          path: 'tasks/publicacao-automatica-no-linkedin.md',
+        },
+        { name: 'rules', path: 'career/linkedin/posts/rules.md' },
+        { name: 'raiz', path: 'raiz.md' },
+      ],
+    },
+  },
+  {
+    id: 'markdown-editor-preview',
+    component: 'MarkdownEditor',
+    props: {
+      id: 'pm-md-preview',
+      value: '\n## Windows\r\n\r\n```\r\n<b>\r\n```\r\n',
+      view: 'preview',
+      level: 3,
+      rows: 6,
+      describedBy: 'pm-md-hint',
+      words: { write: 'Write', preview: 'Preview', side: 'Side by side', view: 'View' },
+    },
+  },
+  { id: 'markdown-editor-empty', component: 'MarkdownEditor', props: { id: 'pm-md-empty' } },
+  {
+    id: 'network-graph',
+    component: 'NetworkGraph',
+    props: {
+      id: 'pm-graph',
+      label: 'Notas',
+      nodes: [
+        { id: 'a', label: 'README.md', group: 'tasks', href: '/tasks/' },
+        { id: 'b', label: 'rules.md', group: 'career' },
+        { id: 'c', label: 'ana.md', group: 'people' },
+        { id: 'd', label: 'solto.md' },
+      ],
+      edges: [
+        { from: 'a', to: 'b' },
+        { from: 'a', to: 'c' },
+        { from: 'b', to: 'c', kind: 'suggestion' },
+        { from: 'a', to: 'gone' },
+      ],
+      groups: [{ id: 'career', label: 'Carreira' }],
+      seed: 3,
+    },
+  },
+  {
+    id: 'network-graph-map',
+    component: 'NetworkGraph',
+    props: {
+      id: 'pm-graph-map',
+      label: 'Map',
+      layout: 'given',
+      areas: true,
+      picked: 'b',
+      focus: 'a',
+      depth: 2,
+      nodes: [
+        { id: 'a', label: 'Posts', group: 'posts', x: 0, y: 0 },
+        { id: 'b', label: 'MAID', group: 'maid', x: 100, y: 10 },
+        { id: 'c', label: 'Ana', group: 'people', x: 50, y: 90 },
+        { id: 'd', label: 'Far', group: 'people', x: 300, y: 90 },
+      ],
+      edges: [
+        { from: 'a', to: 'b', kind: 'suggestion' },
+        { from: 'b', to: 'c' },
+        { from: 'c', to: 'd' },
+      ],
+      words: { table: 'Show as a table', fit: 'Fit', legend: 'Groups' },
+    },
+  },
+  {
     id: 'do-dont',
     component: 'DoDont',
     props: { doWhy: 'Claro.', dontWhy: 'Confuso.' },

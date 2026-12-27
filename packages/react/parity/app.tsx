@@ -13,8 +13,10 @@ import {
   FilterField,
   Heatmap,
   InfoTip,
+  MarkdownEditor,
   Menu,
   MultiSelector,
+  NetworkGraph,
   Notice,
   NumberInput,
   OtpField,
@@ -61,6 +63,8 @@ export function App(): ReactElement {
   const [notes, setNotes] = useState('');
   const [sent, setSent] = useState('');
   const [decided, setDecided] = useState('');
+  const [note, setNote] = useState('');
+  const [pickedNode, setPickedNode] = useState('');
   return (
     <main id="content">
       <h1>Feitio React</h1>
@@ -308,6 +312,26 @@ export function App(): ReactElement {
         onCell={(c) => setCell(String(c.value))}
       />
       <p id="cell">{cell}</p>
+      <MarkdownEditor
+        id="mde"
+        label="Nota"
+        value="# Nota"
+        notes={[{ name: 'rules', path: 'career/rules.md' }]}
+        path="tasks/a.md"
+        onChange={setNote}
+      />
+      <p id="note">{JSON.stringify(note)}</p>
+      <NetworkGraph
+        id="ng"
+        label="Notas"
+        nodes={[
+          { id: 'a', label: 'a.md', group: 'tasks' },
+          { id: 'b', label: 'b.md', group: 'career' },
+        ]}
+        edges={[{ from: 'a', to: 'b' }]}
+        onPick={(detail) => setPickedNode(detail.id)}
+      />
+      <p id="picked-node">{pickedNode}</p>
     </main>
   );
 }

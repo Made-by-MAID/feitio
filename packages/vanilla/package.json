@@ -1,7 +1,7 @@
 {
   "name": "@feitio/vanilla",
   "version": "0.9.0",
-  "description": "Feitio's component behaviors in plain JavaScript, for any HTML: Notice, Menu, Dialog, form controls, files, scroll, status, time, Kanban, Anchor, ScheduleCalendar, TabList, Toast, DataTable, rich text, the chat, choosing from many, dates, copy, Tree and InfoTip.",
+  "description": "Feitio's component behaviors in plain JavaScript, for any HTML: Notice, Menu, Dialog, form controls, files, scroll, status, time, Kanban, Anchor, ScheduleCalendar, TabList, Toast, DataTable, rich text, the chat, choosing from many, dates, copy, Tree, InfoTip, MarkdownEditor and NetworkGraph.",
   "keywords": [
     "feitio",
     "design-system",
@@ -40,11 +40,21 @@
       "default": "./dist/notice.js"
     },
     "./notice/source": "./src/notice/index.ts",
+    "./markdown": {
+      "types": "./dist/types/markdown/index.d.ts",
+      "default": "./dist/markdown.js"
+    },
+    "./markdown/source": "./src/markdown/index.ts",
     "./menu": {
       "types": "./dist/types/menu/index.d.ts",
       "default": "./dist/menu.js"
     },
     "./menu/source": "./src/menu/index.ts",
+    "./graph": {
+      "types": "./dist/types/graph/index.d.ts",
+      "default": "./dist/graph.js"
+    },
+    "./graph/source": "./src/graph/index.ts",
     "./forms": {
       "types": "./dist/types/forms/index.d.ts",
       "default": "./dist/forms.js"
@@ -157,8 +167,8 @@
     "./dates/source": "./src/dates/index.ts"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/notice/index.ts src/menu/index.ts src/forms/index.ts src/schedule/index.ts src/status/index.ts src/scroll/index.ts src/dialog/index.ts src/kanban/index.ts src/anchor/index.ts src/arrival/index.ts src/data-table/index.ts src/tabs/index.ts src/toast/index.ts src/chat/index.ts src/text/index.ts src/combobox/index.ts src/reorder/index.ts src/tree/index.ts src/treeview/index.ts src/infotip/index.ts src/copy/index.ts src/dates/index.ts src/files/index.ts src/time/index.ts --outdir dist --format esm --entry-naming [dir]/[name].[ext] --root src && bun run rename && tsc -p tsconfig.build.json && bun scripts/fix-declarations.ts",
-    "rename": "mv dist/index.js dist/feitio.js && for m in notice menu forms schedule status scroll dialog kanban anchor arrival data-table tabs toast chat text combobox reorder tree treeview infotip copy dates files time; do mv dist/$m/index.js dist/$m.js && rmdir dist/$m; done"
+    "build": "rm -rf dist && bun build src/index.ts src/notice/index.ts src/menu/index.ts src/forms/index.ts src/schedule/index.ts src/status/index.ts src/scroll/index.ts src/dialog/index.ts src/kanban/index.ts src/anchor/index.ts src/arrival/index.ts src/data-table/index.ts src/tabs/index.ts src/toast/index.ts src/chat/index.ts src/text/index.ts src/combobox/index.ts src/reorder/index.ts src/tree/index.ts src/treeview/index.ts src/infotip/index.ts src/copy/index.ts src/dates/index.ts src/files/index.ts src/time/index.ts src/graph/index.ts src/markdown/index.ts --outdir dist --format esm --entry-naming [dir]/[name].[ext] --root src && bun run rename && tsc -p tsconfig.build.json && bun scripts/fix-declarations.ts",
+    "rename": "mv dist/index.js dist/feitio.js && for m in notice menu forms schedule status scroll dialog kanban anchor arrival data-table tabs toast chat text combobox reorder tree treeview infotip copy dates files time graph markdown; do mv dist/$m/index.js dist/$m.js && rmdir dist/$m; done"
   },
   "dependencies": {
     "@feitio/core": "workspace:*"

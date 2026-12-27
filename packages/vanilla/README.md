@@ -21,7 +21,9 @@ import {
   forms,
   infoTips,
   kanbans,
+  markdownEditors,
   menus,
+  networkGraphs,
   notices,
   reorders,
   richTexts,
@@ -58,11 +60,13 @@ tabLists(window); // TabList: the current tab in view on a phone, the soft edges
 const toast = toasts(window); // Toast: close, the 8 s that pause under the pointer, at most 3 in a stack
 toast.show(document.getElementById('drafts-ready'));
 dataTables(window); // DataTable: the row boxes and the selection bar; feitio-selection
+markdownEditors(window); // MarkdownEditor: views, Tab, "[[" links to notes, broken links counted; feitio-markdown-change
+networkGraphs(window); // NetworkGraph: the canvas, pan, zoom, pick, the keyboard, the table; feitio-graph-pick
 ```
 
 Each behavior also has its own entry point (`@feitio/vanilla/notice`, `/menu`, `/forms`,
 `/schedule`, `/status`, `/scroll`, `/dialog`, `/kanban`, `/anchor`, `/arrival`, `/tabs`, `/toast`,
-`/data-table`, `/chat`, `/text`, `/combobox`, `/tree`, `/treeview`, `/infotip`, `/reorder`, `/dates`, `/copy`, `/files`, `/time`). The markup comes from Feitio's components
+`/data-table`, `/chat`, `/text`, `/combobox`, `/tree`, `/treeview`, `/infotip`, `/reorder`, `/dates`, `/copy`, `/files`, `/time`, `/markdown`, `/graph`). The markup comes from Feitio's components
 ([`@feitio/astro`](https://www.npmjs.com/package/@feitio/astro), or the HTML in the docs), and the
 styles from [`@feitio/core`](https://www.npmjs.com/package/@feitio/core).
 
