@@ -220,6 +220,8 @@ const GH =
   import { type ChatRetryDetail, type ChatSendDetail, chats, type ProposalDecideDetail } from '@feitio/vanilla/chat/source';
   import { dataTables } from '@feitio/vanilla/data-table/source';
   import { comboboxes } from '@feitio/vanilla/combobox/source';
+  import { copies } from '@feitio/vanilla/copy/source';
+  import { dates } from '@feitio/vanilla/dates/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
@@ -235,12 +237,23 @@ const GH =
   const page = window as Window & {
     feitioNotice?: ReturnType<typeof notices>;
     feitioToast?: ReturnType<typeof toasts>;
+    feitioDates?: boolean;
+    feitioCopies?: boolean;
   };
   page.feitioNotice ??= notices(window);
   // TabList, Toast and DataTable: their examples come as HTML too.
   page.feitioToast ??= toasts(window);
   tabLists(window);
   dataTables(window);
+  // Dates and copy Buttons, once: a DateInput or a Calendar on the page wires the dates by itself too.
+  if (!page.feitioDates) {
+    page.feitioDates = true;
+    dates(window);
+  }
+  if (!page.feitioCopies) {
+    page.feitioCopies = true;
+    copies(window);
+  }
   forms(window);
   dialogs(window);
   scrolls(window);

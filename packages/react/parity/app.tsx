@@ -6,12 +6,17 @@ import {
   CheckboxTree,
   Combobox,
   DataTable,
+  DateInput,
+  DateRangeInput,
   Dialog,
   FilterField,
   Menu,
   MultiSelector,
   Notice,
+  NumberInput,
+  OtpField,
   ProposalCard,
+  Radios,
   ReorderableChecklist,
   RichTextEditor,
   ScheduleCalendar,
@@ -35,6 +40,11 @@ export function App(): ReactElement {
   const [tags, setTags] = useState(['#tdd']);
   const [perms, setPerms] = useState<string[]>([]);
   const [columns, setColumns] = useState('');
+  const [day, setDay] = useState('');
+  const [range, setRange] = useState('');
+  const [amount, setAmount] = useState('');
+  const [code, setCode] = useState('');
+  const [text, setText] = useState('');
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   const [selected, setSelected] = useState('none');
@@ -173,6 +183,43 @@ export function App(): ReactElement {
         onChange={(change) => setColumns(change.order.join(' '))}
       />
       <p id="cols-value">{columns}</p>
+      <DateInput id="publish" min="2026-12-13" today="2026-12-13" onChange={setDay} />
+      <p id="day">{day}</p>
+      <DateRangeInput
+        id="period"
+        today="2026-12-13"
+        onChange={(r) => setRange(`${r.from}..${r.to}`)}
+      />
+      <p id="range">{range}</p>
+      <NumberInput id="amount" decimals={2} prefix="R$" onChange={(v) => setAmount(String(v))} />
+      <p id="amount-value">{amount}</p>
+      <OtpField id="code" autoSubmit={false} onComplete={setCode} />
+      <p id="code-value">{code}</p>
+      <Radios
+        legend="Texto"
+        name="texto"
+        appearance="card"
+        layout="row"
+        onChange={setText}
+        options={[
+          {
+            value: 'b',
+            label: 'Texto B',
+            text: 'Quando meu agente vivia numa VM.',
+            followUp: {
+              legend: 'Os títulos',
+              name: 'titulo-b',
+              options: ['Um', 'Dois'],
+              pickLabel: 'Escolher o texto B',
+            },
+          },
+        ]}
+      />
+      <p id="text-value">{text}</p>
+      <code id="link">maid.bymaid.com/p/42</code>
+      <Button copyFrom="link" size="small">
+        Copiar o link
+      </Button>
       <StatusOverlay state={state} label={state ? 'Salvo' : ''}>
         <Button id="save" onClick={() => setState('ok')}>
           Salvar

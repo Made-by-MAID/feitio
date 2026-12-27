@@ -25,8 +25,10 @@ import TextInput from '@feitio/astro/TextInput.astro';
 </Stack>
 ```
 
-- Components with a behavior (Menu, Notice, TabList, Toast, DataTable) bring their script; for Dialog, the form controls and
-  the scroll helpers, call [`@feitio/vanilla`](https://www.npmjs.com/package/@feitio/vanilla) once
+- Components with a behavior (Menu, Notice, TabList, Toast, DataTable, Calendar, DateInput,
+  DateRangeInput) bring their script; for Dialog, the form controls (NumberInput, OtpField, the
+  Radios cards included), the copy
+  Button and the scroll helpers, call [`@feitio/vanilla`](https://www.npmjs.com/package/@feitio/vanilla) once
   on the page.
 - Icons read the sprite at `/feitio/icons/sprite.svg` (copy `@feitio/core/icons/sprite.svg` there),
   or wherever each component's `sprite` prop says.

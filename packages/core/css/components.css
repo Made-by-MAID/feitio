@@ -1111,6 +1111,427 @@
   .feitio-time-field[data-hour-cycle="12"] {
     padding-inline-end: var(--feitio-space-2);
   }
+  /* DateInput: one date, typed as dd/mm/yyyy or picked in the Calendar under it, its weekday said
+     back beside it. The box is a TextInput's, as wide as a date, the calendar button inside at its
+     end; disabled, the button goes. */
+  .feitio-date-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-date-input .box {
+    position: relative;
+    display: inline-flex;
+    inline-size: calc(
+      10ch +
+      var(--feitio-space-3) +
+      var(--feitio-control-min-size-small) +
+      var(--feitio-space-2) +
+      var(--feitio-border-width) *
+      2
+    );
+    max-inline-size: 100%;
+    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+  }
+  .feitio-date-input .box .feitio-input {
+    padding-inline-end: calc(var(--feitio-control-min-size-small) + var(--feitio-space-2));
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-date-input .pick,
+  .feitio-calendar .head button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--feitio-control-min-size-small);
+    block-size: var(--feitio-control-min-size-small);
+    padding: 0;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-date-input .pick {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--feitio-space-1);
+    margin-block: auto;
+  }
+  .feitio-date-input .pick:hover,
+  .feitio-calendar .head button:hover {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-date-input .pick:focus-visible,
+  .feitio-calendar .head button:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: 0;
+  }
+  .feitio-date-input .pick .feitio-icon,
+  .feitio-calendar .head .feitio-icon {
+    inline-size: 1.2em;
+    block-size: 1.2em;
+  }
+  .feitio-date-input .feitio-input:disabled ~ .pick {
+    display: none;
+  }
+  .feitio-date-input .weekday {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-date-input .weekday:empty {
+    display: none;
+  }
+
+  /* Calendar: a month to pick from, lifted paper. Today is a ring and the pick is ink, never orange
+     (the orange stays for the action); a range's days between its two ends are raised paper. Days
+     out of range, and those of the months around, are soft. */
+  .feitio-calendar-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+  }
+  .feitio-calendar-popover:popover-open {
+    animation: feitio-place var(--feitio-duration-place) var(--feitio-easing-place);
+  }
+  .feitio-calendar {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    inline-size: max-content;
+    max-inline-size: 100%;
+    padding: var(--feitio-space-3);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-calendar .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-calendar .title {
+    font-weight: var(--feitio-font-weight-heavy);
+  }
+  .feitio-calendar table {
+    border-collapse: collapse;
+  }
+  .feitio-calendar th {
+    padding: 0 0 var(--feitio-space-1);
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-text-soft);
+    text-align: center;
+  }
+  .feitio-calendar td {
+    padding: var(--feitio-border-width) 0;
+    text-align: center;
+  }
+  .feitio-calendar td button {
+    inline-size: var(--feitio-control-min-size);
+    block-size: var(--feitio-control-min-size);
+    padding: 0;
+    font: inherit;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-calendar td button:hover:not(:disabled) {
+    border-color: var(--feitio-color-text-soft);
+  }
+  .feitio-calendar td button[data-outside],
+  .feitio-calendar td button:disabled {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-calendar td button:disabled {
+    cursor: not-allowed;
+  }
+  .feitio-calendar td button[aria-current="date"] {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-calendar td button[data-range="between"] {
+    background: var(--feitio-color-surface-raised);
+    border-radius: 0;
+  }
+  .feitio-calendar td button[aria-pressed="true"] {
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-calendar td button:focus-visible {
+    position: relative;
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: 0;
+  }
+
+  /* DateRangeInput: two DateInputs side by side, sharing one Calendar, and how many days they hold.
+     "To" before "From" is an error under both, on "To". */
+  .feitio-date-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-date-range .days {
+    padding-block-end: var(--feitio-space-2);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-date-range .days:empty {
+    display: none;
+  }
+  .feitio-date-range > .feitio-hint,
+  .feitio-date-range .order-error {
+    flex-basis: 100%;
+  }
+
+  /* NumberInput: a number the Brazilian way, its digits on the right and lined up, the unit beside
+     it in soft words, outside the number. No arrows to step. */
+  .feitio-number {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    max-inline-size: 100%;
+  }
+  .feitio-number .feitio-input {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-number .unit {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* OtpField: one box per character over one real field, which is what is focused, read and typed
+     in (transparent, on top). The box where the next character goes takes the focus ring; a wrong
+     code keeps its characters, every box in wine. */
+  .feitio-otp {
+    position: relative;
+    display: inline-flex;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .feitio-otp .boxes {
+    display: flex;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-otp .box {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--feitio-control-min-size) + var(--feitio-space-1));
+    block-size: calc(var(--feitio-control-min-size) + var(--feitio-space-3));
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-otp input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: transparent;
+    caret-color: transparent;
+    background: transparent;
+    border: 0;
+    outline: none;
+    cursor: text;
+  }
+  .feitio-otp input::selection {
+    background: transparent;
+  }
+  .feitio-otp:focus-within .box[data-active] {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-border-width);
+  }
+  .feitio-otp:has(input[aria-invalid="true"]) .box {
+    border-color: var(--feitio-color-error);
+    box-shadow: inset 0 0 0 var(--feitio-border-width) var(--feitio-color-error);
+  }
+  .feitio-otp:has(input:disabled) .box {
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface-raised);
+    border-style: dashed;
+  }
+  .feitio-otp:has(input:disabled) input {
+    cursor: not-allowed;
+  }
+
+  /* Radios as cards: one choice among a few things that need reading first (a text, an art). The
+     header is the label, so a tap on it picks; the arrows move the pick, as in any radio group. The
+     picked card is lifted paper, never orange; the focus ring goes around the whole card. A card that
+     cannot be picked keeps its place, dashed and soft. A follow-up question shows on the picked card
+     only. Stacked, side by side (from two cards of 20rem), or as rows: the option at reading width on
+     the left, its follow-up on the right. */
+  /* The cards take the width they are given (their own width depends on it, through the container). */
+  .feitio-fieldset:has(> .feitio-choices[data-appearance="card"]) {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+  }
+  .feitio-choices[data-appearance="card"] {
+    container-type: inline-size;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-choices[data-appearance="card"][data-layout="inline"] {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--feitio-measure-column-wide)), 1fr)
+      );
+    align-items: start;
+  }
+  .feitio-choice-card {
+    display: grid;
+    gap: var(--feitio-space-3);
+    min-inline-size: 0;
+    padding: var(--feitio-space-3);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-choice-card:hover:not(:has(> .head input:disabled, > .head input:checked)) {
+    border-color: var(--feitio-color-text-soft);
+  }
+  .feitio-choice-card:has(> .head input:checked) {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  .feitio-choice-card:has(> .head input:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-choice-card:has(> .head input:disabled) {
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border-style: dashed;
+  }
+  .feitio-choice-card > .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+    align-items: start;
+    font-family: var(--feitio-font-ui);
+    cursor: pointer;
+  }
+  .feitio-choice-card > .head input {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    margin: var(--feitio-space-1) 0 0;
+    accent-color: var(--feitio-color-text);
+  }
+  .feitio-choice-card > .head input:focus-visible {
+    outline: none;
+  }
+  .feitio-choice-card > .head:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  .feitio-choice-card .name {
+    display: block;
+    font-weight: var(--feitio-font-weight-heavy);
+    font-size: var(--feitio-font-size-body);
+  }
+  .feitio-choice-card .description,
+  .feitio-choice-card .meta {
+    display: block;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-choice-card .meta {
+    padding-block-start: var(--feitio-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-choice-card .body {
+    display: grid;
+    gap: var(--feitio-space-3);
+    min-inline-size: 0;
+    align-content: start;
+  }
+  .feitio-choice-card .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-choice-card .text {
+    max-inline-size: var(--feitio-measure-reading);
+    font-family: var(--feitio-font-text);
+    line-height: var(--feitio-line-height-text);
+  }
+  .feitio-choice-card .text > p {
+    margin: 0;
+  }
+  .feitio-choice-card .text > p + p {
+    margin-block-start: var(--feitio-space-2);
+  }
+  .feitio-choice-card .follow {
+    display: grid;
+    gap: var(--feitio-space-3);
+    align-content: start;
+    justify-items: start;
+    min-inline-size: 0;
+  }
+  .feitio-choice-card .follow:empty,
+  .feitio-choice-card:not(:has(> .head input:checked)) .follow > .feitio-fieldset,
+  .feitio-choice-card:has(> .head input:checked) .follow > .preview {
+    display: none;
+  }
+  .feitio-choice-card .preview {
+    display: grid;
+    gap: var(--feitio-space-3);
+    justify-items: start;
+  }
+  .feitio-choice-card .preview ol {
+    display: grid;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  @container (min-width: 40rem) {
+    .feitio-choices[data-layout="row"] > .feitio-choice-card {
+      grid-template-columns: minmax(0, 1fr) minmax(
+          var(--feitio-measure-column-narrow),
+          min(35%, var(--feitio-measure-column-wide))
+        );
+      gap: var(--feitio-space-3) var(--feitio-space-4);
+      padding: var(--feitio-space-4);
+    }
+    .feitio-choices[data-layout="row"] > .feitio-choice-card > .head,
+    .feitio-choices[data-layout="row"] > .feitio-choice-card > .body {
+      grid-column: 1;
+    }
+    .feitio-choices[data-layout="row"] > .feitio-choice-card > .follow {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      inset-block-start: var(--feitio-space-3);
+      padding-inline-start: var(--feitio-space-4);
+      border-inline-start: var(--feitio-border-width) solid var(--feitio-color-line);
+    }
+  }
+
+  /* A copy Button: its words say what it copies; for two seconds after, "Copied" with the check. */
+  .feitio-button > .idle,
+  .feitio-button > .done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+  }
+
   .feitio-segmented {
     display: inline-flex;
     padding: 2px;

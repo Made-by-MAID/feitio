@@ -5,7 +5,8 @@
  * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state, a
  * ScheduleCalendar moving through time, a DataTable's selection, Toasts from state, the
  * RichTextEditor's onChange, the ChatComposer's onSend, a ProposalCard's onAccept, and the
- * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist).
+ * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist),
+ * the dates, the number, the code, the cards and the copy button.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -45,7 +46,8 @@ function check(condition: boolean, what: string): void {
 const browser = await chromium.launch(
   process.env.SHOT_BROWSER ? { executablePath: process.env.SHOT_BROWSER } : {},
 );
-const page = await browser.newPage();
+const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+const page = await context.newPage();
 page.on('pageerror', (error) => problems.push(`script error: ${error.message}`));
 page.on('console', (message) => {
   if (message.type() === 'error') problems.push(`console: ${message.text()}`);
@@ -140,6 +142,74 @@ check(
   'Textarea: invalid past the limit',
 );
 check((await page.inputValue('#post')) === 'Hello, world', 'Textarea: the text was cut');
+
+// DateInput: typing gets the slashes, the value reaches React; the Calendar picks with the keys.
+await page.locator('#publish').pressSequentially('18122026');
+check((await page.inputValue('#publish')) === '18/12/2026', 'DateInput: the slashes');
+await page.waitForTimeout(100);
+check((await page.textContent('#day')) === '2026-12-18', 'DateInput: onChange');
+check(
+  (await page.textContent('.feitio-date-input:has(#publish) .weekday')) === 'Sexta-feira',
+  'DateInput: the weekday said back',
+);
+await page.click('.feitio-date-input:has(#publish) .pick');
+await page.waitForTimeout(100);
+check(
+  (await page.evaluate(() => document.activeElement?.getAttribute('data-day'))) === '2026-12-18',
+  'Calendar: opens with the focus on the pick',
+);
+await page.keyboard.press('ArrowRight');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(100);
+check((await page.inputValue('#publish')) === '19/12/2026', 'Calendar: Enter picks');
+check(
+  (await page.evaluate(() => document.activeElement?.id)) === 'publish',
+  'Calendar: the focus goes back to the field',
+);
+
+// DateRangeInput: both ends reach React; the days are counted.
+await page.locator('#period-from').pressSequentially('18122026');
+await page.locator('#period-to').pressSequentially('23122026');
+await page.waitForTimeout(100);
+check((await page.textContent('#range')) === '2026-12-18..2026-12-23', 'DateRangeInput: onChange');
+check((await page.textContent('#period .days')) === '6 dias', 'DateRangeInput: counts the days');
+
+// NumberInput: written back the Brazilian way when left.
+await page.fill('#amount', '1250,5');
+await page.press('#amount', 'Tab');
+await page.waitForTimeout(100);
+check((await page.inputValue('#amount')) === '1.250,50', 'NumberInput: the number in shape');
+check((await page.textContent('#amount-value')) === '1250.5', 'NumberInput: onChange');
+
+// OtpField: a pasted code fills every box and completes.
+await page.click('#code');
+await page.keyboard.insertText('481902');
+await page.waitForTimeout(100);
+check(
+  (await page.evaluate(() =>
+    [...document.querySelectorAll('.feitio-otp .box')].map((b) => b.textContent).join(''),
+  )) === '481902',
+  'OtpField: the boxes',
+);
+check((await page.textContent('#code-value')) === '481902', 'OtpField: onComplete');
+
+// Radios cards in a row: the button picks its card.
+await page.click('.feitio-choice-card [data-pick]');
+await page.waitForTimeout(100);
+check((await page.textContent('#text-value')) === 'b', 'Radios card: the button picks');
+check(
+  await page.isVisible('.feitio-choice-card .follow .feitio-fieldset'),
+  'Radios card: the follow-up shows on the picked card',
+);
+
+// Button copy: copies and says so for two seconds.
+await page.click('[data-copy-from="link"]');
+await page.waitForTimeout(100);
+check(
+  (await page.evaluate(() => navigator.clipboard.readText())) === 'maid.bymaid.com/p/42',
+  'Button copy: copies',
+);
+check((await page.textContent('[data-copy-status]')) === 'Copiado', 'Button copy: says Copiado');
 
 // StatusOverlay: driven by React state.
 await page.click('#save');

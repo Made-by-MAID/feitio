@@ -1,11 +1,15 @@
 import { matchesFilter, togglePeriod } from '../calculations/form-values.ts';
 import { countLimit } from './count-limit.ts';
+import { fillCode } from './fill-code.ts';
+import { pickCard } from './pick-card.ts';
+import { settleNumber } from './settle-number.ts';
 
 /**
  * Wires the form controls of a page by delegation, so controls added later (a playground re-rendering)
  * work too: the Switch says its state in words, the SegmentedControl marks the chosen option, the
- * TimeInput's AM/PM swaps, a FilterField filters its list and counts what is left, and a Textarea
- * with a limit counts what is written.
+ * TimeInput's AM/PM swaps, a FilterField filters its list and counts what is left, a Textarea
+ * with a limit counts what is written, the button of a Radios card row picks its card, a NumberInput writes its number back the Brazilian way, and an
+ * OtpField shows its code in its boxes.
  */
 export function wireForms(window: Window, root: Document | HTMLElement): void {
   root.addEventListener('change', (event) => {
@@ -25,6 +29,8 @@ export function wireForms(window: Window, root: Document | HTMLElement): void {
       for (const sibling of option.parentElement?.querySelectorAll('button[aria-pressed]') ?? [])
         sibling.setAttribute('aria-pressed', String(sibling === option));
     }
+    const pick = target.closest<HTMLElement>('.feitio-choice-card [data-pick]');
+    if (pick) pickCard(pick);
     const period = target.closest<HTMLButtonElement>('.feitio-time-field .period');
     if (period && !period.disabled) period.textContent = togglePeriod(period.textContent ?? 'AM');
   });
@@ -73,6 +79,20 @@ export function wireForms(window: Window, root: Document | HTMLElement): void {
     const area = event.target as HTMLTextAreaElement;
     if (area.dataset?.limit) countLimit(area);
   });
+  root.addEventListener('input', (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.matches?.('.feitio-otp input')) fillCode(input, true);
+  });
+  root.addEventListener('change', (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.matches?.('.feitio-number input:not([type="hidden"])')) settleNumber(input);
+  });
+  // The OtpField's caret stays after the last character: a click or an arrow never splits the code.
+  for (const type of ['focusin', 'click', 'keyup'])
+    root.addEventListener(type, (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.matches?.('.feitio-otp input')) fillCode(input, false);
+    });
   root.addEventListener('input', (event) => {
     const field = event.target as HTMLInputElement;
     if (!field.dataset?.filter) return;

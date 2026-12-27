@@ -1,0 +1,82 @@
+---
+/**
+ * DateInput: one date, typed as dd/mm/yyyy (the slashes come in as the digits do) or picked in the
+ * Calendar that its button opens under the field; typing always works without it. The value kept is
+ * YYYY-MM-DD: in a hidden input with the name, and in feitio-change events. Once whole, the weekday is
+ * said back beside the box. Say the limits (min, max) in the Field's hint, before any error. The
+ * behavior comes from `dates(window)` of @feitio/vanilla/dates.
+ */
+import { formatDay, outOfRange, todayIn, weekdayName } from '@feitio/vanilla/dates/source';
+import Calendar from './Calendar.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  /** The name of the hidden input that carries the value, YYYY-MM-DD, in a form. */
+  name?: string;
+  /** The date, YYYY-MM-DD. */
+  value?: string;
+  /** The first and the last day it takes. */
+  min?: string;
+  max?: string;
+  /** Today, YYYY-MM-DD; by default today in São Paulo. */
+  today?: string;
+  /** The language of the weekday and the Calendar: "pt-BR" by default. */
+  locale?: string;
+  placeholder?: string;
+  /** What the calendar button says to a screen reader. */
+  pickLabel?: string;
+  /** The Calendar's name, as a dialog. */
+  calendarLabel?: string;
+  prevLabel?: string;
+  nextLabel?: string;
+  invalid?: boolean;
+  describedBy?: string;
+  disabled?: boolean;
+  required?: boolean;
+  /** Says the weekday beside the box (true by default). */
+  weekday?: boolean;
+  /** The id of a Calendar popover it shares (a DateRangeInput's); without it, it has its own. */
+  calendarId?: string;
+  sprite?: string;
+}
+const {
+  id,
+  name,
+  value,
+  min,
+  max,
+  today = todayIn(new Date()),
+  locale = 'pt-BR',
+  placeholder = 'dd/mm/aaaa',
+  pickLabel = 'Escolher no calendário',
+  calendarLabel = 'Calendário',
+  prevLabel,
+  nextLabel,
+  invalid,
+  describedBy,
+  disabled,
+  required,
+  weekday = true,
+  calendarId,
+  sprite,
+} = Astro.props;
+const popover = calendarId ?? `${id}-calendar`;
+const text = formatDay(value);
+// A date out of its limits shows as typed, but is no value (and says no weekday).
+const day = text && value && !outOfRange(value, min, max) ? value : '';
+---
+<div class="feitio-date-input" data-locale={locale} data-min={min} data-max={max} data-value={day} data-invalid={invalid ? '' : undefined}>
+  <span class="box"><input class="feitio-input" id={id} type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder={placeholder} value={text} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy} disabled={disabled} required={required} /><button type="button" class="pick" popovertarget={popover} aria-label={pickLabel} aria-haspopup="dialog" aria-expanded="false" disabled={disabled}><Icon name="calendar" sprite={sprite} /></button></span>
+  {weekday && <span class="weekday" aria-live="polite">{day ? weekdayName(day, locale) : ''}</span>}
+  {name && <input type="hidden" name={name} value={day} />}
+  {!calendarId && <div class="feitio-calendar-popover" id={popover} popover role="dialog" aria-label={calendarLabel}><Calendar value={day || undefined} min={min} max={max} today={today} locale={locale} prevLabel={prevLabel} nextLabel={nextLabel} sprite={sprite} /></div>}
+</div>
+<script>
+  import { dates } from '@feitio/vanilla/dates/source';
+  const page = window as Window & { feitioDates?: boolean };
+  if (!page.feitioDates) {
+    page.feitioDates = true;
+    dates(window);
+  }
+</script>
