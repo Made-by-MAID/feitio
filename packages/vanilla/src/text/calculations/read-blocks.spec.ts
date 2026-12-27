@@ -106,3 +106,9 @@ test('a space on both sides of a change of style is kept once', () => {
     },
   ]);
 });
+
+test('a space before a line break that opens a change of style goes', () => {
+  expect(readBlocks(html('<p>Keep <b><br>both</b></p>'))).toEqual([
+    { kind: 'paragraph', runs: [{ text: 'Keep' }, { text: '\nboth', bold: true }] },
+  ]);
+});
