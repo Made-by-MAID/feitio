@@ -55,7 +55,7 @@ const {
 } = Astro.props;
 const describedBy = [`${id}-title`, hint && `${id}-hint`].filter(Boolean).join(' ');
 ---
-<div class="feitio-file-input" data-types={types} data-size={maxSize === undefined ? undefined : fileSize(maxSize, lang)} data-max-size={maxSize} data-type-error={typeError} data-size-error={sizeError}><div class="drop"><strong class="title" id={`${id}-title`}>{label}</strong><strong class="over" aria-hidden="true">{dropLabel}</strong>{hint && <span class="hint" id={`${id}-hint`}>{hint}</span>}<input class="feitio-visually-hidden" type="file" id={id} name={name} accept={accept} multiple={multiple ? '' : undefined} disabled={disabled} aria-describedby={describedBy} /><label class="feitio-button" data-size="small" for={id}>{button}</label></div><div class="refused" aria-live="assertive"></div><template><ErrorMessage sprite={sprite} /></template></div>
+<div class="feitio-file-input" data-types={types} data-size={maxSize === undefined ? undefined : fileSize(maxSize, lang)} data-max-size={maxSize} data-type-error={typeError} data-size-error={sizeError}><div class="drop"><strong class="title" id={`${id}-title`}>{label}</strong><strong class="over" aria-hidden="true">{dropLabel}</strong>{hint && <span class="hint" id={`${id}-hint`}>{hint}</span>}<input class="feitio-visually-hidden" type="file" id={id} name={name} accept={accept} multiple={multiple ? '' : undefined} disabled={disabled} aria-describedby={describedBy} /><label class="feitio-button" data-size="small" for={id}>{button}</label></div><div class="refused" aria-live="assertive"></div><span class="model" hidden><ErrorMessage sprite={sprite} /></span></div>
 <script>
   import { files } from '@feitio/vanilla/files/source';
   const page = window as Window & { feitioFiles?: boolean };

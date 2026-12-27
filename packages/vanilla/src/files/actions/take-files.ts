@@ -22,7 +22,7 @@ function setFiles(window: Window, input: HTMLInputElement, files: File[]): void 
 /**
  * Checks the files a FileInput received (chosen or dropped), one by one: the good ones stay in the
  * input and go to the page in a feitio-files event ({ files, refused }); each refused one gets an
- * ErrorMessage, from the component's template, with its name and the reason.
+ * ErrorMessage, a copy of the component's hidden model, with its name and the reason.
  */
 export function takeFiles(window: Window, input: HTMLInputElement, files: File[]): File[] {
   const box = input.closest<HTMLElement>('.feitio-file-input');
@@ -39,11 +39,10 @@ export function takeFiles(window: Window, input: HTMLInputElement, files: File[]
   const accepted = result.accepted.map((index) => files[index] as File);
   setFiles(window, input, accepted);
   const list = box.querySelector<HTMLElement>('.refused');
-  const template = box.querySelector('template');
+  const model = box.querySelector('.model > .feitio-error-message');
   if (list) {
     list.replaceChildren();
     for (const words of result.refused) {
-      const model = template?.content.firstElementChild ?? template?.firstElementChild;
       const message =
         (model?.cloneNode(true) as HTMLElement | undefined) ??
         window.document.createElement('span');

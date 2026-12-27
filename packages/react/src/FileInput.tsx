@@ -100,9 +100,9 @@ export function FileInput({
         </label>
       </div>
       <div className="refused" aria-live="assertive" />
-      <template>
+      <span className="model" hidden>
         <ErrorMessage sprite={sprite} />
-      </template>
+      </span>
     </div>
   );
 }

@@ -6,7 +6,7 @@ const HTML = `<div class="feitio-file-input" data-types="PNG or JPG" data-size="
   <div class="drop"><strong class="title">Drop a picture here</strong>
   <input type="file" id="f" accept=".png,.jpg" multiple><label for="f">Choose</label></div>
   <div class="refused" aria-live="assertive"></div>
-  <template><span class="feitio-error-message"><svg></svg></span></template>
+  <span class="model" hidden><span class="feitio-error-message"><svg></svg></span></span>
 </div>`;
 
 function page() {
