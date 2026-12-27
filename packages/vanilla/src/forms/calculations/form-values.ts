@@ -17,3 +17,18 @@ export function matchesFilter(itemWords: string, typed: string): boolean {
   const target = plainText(itemWords);
   return words.every((word) => target.includes(word));
 }
+
+/**
+ * What a field's counter says: "N / limit" up to the limit, then how many are too many ("7 a mais"),
+ * so the person sees what to cut; the text itself is never cut. A character is a code point.
+ */
+export function limitCount(
+  text: string,
+  limit: number,
+  overLabel: string,
+): { text: string; over: boolean } {
+  const length = [...text].length;
+  return length > limit
+    ? { text: `${length - limit} ${overLabel}`, over: true }
+    : { text: `${length} / ${limit}`, over: false };
+}

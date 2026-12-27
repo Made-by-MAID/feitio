@@ -8,6 +8,7 @@ import {
   SegmentedControl,
   StatusOverlay,
   Switch,
+  Textarea,
   TimeInput,
   useNotices,
 } from '../src/index.ts';
@@ -54,6 +55,7 @@ export function App(): ReactElement {
       >
         Não tem volta.
       </Dialog>
+      <Textarea id="post" limit={5} aria-label="Post" />
       <FilterField id="filter" list="fruits" label="Filtrar" />
       <ul id="fruits">
         <li data-search="maçã">Maçã</li>

@@ -1,12 +1,43 @@
 ---
-/** Textarea: several lines of text. It grows downward; the person can make it taller. */
+import { limitCount } from '@feitio/vanilla/forms/source';
+/**
+ * Textarea: several lines of text. It grows downward; the person can make it taller. With a limit, a
+ * counter under it says "N / limit" as the person writes (read out politely, tied to the field by
+ * aria-describedby); past the limit it never cuts the text: it says how many are too many, in the error
+ * color, and marks the field invalid. The counter follows the text with `forms(window)` from
+ * @feitio/vanilla/forms.
+ */
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'textarea'> {
   id: string;
   invalid?: boolean;
   describedBy?: string;
+  /** The most characters it should hold; shows the counter. */
+  limit?: number;
+  /** The words after the number past the limit ("a mais" by default: "7 a mais"). */
+  overLabel?: string;
 }
-const { invalid, describedBy, class: extra, ...rest } = Astro.props;
+const {
+  invalid,
+  describedBy,
+  limit,
+  overLabel = 'a mais',
+  class: extra,
+  id,
+  ...rest
+} = Astro.props;
+// The text it starts with, unescaped, to count.
+const initial = limit
+  ? (Astro.slots.has('default') ? await Astro.slots.render('default') : '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+  : '';
+const count = limit ? limitCount(initial, limit, overLabel) : undefined;
+const countId = `${id}-count`;
+const described = [describedBy, count && countId].filter(Boolean).join(' ') || undefined;
 ---
-<textarea class:list={['feitio-textarea', extra]} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy} {...rest}><slot /></textarea>
+<textarea class:list={['feitio-textarea', extra]} id={id} aria-invalid={invalid || count?.over ? 'true' : undefined} aria-describedby={described} data-limit={limit} data-over-label={limit ? overLabel : undefined} data-invalid={limit && invalid ? '' : undefined} {...rest}>{limit ? initial : <slot />}</textarea>{count && <span class="feitio-textarea-count" id={countId} aria-live="polite" data-over={count.over ? '' : undefined}>{count.text}</span>}

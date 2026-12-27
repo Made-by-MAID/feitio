@@ -1,16 +1,20 @@
 ---
 /**
  * Tag: an item's status, always with icon and word, never orange. small is for next to a name in a
- * list or a menu ("soon").
+ * list or a menu ("soon"). plain is a kind, not a status ("New", "Scheduled"): a word on a ground,
+ * no icon and no line, so it is never read as one.
  */
 import Icon from './Icon.astro';
 
 interface Props {
   status?: 'ok' | 'warn' | 'error';
+  /** plain: a kind, not a status; no icon, no line, no status color (status is ignored). */
+  variant?: 'plain';
   size?: 'small';
   sprite?: string;
 }
 const icons = { ok: 'check', warn: 'warn', error: 'close', info: 'info' } as const;
-const { status, size, sprite } = Astro.props;
+const { status, variant, size, sprite } = Astro.props;
+const plain = variant === 'plain';
 ---
-<span class="feitio-tag" data-status={status} data-size={size}>{size !== 'small' && <Icon name={icons[status ?? 'info']} sprite={sprite} />}<slot /></span>
+<span class="feitio-tag" data-variant={variant} data-status={plain ? undefined : status} data-size={size}>{!plain && size !== 'small' && <Icon name={icons[status ?? 'info']} sprite={sprite} />}<slot /></span>

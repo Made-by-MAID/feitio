@@ -373,6 +373,14 @@
     padding-block: var(--feitio-inset-word-block);
     font-weight: var(--feitio-font-weight-medium);
   }
+  /* Plain: a kind, not a status ("New", "Scheduled"). A word on a ground: no icon, no line and a
+     lighter weight, so it never reads as a status that lost its icon. */
+  .feitio-tag[data-variant="plain"] {
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+    border-color: transparent;
+  }
   .feitio-tag .feitio-icon {
     inline-size: 1.05em;
     block-size: 1.05em;
@@ -497,7 +505,9 @@
   }
 
   /* Menu: a button with a short list under it, lifted paper that arrives as placed paper. The
-     current item carries the check; the list never passes the window (the script places it). */
+     current item carries the check, any other its icon; words stay on one line and the list grows
+     to fit them, never past the window (the script places it). A danger item is in the error color,
+     after a line. */
   .feitio-menu-list {
     position: fixed;
     inset: auto;
@@ -534,9 +544,11 @@
     border-radius: var(--feitio-radius);
     cursor: pointer;
   }
+  /* The words, in the second column: a button's text once fell in the icon's, one word a line. */
   .feitio-menu-list a > span,
-  .feitio-menu-list button {
+  .feitio-menu-list button > span {
     grid-column: 2;
+    white-space: nowrap;
   }
   .feitio-menu-list a:hover,
   .feitio-menu-list button:hover,
@@ -548,6 +560,20 @@
   }
   .feitio-menu-list a[aria-current="true"] {
     font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-menu-list [data-variant="danger"],
+  .feitio-menu-list [data-variant="danger"]:hover,
+  .feitio-menu-list [data-variant="danger"]:focus-visible {
+    color: var(--feitio-color-error);
+  }
+  .feitio-menu-list [data-variant="danger"]:hover,
+  .feitio-menu-list [data-variant="danger"]:focus-visible {
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-menu-list li:not(:has(> [data-variant="danger"])) + li:has(> [data-variant="danger"]) {
+    margin-block-start: var(--feitio-space-1);
+    padding-block-start: var(--feitio-space-1);
+    border-block-start: var(--feitio-border-width) solid var(--feitio-color-line);
   }
   .feitio-menu .feitio-menu-list .feitio-icon {
     grid-column: 1;
@@ -628,6 +654,19 @@
     background: var(--feitio-color-surface-raised);
     border-style: dashed;
     cursor: not-allowed;
+  }
+  /* A Textarea's counter, under it at the end; past the limit, in the error color and bold (its words
+     say so too: "7 a mais"). */
+  .feitio-textarea-count {
+    display: block;
+    text-align: end;
+    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-textarea-count[data-over] {
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-error);
   }
   .feitio-error-message {
     display: inline-flex;
@@ -1669,6 +1708,10 @@
          banner, or as an example inside a page, set --feitio-app-min (the window less the banner, auto). */
       min-block-size: var(--feitio-app-min, 100dvh);
     }
+    /* A collapsed Nav (a rail) makes the navigation column as narrow as it is. */
+    .feitio-app:has(.feitio-app-nav .feitio-nav[data-collapsed]) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
     .feitio-app-header {
       position: static;
       padding: var(--feitio-space-3) var(--feitio-space-5);
@@ -1736,6 +1779,27 @@
   }
   .feitio-page-header :is(h1, h2, h3, h4) {
     margin: 0;
+  }
+  /* The one link back, above the title: the arrow and the place it goes to. */
+  .feitio-page-header > .back {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+    min-block-size: var(--feitio-control-min-size-small);
+    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-accent-strong);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .feitio-page-header > .back:hover {
+    text-decoration-thickness: calc(var(--feitio-border-width) * 2);
+  }
+  .feitio-page-header > .back .feitio-icon {
+    inline-size: 1em;
+    block-size: 1em;
+    flex: none;
   }
   .feitio-page-header .lede {
     margin: 0;
@@ -1933,6 +1997,67 @@
     inline-size: 1.1em;
     block-size: 1.1em;
     flex: none;
+  }
+  /* A count: what waits there, in ink at the end of the item. Its words are for a screen reader. */
+  .feitio-nav .count {
+    margin-inline-start: auto;
+    min-inline-size: 1.6em;
+    padding: 0 var(--feitio-space-1);
+    border-radius: var(--feitio-radius);
+    font-weight: var(--feitio-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--feitio-color-surface-top);
+    background: var(--feitio-color-text);
+  }
+  /* Collapsed: a rail of icons. The text stays each link's name and shows beside it, on lifted paper,
+     on hover and focus; the count sits on the icon's corner; the group titles go. */
+  .feitio-nav[data-collapsed] {
+    justify-items: center;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-nav[data-collapsed] .group-title {
+    display: none;
+  }
+  .feitio-nav[data-collapsed] a:has(> .feitio-icon) {
+    position: relative;
+    justify-content: center;
+    inline-size: 40px;
+    padding: 0;
+  }
+  /* A page's reset (svg { max-width: 100% }) would squeeze the icon in the rail's shrink-to-fit
+     columns: it keeps its size. */
+  .feitio-nav[data-collapsed] a > .feitio-icon {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    max-inline-size: none;
+  }
+  .feitio-nav[data-collapsed] a:has(> .feitio-icon) > .text {
+    position: absolute;
+    inset-inline-start: calc(100% + var(--feitio-space-2));
+    z-index: 3;
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    white-space: nowrap;
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .feitio-nav[data-collapsed] a:hover > .text,
+  .feitio-nav[data-collapsed] a:focus-visible > .text {
+    clip-path: none;
+  }
+  .feitio-nav[data-collapsed] a:has(> .feitio-icon) > .count {
+    position: absolute;
+    inset-block-start: -0.35em;
+    inset-inline-end: -0.35em;
+    min-inline-size: 1.4em;
+    padding: 0 0.2em;
+    font-size: 0.8em;
   }
 
   /* Breadcrumbs: o caminho até aqui; a página atual é a última e não é link. */

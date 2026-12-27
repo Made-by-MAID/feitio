@@ -273,7 +273,7 @@ export async function playgroundFor(
     const keys = [
       ['dashboard', 'sections', 'detail', 'board'],
       ['reading', 'full'],
-      ['trail', ''],
+      ['trail', 'back', ''],
     ];
     const block = (text: string) => renderHtml(Block, {}, `<p>${text}</p>`);
     return {
@@ -314,7 +314,17 @@ export async function playgroundFor(
             'Weg zurück',
           ),
           options: [
-            { value: 'trail', label: words('Com', 'With', 'Con', 'Avec', 'Mit') },
+            { value: 'trail', label: words('Caminho', 'Trail', 'Ruta', 'Fil', 'Pfad') },
+            {
+              value: 'back',
+              label: words(
+                'Link de volta',
+                'Back link',
+                'Enlace de vuelta',
+                'Lien retour',
+                'Zurück-Link',
+              ),
+            },
             { value: '', label: words('Sem', 'Without', 'Sin', 'Sans', 'Ohne') },
           ],
         },
@@ -340,9 +350,14 @@ export async function playgroundFor(
               "D'où vient chaque valeur",
               'Woher jeder Wert kommt',
             ),
-            trail: trail
-              ? [{ text: words('Início', 'Home', 'Inicio', 'Accueil', 'Start'), href: '#' }]
-              : [],
+            trail:
+              trail === 'trail'
+                ? [{ text: words('Início', 'Home', 'Inicio', 'Accueil', 'Start'), href: '#' }]
+                : [],
+            back:
+              trail === 'back'
+                ? { href: '#', label: words('Início', 'Home', 'Inicio', 'Accueil', 'Start') }
+                : undefined,
             asideLabel: words('Resumo', 'Summary', 'Resumen', 'Résumé', 'Übersicht'),
             trailLabel: words(
               'Caminho do playground',
@@ -399,7 +414,7 @@ export async function playgroundFor(
   }
   if (slug === 'tag') {
     const keys = [
-      ['', 'ok', 'warn', 'error'],
+      ['', 'ok', 'warn', 'error', 'plain'],
       ['', 'small'],
     ];
     return {
@@ -417,6 +432,16 @@ export async function playgroundFor(
               label: words('Atenção', 'Warning', 'Atención', 'Attention', 'Achtung'),
             },
             { value: 'error', label: words('Erro', 'Error', 'Error', 'Erreur', 'Fehler') },
+            {
+              value: 'plain',
+              label: words(
+                'Simples (tipo)',
+                'Plain (a kind)',
+                'Simple (tipo)',
+                'Simple (type)',
+                'Schlicht (Art)',
+              ),
+            },
           ],
         },
         {
@@ -429,7 +454,13 @@ export async function playgroundFor(
         },
       ],
       combos: await combos(keys, ([st, z]) =>
-        renderHtml(Tag, { status: st || undefined, size: z || undefined, sprite }, PH),
+        renderHtml(
+          Tag,
+          st === 'plain'
+            ? { variant: 'plain', size: z || undefined, sprite }
+            : { status: st || undefined, size: z || undefined, sprite },
+          PH,
+        ),
       ),
     };
   }
@@ -717,22 +748,39 @@ export async function playgroundFor(
         'Rappelle-moi de changer les photos du catalogue.',
         'Erinnere mich daran, die Katalogfotos zu ersetzen.',
       ),
-      controls: [ST(['', 'disabled', 'error'])],
-      combos: await combos([['', 'disabled', 'error']], async ([st]) =>
-        renderHtml(
-          Field,
-          {
-            label: words('Observação', 'Note', 'Nota', 'Note', 'Notiz'),
-            for: 'pg-ta',
-            error: st === 'error' ? ERR : undefined,
-            sprite,
-          },
-          await renderHtml(
-            Textarea,
-            { id: 'pg-ta', rows: 3, disabled: st === 'disabled', invalid: st === 'error' },
-            PH,
+      controls: [
+        ST(['', 'disabled', 'error']),
+        yesNo('limit', words('Limite', 'Limit', 'Límite', 'Limite', 'Grenze')),
+      ],
+      combos: await combos(
+        [
+          ['', 'disabled', 'error'],
+          ['', 'yes'],
+        ],
+        async ([st, limit]) =>
+          renderHtml(
+            Field,
+            {
+              label: words('Observação', 'Note', 'Nota', 'Note', 'Notiz'),
+              for: 'pg-ta',
+              error: st === 'error' ? ERR : undefined,
+              sprite,
+            },
+            await renderHtml(
+              Textarea,
+              {
+                id: 'pg-ta',
+                rows: 3,
+                disabled: st === 'disabled',
+                invalid: st === 'error',
+                limit: limit ? 50 : undefined,
+                overLabel: limit
+                  ? words('a mais', 'too many', 'de más', 'en trop', 'zu viel')
+                  : undefined,
+              },
+              PH,
+            ),
           ),
-        ),
       ),
     };
   }
@@ -1870,18 +1918,41 @@ export async function playgroundFor(
           label: words('Grupos', 'Groups', 'Grupos', 'Groupes', 'Gruppen'),
           options: ['1', '2'].map((v) => ({ value: v, label: v })),
         },
+        yesNo('count', words('Contagem', 'Count', 'Recuento', 'Compte', 'Anzahl')),
+        yesNo(
+          'collapsed',
+          words(
+            'Recolhida (trilho)',
+            'Collapsed (rail)',
+            'Contraída (riel)',
+            'Repliée (rail)',
+            'Eingeklappt (Leiste)',
+          ),
+        ),
       ],
       combos: await combos(
         [
           ['', 'yes'],
           ['1', '2'],
+          ['', 'yes'],
+          ['', 'yes'],
         ],
-        ([ic, g]) =>
-          renderHtml(Nav, {
-            groups: NAVG(Boolean(ic), g === '2'),
+        ([ic, g, count, collapsed]) => {
+          // A rail is icons only: it always has them.
+          const groups = NAVG(Boolean(ic) || Boolean(collapsed), g === '2');
+          const first = groups[0]?.items[1];
+          if (count && first)
+            Object.assign(first, {
+              count: 4,
+              countLabel: words('4 a fazer', '4 to do', '4 pendientes', '4 à faire', '4 offen'),
+            });
+          return renderHtml(Nav, {
+            groups,
             label: words('Principal', 'Main', 'Principal', 'Principale', 'Haupt'),
+            collapsed: Boolean(collapsed),
             sprite,
-          }),
+          });
+        },
       ),
     };
   }

@@ -1,9 +1,11 @@
 import { matchesFilter, togglePeriod } from '../calculations/form-values.ts';
+import { countLimit } from './count-limit.ts';
 
 /**
  * Wires the form controls of a page by delegation, so controls added later (a playground re-rendering)
  * work too: the Switch says its state in words, the SegmentedControl marks the chosen option, the
- * TimeInput's AM/PM swaps, and a FilterField filters its list and counts what is left.
+ * TimeInput's AM/PM swaps, a FilterField filters its list and counts what is left, and a Textarea
+ * with a limit counts what is written.
  */
 export function wireForms(window: Window, root: Document | HTMLElement): void {
   root.addEventListener('change', (event) => {
@@ -67,6 +69,10 @@ export function wireForms(window: Window, root: Document | HTMLElement): void {
       new CustomEvent('feitio-filter', { bubbles: true, detail: { query, done } }),
     );
   }
+  root.addEventListener('input', (event) => {
+    const area = event.target as HTMLTextAreaElement;
+    if (area.dataset?.limit) countLimit(area);
+  });
   root.addEventListener('input', (event) => {
     const field = event.target as HTMLInputElement;
     if (!field.dataset?.filter) return;

@@ -58,4 +58,10 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     minimum: 4.5,
     why: 'a field error under its field',
   },
+  {
+    foreground: 'error',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a danger item in a menu, on lifted paper',
+  },
 ];

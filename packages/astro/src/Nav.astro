@@ -1,15 +1,31 @@
 ---
-/** Nav: the product's places, in groups, with the current one marked (aria-current="page"). */
+/**
+ * Nav: the product's places, in groups, with the current one marked (aria-current="page"). An item may
+ * carry a count (what waits there) in a small badge at its end, read with its words ("4 a revisar").
+ * collapsed makes it a rail of icons only: each item's text stays its accessible name and shows beside
+ * it on hover and focus; the group titles go.
+ */
 import Icon from './Icon.astro';
 
 interface Props {
   groups: {
     title?: string;
-    items: { text: string; href: string; current?: boolean; icon?: string }[];
+    items: {
+      text: string;
+      href: string;
+      current?: boolean;
+      icon?: string;
+      /** How many wait there, in a badge at the end. */
+      count?: number;
+      /** The count in words, for a screen reader ("4 a revisar"); the number alone by default. */
+      countLabel?: string;
+    }[];
   }[];
   label?: string;
+  /** A rail of icons only (every item needs its icon); the text is still each link's name. */
+  collapsed?: boolean;
   sprite?: string;
 }
-const { groups, label, sprite } = Astro.props;
+const { groups, label, collapsed, sprite } = Astro.props;
 ---
-<nav class="feitio-nav" aria-label={label}>{groups.map((g) => <div class="group">{g.title && <p class="group-title">{g.title}</p>}<ul>{g.items.map((i) => <li><a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.icon && <Icon name={i.icon} sprite={sprite} />}{i.text}</a></li>)}</ul></div>)}</nav>
+<nav class="feitio-nav" aria-label={label} data-collapsed={collapsed ? '' : undefined}>{groups.map((g) => <div class="group">{g.title && <p class="group-title">{g.title}</p>}<ul>{g.items.map((i) => <li><a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.icon && <Icon name={i.icon} sprite={sprite} />}<span class="text">{i.text}</span>{i.count !== undefined && <span class="count"><span aria-hidden="true">{i.count}</span><span class="feitio-visually-hidden">{i.countLabel ?? String(i.count)}</span></span>}</a></li>)}</ul></div>)}</nav>
