@@ -7,8 +7,10 @@ import { dates } from '@feitio/vanilla/dates/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { files } from '@feitio/vanilla/files/source';
 import { forms } from '@feitio/vanilla/forms/source';
+import { networkGraphs } from '@feitio/vanilla/graph/source';
 import { infoTips } from '@feitio/vanilla/infotip/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
+import { markdownEditors } from '@feitio/vanilla/markdown/source';
 import { menus } from '@feitio/vanilla/menu/source';
 import { reorders } from '@feitio/vanilla/reorder/source';
 import { schedules } from '@feitio/vanilla/schedule/source';
@@ -123,4 +125,14 @@ export function wireTreeView(element: HTMLElement): void {
 /** One InfoTip: the pointer resting, the focus, a tap, Esc; one open at a time. */
 export function wireInfoTip(element: HTMLElement): void {
   infoTips(window, element);
+}
+
+/** One MarkdownEditor: its views, Tab and Esc, the notes after "[[", the broken links. */
+export function wireMarkdownEditor(element: HTMLElement): void {
+  markdownEditors(window, element);
+}
+
+/** One NetworkGraph: its drawing, pan and zoom, picking, the keyboard and the table switch. */
+export function wireNetworkGraph(element: HTMLElement): void {
+  networkGraphs(window, element);
 }

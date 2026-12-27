@@ -17,6 +17,7 @@ import { HTML_LANG, type Locale } from '../i18n/ui.ts';
 import { renderHtml } from '../lib/render.ts';
 import { type Words, w } from './components/types.ts';
 import { CHOOSING_PAGES, choosingExamples } from './examples-choosing.ts';
+import { editorGraphExamples } from './examples-editor-graph.ts';
 import { filesStatusExamples } from './examples-files-status.ts';
 import { memoryExamples } from './examples-memory.ts';
 import { textChatExamples } from './examples-text-chat.ts';
@@ -568,6 +569,8 @@ export async function liveExamples(
   if (CHOOSING_PAGES.includes(slug)) return choosingExamples(slug, lang, sprite);
   const filesStatus = await filesStatusExamples(slug, lang, sprite);
   if (filesStatus) return filesStatus;
+  const editorGraph = await editorGraphExamples(slug, lang);
+  if (editorGraph) return editorGraph;
   if (slug === 'anchor') return { 'anchor-follow': await anchorDemo(lang, sprite) };
   if (slug === 'masonry')
     return {

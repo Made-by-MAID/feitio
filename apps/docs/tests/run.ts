@@ -1191,6 +1191,158 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// MarkdownEditor: side by side on a wide screen only; "[[" lists the notes and Enter writes a
+// relative link, byte for byte in the hidden field; Esc keeps the typed text; a broken link is
+// counted; Tab writes two spaces and Esc then Tab leaves; Preview shows the note as it reads.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'markdown editor');
+  await page.goto(`${origin}/en/components/markdowneditor/`);
+  await settled(page);
+  const editor = page.locator('.feitio-example .feitio-markdown-editor').first();
+  const source = editor.locator('textarea');
+  const hidden = editor.locator('input[type="hidden"]');
+  const start = await hidden.inputValue();
+  check(
+    (await editor.locator('.broken').textContent()) === '1 link points to no note: fluxo-antigo',
+    'markdown editor: the broken link is not counted',
+  );
+  check(
+    await editor.locator('.views [data-view="side"]').isVisible(),
+    'markdown editor: no side by side on a wide screen',
+  );
+  // The caret at the end of the text, then typing as a person does.
+  async function toEnd(): Promise<void> {
+    await source.focus();
+    await source.evaluate((el) => {
+      const field = el as HTMLTextAreaElement;
+      field.setSelectionRange(field.value.length, field.value.length);
+    });
+  }
+  await toEnd();
+  await page.keyboard.type('Veja [[ru');
+  const pick = editor.locator('.pick');
+  check(await pick.isVisible(), 'markdown editor: "[[" does not open the notes');
+  check(
+    (await editor.locator('.pick [aria-selected="true"] .name').textContent()) === 'rules',
+    'markdown editor: the matching note is not the active one',
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await axe(page, 'markdown editor with the notes open');
+  await page.screenshot({ path: join(shots, 'markdown-editor-pick.png') });
+  await page.keyboard.press('Enter');
+  check(!(await pick.isVisible()), 'markdown editor: Enter did not close the notes');
+  check(
+    (await hidden.inputValue()) === `${start}Veja [rules](../career/linkedin/posts/rules.md)`,
+    `markdown editor: the link written is ${JSON.stringify((await hidden.inputValue()).slice(start.length))}`,
+  );
+  await page.keyboard.type(' [[zz');
+  await page.keyboard.press('Escape');
+  check(!(await pick.isVisible()), 'markdown editor: Esc did not close the notes');
+  check(
+    (await source.inputValue()).endsWith('[[zz'),
+    'markdown editor: Esc did not keep the typed text',
+  );
+  await page.keyboard.type(']]');
+  check(
+    (await editor.locator('.broken').textContent()) ===
+      '2 links point to no note: fluxo-antigo, zz',
+    'markdown editor: the new broken link is not counted',
+  );
+  // The Esc that closed the notes is not the Esc that leaves: Tab still writes.
+  await page.keyboard.press('Tab');
+  check(
+    (await source.inputValue()).endsWith('[[zz]]  '),
+    'markdown editor: Tab did not write two spaces',
+  );
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Tab');
+  check(
+    !(await source.evaluate((el) => el === document.activeElement)),
+    'markdown editor: Esc then Tab kept the focus (a keyboard trap)',
+  );
+  await editor.locator('.views [data-view="preview"]').click();
+  check(
+    (await editor.locator('.preview h4').textContent()) === 'Fluxo dos posts',
+    'markdown editor: the preview does not show the heading',
+  );
+  check(!(await source.isVisible()), 'markdown editor: Preview still shows the source');
+  await page.setViewportSize({ width: 390, height: 844 });
+  check(
+    !(await editor.locator('.views [data-view="side"]').isVisible()),
+    'markdown editor: side by side offered on a phone',
+  );
+  await page.close();
+}
+
+// NetworkGraph: the canvas is drawn; Tab enters on the most linked note and says it, the arrows move,
+// Enter picks (and the demo's panel shows it), Esc unpicks; the wheel zooms without scrolling the
+// page; "Show as a table" puts the tables in the drawing's place; the local view hides the rest.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'network graph');
+  await page.goto(`${origin}/en/components/networkgraph/`);
+  await settled(page);
+  const graph = page.locator('#graph-notes');
+  const canvas = graph.locator('canvas');
+  check(
+    await canvas.evaluate((el) => {
+      const c = el as HTMLCanvasElement;
+      const data = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? [];
+      return c.width > 0 && Array.prototype.some.call(data, (v: number) => v !== 0);
+    }),
+    'network graph: nothing is drawn',
+  );
+  await canvas.focus();
+  const now = graph.locator('[data-now]');
+  check(
+    (await now.textContent())?.startsWith('tasks/README.md, tasks,') === true,
+    `network graph: focus says "${await now.textContent()}", not the most linked note`,
+  );
+  await page.keyboard.press('ArrowDown');
+  const moved = await now.textContent();
+  check(!moved?.startsWith('tasks/README.md'), 'network graph: the arrow did not move');
+  await page.keyboard.press('Enter');
+  const picked = await graph.getAttribute('data-picked');
+  check(Boolean(picked), 'network graph: Enter did not pick');
+  check(
+    (await page.locator('.feitio-example [data-demo-graph-panel]').textContent())?.startsWith(
+      picked ?? '-',
+    ) === true,
+    'network graph: the pick did not reach the page',
+  );
+  await page.screenshot({ path: join(shots, 'network-graph-picked.png') });
+  await page.keyboard.press('Escape');
+  check((await graph.getAttribute('data-picked')) === null, 'network graph: Esc did not unpick');
+  const scrolled = await page.evaluate(() => window.scrollY);
+  const box = await canvas.boundingBox();
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -400);
+  }
+  check(
+    (await page.evaluate(() => window.scrollY)) === scrolled,
+    'network graph: the wheel scrolled the page',
+  );
+  await graph.locator('[data-table-switch]').click();
+  check(
+    (await graph.locator('.tables table').first().isVisible()) && !(await canvas.isVisible()),
+    'network graph: the table switch does not show the tables',
+  );
+  // At the top, where the BackToTop button is not out yet.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  await axe(page, 'network graph as a table');
+  await graph.locator('[data-table-switch]').click();
+  const local = page.locator('#graph-local');
+  check(
+    (await local.locator('[data-nodes] > tr:not([hidden])').count()) <
+      (await local.locator('[data-nodes] > tr').count()),
+    'network graph: the local view shows every note',
+  );
+  await page.close();
+}
+
 // ChatThread with its ChatComposer: it opens at the end; Send is disabled with nothing to send; a
 // message sent while reading above does not pull the reader down, "New messages" shows and takes them
 // there; Send again sends. ChatComposer: an unsent text survives a reload. ProposalCard: Refuse asks

@@ -4,7 +4,7 @@
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
  * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state, a
  * ScheduleCalendar moving through time, a DataTable's selection, Toasts from state, the
- * RichTextEditor's onChange, the ChatComposer's onSend, a ProposalCard's onAccept, and the
+ * RichTextEditor's onChange, the MarkdownEditor's onChange, the NetworkGraph's onPick, the ChatComposer's onSend, a ProposalCard's onAccept, and the
  * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist),
  * the dates, the number, the code, the cards, the copy button, the FileInput's checks, the InfoTip,
  * the Tree and a Heatmap's cell.
@@ -308,6 +308,29 @@ check(
   (await page.textContent('#notes')) === 'Uma **nota** aqui e mais',
   `RichTextEditor: onChange got "${await page.textContent('#notes')}"`,
 );
+
+// MarkdownEditor: "[[" and Enter write a relative link, and onChange gets the text byte for byte.
+await page.focus('#mde');
+await page.evaluate(() => {
+  const field = document.getElementById('mde') as HTMLTextAreaElement | null;
+  field?.setSelectionRange(field.value.length, field.value.length);
+});
+await page.keyboard.type(' [[ru');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(100);
+check(
+  (await page.textContent('#note')) === JSON.stringify('# Nota [rules](../career/rules.md)'),
+  `MarkdownEditor: onChange got ${await page.textContent('#note')}`,
+);
+
+// NetworkGraph: Tab into the drawing and Enter picks; onPick reaches React state.
+await page.focus('#ng canvas');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(100);
+check((await page.textContent('#picked-node')) !== '', 'NetworkGraph: onPick');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(100);
+check((await page.textContent('#picked-node')) === '', 'NetworkGraph: Esc did not unpick');
 
 // ChatComposer: Enter sends through onSend, and the field empties once it resolves.
 await page.fill('#cc-text', 'Oi');
