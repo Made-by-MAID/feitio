@@ -17,6 +17,7 @@ import {
   dataTables,
   dates,
   dialogs,
+  files,
   forms,
   kanbans,
   menus,
@@ -35,6 +36,7 @@ const notice = notices(window); // close buttons, and timed notices that pause u
 notice.show(document.getElementById('saved'));
 menus(window); // Menu: position, focus, arrow keys
 forms(window); // Switch, SegmentedControl, TimeInput, FilterField, NumberInput, OtpField, Radios cards
+files(window); // FileInput: drop on the area, type and size checked one by one; feitio-files
 dialogs(window); // openers, typed confirmation, reset on close
 scrolls(window); // ScrollFade and BackToTop
 kanbans(window); // Kanban: tabs, dragging, the move button, the new card; feitio-kanban-move and -create
@@ -56,7 +58,7 @@ dataTables(window); // DataTable: the row boxes and the selection bar; feitio-se
 
 Each behavior also has its own entry point (`@feitio/vanilla/notice`, `/menu`, `/forms`,
 `/schedule`, `/status`, `/scroll`, `/dialog`, `/kanban`, `/anchor`, `/arrival`, `/tabs`, `/toast`,
-`/data-table`, `/chat`, `/text`, `/combobox`, `/tree`, `/reorder`, `/dates`, `/copy`). The markup comes from Feitio's components
+`/data-table`, `/chat`, `/text`, `/combobox`, `/tree`, `/reorder`, `/dates`, `/copy`, `/files`, `/time`). The markup comes from Feitio's components
 ([`@feitio/astro`](https://www.npmjs.com/package/@feitio/astro), or the HTML in the docs), and the
 styles from [`@feitio/core`](https://www.npmjs.com/package/@feitio/core).
 

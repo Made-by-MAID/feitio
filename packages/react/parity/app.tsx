@@ -9,6 +9,7 @@ import {
   DateInput,
   DateRangeInput,
   Dialog,
+  FileInput,
   FilterField,
   Menu,
   MultiSelector,
@@ -45,6 +46,7 @@ export function App(): ReactElement {
   const [amount, setAmount] = useState('');
   const [code, setCode] = useState('');
   const [text, setText] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   const [selected, setSelected] = useState('none');
@@ -220,6 +222,14 @@ export function App(): ReactElement {
       <Button copyFrom="link" size="small">
         Copiar o link
       </Button>
+      <FileInput
+        id="pictures"
+        accept=".png,.jpg"
+        multiple
+        maxSize={1024}
+        onSelect={(files) => setChosen(files.map((file) => file.name))}
+      />
+      <p id="chosen">{chosen.join(', ')}</p>
       <StatusOverlay state={state} label={state ? 'Salvo' : ''}>
         <Button id="save" onClick={() => setState('ok')}>
           Salvar

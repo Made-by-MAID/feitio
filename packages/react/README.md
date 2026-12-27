@@ -23,7 +23,7 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast, DataTable,
+  FilterField, FileInput, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast, DataTable,
   Combobox, MultiSelector, CheckboxTree, ReorderableChecklist, ReorderableTiles, Calendar, DateInput,
   DateRangeInput, NumberInput, OtpField, the Radios cards and the copy Button bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
@@ -43,6 +43,8 @@ export function Saved() {
 - **Selection from a DataTable.** `onSelectionChange` gets `{ keys, all }` on every change, `all`
   meaning every row of the list, not only the page.
 - **Feedback from state.** A StatusOverlay follows its `state` and `label` props.
+- **Files from the input.** A FileInput's `onSelect` gets the files that passed its checks; an
+  AttachmentList's `onRemove`, `onStop` and `onRetry` get the file's id.
 - **Icons** come from `/feitio/icons/sprite.svg` (copy `@feitio/core/icons/sprite.svg` there), or
   from wherever `<FeitioProvider sprite="...">` says.
 - **Controls are uncontrolled**: `value`, `checked` and `on` are where they start; `onChange` tells

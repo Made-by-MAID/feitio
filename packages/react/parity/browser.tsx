@@ -6,7 +6,7 @@
  * ScheduleCalendar moving through time, a DataTable's selection, Toasts from state, the
  * RichTextEditor's onChange, the ChatComposer's onSend, a ProposalCard's onAccept, and the
  * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist),
- * the dates, the number, the code, the cards and the copy button.
+ * the dates, the number, the code, the cards, the copy button and the FileInput's checks.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -210,6 +210,21 @@ check(
   'Button copy: copies',
 );
 check((await page.textContent('[data-copy-status]')) === 'Copiado', 'Button copy: says Copiado');
+
+// FileInput: the good file reaches onSelect; the others say their name and why.
+await page.setInputFiles('#pictures', [
+  { name: 'art.png', mimeType: 'image/png', buffer: Buffer.from('png') },
+  { name: 'banner.gif', mimeType: 'image/gif', buffer: Buffer.from('gif') },
+  { name: 'huge.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(4096) },
+]);
+await page.waitForTimeout(100);
+check((await page.textContent('#chosen')) === 'art.png', 'FileInput: onSelect gets the good file');
+check(
+  (await page.locator('.feitio-file-input .refused .feitio-error-message').allTextContents()).join(
+    ' | ',
+  ) === '“banner.gif” não entrou: use PNG, JPG. | “huge.jpg” não entrou: passa de 1 KB.',
+  `FileInput: the refusals say "${(await page.locator('.feitio-file-input .refused').textContent()) ?? ''}"`,
+);
 
 // StatusOverlay: driven by React state.
 await page.click('#save');

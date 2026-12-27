@@ -223,6 +223,7 @@ const GH =
   import { copies } from '@feitio/vanilla/copy/source';
   import { dates } from '@feitio/vanilla/dates/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
+  import { files, fileSize } from '@feitio/vanilla/files/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { menus } from '@feitio/vanilla/menu/source';
@@ -255,7 +256,38 @@ const GH =
     copies(window);
   }
   forms(window);
+  files(window);
   dialogs(window);
+  // The FileInput demo: the accepted files join the AttachmentList under it, as copies of its first row;
+  // Remove takes a row away.
+  document.addEventListener('feitio-files', (event) => {
+    const demo = (event.target as HTMLElement).closest<HTMLElement>('[data-demo-files]');
+    const list = demo?.querySelector('.feitio-attachments');
+    const model = list?.querySelector('li');
+    if (!demo || !list || !model) return;
+    for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+      const row = model.cloneNode(true) as HTMLElement;
+      const name = row.querySelector('.name');
+      const meta = row.querySelector('.meta');
+      const img = row.querySelector('img');
+      const hidden = row.querySelector('button .feitio-visually-hidden');
+      if (name) name.textContent = file.name;
+      if (meta) meta.textContent = fileSize(file.size, demo.dataset.sizeLang);
+      if (img) {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+          img.src = String(reader.result);
+        });
+        reader.readAsDataURL(file);
+      }
+      if (hidden) hidden.textContent = ` ${file.name}`;
+      list.append(row);
+    }
+  });
+  document.addEventListener('click', (event) => {
+    const remove = (event.target as HTMLElement).closest('[data-demo-files] [data-action="remove"]');
+    remove?.closest('li')?.remove();
+  });
   scrolls(window);
   // The page's index (and the Anchor demos): smooth scroll, the hash, the focus, the section in view.
   anchors(window);

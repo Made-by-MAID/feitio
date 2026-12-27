@@ -7,6 +7,7 @@ export { copies } from './copy/index.ts';
 export { dataTables } from './data-table/index.ts';
 export { dates } from './dates/index.ts';
 export { dialogs } from './dialog/index.ts';
+export { files } from './files/index.ts';
 export { forms } from './forms/index.ts';
 export { kanbans } from './kanban/index.ts';
 export { menus } from './menu/index.ts';

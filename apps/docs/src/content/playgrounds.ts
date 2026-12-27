@@ -71,6 +71,7 @@ import {
 } from './examples.ts';
 import { headersTablesPlayground } from './headers-tables.ts';
 import { datesPlayground } from './playgrounds-dates.ts';
+import { filesStatusPlayground } from './playgrounds-files-status.ts';
 
 /** A playground: its controls and the HTML of every combination, rendered by the component. */
 export type PlaygroundSetup = {
@@ -117,6 +118,8 @@ export async function playgroundFor(
   if (headersTables) return headersTables;
   const dated = await datesPlayground(slug, lang, sprite);
   if (dated) return dated;
+  const filesStatus = await filesStatusPlayground(slug, lang, sprite);
+  if (filesStatus) return filesStatus;
   if (slug === 'button') {
     const keys = [
       ['', 'primary', 'danger'],

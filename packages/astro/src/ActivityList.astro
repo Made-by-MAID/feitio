@@ -1,0 +1,51 @@
+---
+/**
+ * ActivityList: who did what, and when, the newest first. One line per event, in words a person uses;
+ * a long one opens with Details. With nothing yet, it says so.
+ */
+import Avatar from './Avatar.astro';
+import Details from './Details.astro';
+import Timestamp from './Timestamp.astro';
+
+interface Activity {
+  /** Who did it: "MAID", "Você", "A rotina da noite". */
+  who: string;
+  /** What they did, after the name: "escreveu a rodada 1 dos textos". */
+  what: string;
+  /** When (an instant or a day), read by Timestamp. */
+  at: Date | string;
+  /** The avatar: a photo, the person's full name for the initials, ink or system. */
+  avatar?: { name?: string; src?: string; variant?: 'ink' | 'system' };
+  /** The long part, closed in a Details. */
+  detail?: string;
+}
+interface Props {
+  label: string;
+  items: Activity[];
+  /** What it says with nothing in it. */
+  empty?: string;
+  /** The Details' summary. */
+  detailsLabel?: string;
+  now?: Date | string;
+  lang?: string;
+  timeZone?: string;
+  sprite?: string;
+}
+const {
+  label,
+  items,
+  empty = 'Nada aconteceu aqui ainda.',
+  detailsLabel = 'Detalhes',
+  now,
+  lang,
+  timeZone,
+  sprite,
+} = Astro.props;
+---
+{
+  items.length === 0 ? (
+    <p class="feitio-activity-empty">{empty}</p>
+  ) : (
+    <ul class="feitio-activity" aria-label={label}>{items.map((item) => <li><Avatar name={item.avatar?.name ?? item.who} src={item.avatar?.src} variant={item.avatar?.variant} size="small" decorative /><div class="event"><p><strong>{item.who}</strong> {item.what} <span class="when"><span aria-hidden="true">· </span><Timestamp value={item.at} now={now} lang={lang} timeZone={timeZone} /></span></p>{item.detail && <Details summary={detailsLabel} sprite={sprite}>{item.detail}</Details>}</div></li>)}</ul>
+  )
+}

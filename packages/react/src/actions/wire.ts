@@ -5,6 +5,7 @@ import { copies } from '@feitio/vanilla/copy/source';
 import { dataTables } from '@feitio/vanilla/data-table/source';
 import { dates } from '@feitio/vanilla/dates/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
+import { files } from '@feitio/vanilla/files/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
@@ -30,6 +31,11 @@ export function wireDates(window: Window): void {
 /** The copy Buttons of the page: copy, say so for two seconds, or select the text. */
 export function wireCopies(window: Window): void {
   copies(window);
+}
+
+/** The FileInputs of the page: dropping on the area, and the files checked one by one. */
+export function wireFiles(window: Window): void {
+  files(window);
 }
 
 /** The Dialogs of the page: openers, the typed confirmation, the reset on close. */

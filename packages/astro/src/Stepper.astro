@@ -1,0 +1,35 @@
+---
+/**
+ * Stepper: the fixed steps of a process and where it is now. Across for a few short steps, down for a
+ * timeline with the detail of each one. Each step says its state in words (for a screen reader, after
+ * its name; on the screen, its detail); the current one carries the orange ring and aria-current. A
+ * list of events with no fixed steps is an ActivityList.
+ */
+import Icon from './Icon.astro';
+
+interface Step {
+  label: string;
+  state: 'done' | 'current' | 'upcoming' | 'error';
+  /** What happened or what is missing: "Feito", a date, the reason it failed. */
+  detail?: string;
+}
+interface Props {
+  /** The process's name: "Etapas do post". */
+  label: string;
+  steps: Step[];
+  /** down: a timeline, with the detail of each step. */
+  orientation?: 'down';
+  /** The words of each state, for screen readers. */
+  stateLabels?: Partial<Record<Step['state'], string>>;
+  sprite?: string;
+}
+const { label, steps, orientation, stateLabels = {}, sprite } = Astro.props;
+const words = {
+  done: 'feito',
+  current: 'agora',
+  upcoming: 'a fazer',
+  error: 'falhou',
+  ...stateLabels,
+};
+---
+<ol class="feitio-stepper" aria-label={label} data-orientation={orientation}>{steps.map((step, index) => <li data-state={step.state} aria-current={step.state === 'current' ? 'step' : undefined}><span class="mark" aria-hidden="true">{step.state === 'done' ? <Icon name="check" sprite={sprite} /> : step.state === 'error' ? '!' : String(index + 1)}</span><span class="text"><span class="name">{step.label}<span class="feitio-visually-hidden"> ({words[step.state]})</span></span>{step.detail && <span class="detail">{step.detail}</span>}</span></li>)}</ol>

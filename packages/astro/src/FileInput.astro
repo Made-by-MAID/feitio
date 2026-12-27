@@ -1,0 +1,66 @@
+---
+/**
+ * FileInput: choose files with the button, or drop them on the area. The button is a label for the
+ * real input, so it always works, even with no script; dropping is a shortcut, and on a phone the
+ * button opens the camera roll (accept image/*). Type and size are checked one by one by
+ * `files(window)` from @feitio/vanilla/files: the good ones go on to the page (a feitio-files event,
+ * for an AttachmentList), and each refused one says its name and the reason, in an ErrorMessage.
+ */
+import { fileSize, typesFromAccept } from '@feitio/vanilla/files/source';
+import ErrorMessage from './ErrorMessage.astro';
+
+interface Props {
+  id: string;
+  /** The area's words: "Solte uma imagem aqui". */
+  label?: string;
+  /** What it takes, in words: "PNG, JPG ou WebP, até 10 MB". */
+  hint?: string;
+  /** The button's words. */
+  button?: string;
+  /** The area's words while files are dragged over it. */
+  dropLabel?: string;
+  /** The browser's accept: ".png,.jpg,image/webp", "image/*". */
+  accept?: string;
+  multiple?: boolean;
+  /** The largest file, in bytes. */
+  maxSize?: number;
+  name?: string;
+  disabled?: boolean;
+  /** The accepted types in words, for a refusal ("PNG, JPG ou WebP"); from accept by default. */
+  types?: string;
+  /** The refusal of a type: {name} and {types}. */
+  typeError?: string;
+  /** The refusal of a size: {name} and {size}. */
+  sizeError?: string;
+  /** The language the largest size is written in (1,8 MB). */
+  lang?: string;
+  sprite?: string;
+}
+const {
+  id,
+  label = 'Solte um arquivo aqui',
+  hint,
+  button = 'Escolher um arquivo',
+  dropLabel = 'Solte para adicionar',
+  accept,
+  multiple = false,
+  maxSize,
+  name,
+  disabled = false,
+  types = typesFromAccept(accept ?? ''),
+  typeError = '“{name}” não entrou: use {types}.',
+  sizeError = '“{name}” não entrou: passa de {size}.',
+  lang,
+  sprite,
+} = Astro.props;
+const describedBy = [`${id}-title`, hint && `${id}-hint`].filter(Boolean).join(' ');
+---
+<div class="feitio-file-input" data-types={types} data-size={maxSize === undefined ? undefined : fileSize(maxSize, lang)} data-max-size={maxSize} data-type-error={typeError} data-size-error={sizeError}><div class="drop"><strong class="title" id={`${id}-title`}>{label}</strong><strong class="over" aria-hidden="true">{dropLabel}</strong>{hint && <span class="hint" id={`${id}-hint`}>{hint}</span>}<input class="feitio-visually-hidden" type="file" id={id} name={name} accept={accept} multiple={multiple ? '' : undefined} disabled={disabled} aria-describedby={describedBy} /><label class="feitio-button" data-size="small" for={id}>{button}</label></div><div class="refused" aria-live="assertive"></div><span class="model" hidden><ErrorMessage sprite={sprite} /></span></div>
+<script>
+  import { files } from '@feitio/vanilla/files/source';
+  const page = window as Window & { feitioFiles?: boolean };
+  if (!page.feitioFiles) {
+    page.feitioFiles = true;
+    files(window);
+  }
+</script>

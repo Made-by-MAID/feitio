@@ -5,7 +5,7 @@
  * Menu with the keyboard, the rich text editor, the diff and the chat. Screenshots go to tests/screenshots/ for a human to look at.
  * Run with `bun run test:docs` (it builds the site first).
  */
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { parseHTML } from 'linkedom';
@@ -20,9 +20,21 @@ const dist = join(import.meta.dir, '..', 'dist');
 const shots = join(import.meta.dir, 'screenshots');
 const axeSource = await readFile(join(repo, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
 const LOCALES = ['pt', 'en', 'es', 'fr', 'de'];
-const drafts = JSON.parse(
-  await readFile(join(import.meta.dir, '..', 'src', 'content', 'drafts.json'), 'utf8'),
-) as { slug: string }[];
+const content = join(import.meta.dir, '..', 'src', 'content');
+const drafts = [
+  ...JSON.parse(await readFile(join(content, 'drafts.json'), 'utf8')),
+  // More pages, one file per set of components.
+  ...(
+    await Promise.all(
+      (
+        await readdir(join(content, 'drafts'))
+      )
+        .filter((file) => file.endsWith('.json'))
+        .sort()
+        .map(async (file) => JSON.parse(await readFile(join(content, 'drafts', file), 'utf8'))),
+    )
+  ).flat(),
+] as { slug: string }[];
 const areas = JSON.parse(
   await readFile(join(import.meta.dir, '..', 'src', 'content', 'areas.json'), 'utf8'),
 ) as { pages: { area: string; slug: string }[] };
@@ -834,6 +846,100 @@ for (const mode of ['light', 'dark'] as const) {
     'button copy: did not come back after two seconds',
   );
   await context.close();
+}
+
+// Files: on the FileInput's page, a picture and a GIF chosen at once: the picture joins the list under
+// it, the GIF says its name and why; dragging over the area turns its words; Remove takes a row away.
+// Status and numbers: the bars carry their role and value, the unknown one and a pulsing dot stand
+// still with less motion, the Stepper marks the current step, a relative Timestamp carries the exact one.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'files and status');
+  await page.goto(`${origin}/en/components/fileinput/`);
+  await settled(page);
+  const rows = page.locator('.feitio-example [data-demo-files] .feitio-attachments > li');
+  await page.setInputFiles('#demo-file-input', [
+    { name: 'art.png', mimeType: 'image/png', buffer: Buffer.from('png') },
+    { name: 'banner.gif', mimeType: 'image/gif', buffer: Buffer.from('gif') },
+  ]);
+  await page.waitForTimeout(200);
+  check(
+    (await rows.count()) === 2,
+    `fileinput: ${await rows.count()} rows after choosing a picture`,
+  );
+  check(
+    (await rows.nth(1).locator('.name').textContent()) === 'art.png',
+    'fileinput: the accepted picture did not join the list',
+  );
+  const refused = await page.locator('.feitio-example .feitio-file-input .refused').textContent();
+  check(
+    refused === '“banner.gif” was not added: use PNG, JPG or WebP.',
+    `fileinput: the refusal says "${refused}"`,
+  );
+  await page.locator('.feitio-example .drop').dispatchEvent('dragover');
+  check(
+    await page
+      .locator('.feitio-example .feitio-file-input')
+      .evaluate((box) => 'over' in (box as HTMLElement).dataset),
+    'fileinput: dragging over the area does not mark it',
+  );
+  check(
+    await page.locator('.feitio-example .feitio-file-input .over').isVisible(),
+    'fileinput: the words for dropping do not show',
+  );
+  await page.locator('.feitio-example .drop').dispatchEvent('dragleave');
+  await rows.nth(1).getByRole('button', { name: 'Remove art.png' }).click();
+  check((await rows.count()) === 1, 'fileinput: Remove did not take the row away');
+
+  await page.goto(`${origin}/en/components/progressbar/`);
+  await settled(page);
+  const known = page.getByRole('progressbar', { name: '3 of 5 texts written' }).first();
+  check(
+    (await known.getAttribute('aria-valuenow')) === '3',
+    'progressbar: no value on the known bar',
+  );
+  const meter = page.locator('.feitio-example').getByRole('meter', { name: 'Hacker News' });
+  check(
+    (await meter.getAttribute('aria-valuetext')) === '0.81' &&
+      (await meter.locator('.number').textContent()) === '0.81',
+    'progressbar: the value bar does not carry its number',
+  );
+  const lined = await page
+    .locator('.feitio-example [data-variant="value"] .rail')
+    .evaluateAll(
+      (rails) => new Set(rails.map((r) => Math.round(r.getBoundingClientRect().left))).size,
+    );
+  check(lined === 1, 'progressbar: the value bars of a list do not line up');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  check(
+    (await page
+      .locator('.feitio-example [data-state="unknown"] svg')
+      .first()
+      .evaluate((svg) => getComputedStyle(svg).animationName)) === 'none',
+    'progressbar: the unknown bar moves under reduced motion',
+  );
+  await page.goto(`${origin}/en/components/statusdot/`);
+  check(
+    (await page
+      .locator('.feitio-example .feitio-status-dot[data-pulse] .lamp')
+      .evaluate((lamp) => getComputedStyle(lamp).animationName)) === 'none',
+    'statusdot: the dot pulses under reduced motion',
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  await page.goto(`${origin}/en/components/stepper/`);
+  check(
+    (await page.locator('.feitio-example .feitio-stepper [aria-current="step"]').count()) === 1,
+    'stepper: the current step is not marked once',
+  );
+  await page.goto(`${origin}/en/components/timestamp/`);
+  const minutes = page.locator('.feitio-example .feitio-timestamp').nth(1);
+  check(
+    ((await minutes.textContent()) ?? '').startsWith('3 minutes ago') &&
+      ((await minutes.getAttribute('title')) ?? '').includes('2026'),
+    `timestamp: "${await minutes.textContent()}" has no exact moment`,
+  );
+  await page.close();
 }
 
 // Forms: the Switch says its state, AM/PM swaps once per click, the SegmentedControl marks its choice,
