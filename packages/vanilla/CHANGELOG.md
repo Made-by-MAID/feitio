@@ -1,5 +1,63 @@
 # @feitio/vanilla
 
+## 0.9.0
+
+### Minor Changes
+
+- 76b88ba: Choosing from many: five new components and a filter look.
+  
+  - **Combobox**: one pick from a long list, found by typing. The matching part in heavy type, at most `max` (8) at a time with how many more match, "nothing called…" when none does; arrows, Enter, Esc that keeps what was there (typed text never becomes the value). `look="filter"` puts the filter's name and value in one button, "All" a value of its own. `async` (React: `onSearch`) hands the search to the page through `feitio-combobox-search`.
+  - **MultiSelector**: several picks as tags inside the field, each with its remove button; Backspace in the empty field removes the last, the list stays open between picks, and `limit` says when it is full.
+  - **CheckboxTree**: grouped checkboxes; a group checks or clears all of it, shows the dash when partly on and says its count; groups open and close.
+  - **ReorderableChecklist** and **ReorderableTiles**: check (or hide) and put in order, by dragging the handle (the item follows the pointer directly, a dashed gap shows where it lands) or by keyboard (Space, the arrows, Space or Esc), every move said ("Words, 2 of 3").
+  - **Select** takes the filter look too (`filter`, the filter's name), with `counts` for how many each option has.
+  - `@feitio/vanilla` gets `comboboxes`, `trees` and `reorders`, with their entry points (`/combobox`, `/tree`, `/reorder`).
+- f315d6d: Dates, numbers, codes and choices to read:
+  
+  - **DateInput**: one date typed as dd/mm/yyyy (the slashes come in as you type) or picked in the
+    Calendar under the field; the value kept is YYYY-MM-DD, and the weekday is said back.
+  - **Calendar**: a month to pick a day from, moved through with the keys (arrows, Page Up and Down,
+    Home and End, Enter); today is a ring, the pick is ink, days out of range are soft.
+  - **DateRangeInput**: two DateInputs sharing one Calendar; it counts the days, and "To" before
+    "From" is an error on "To" with both dates.
+  - **NumberInput**: a number the Brazilian way ("1.250,00"), digits on the right, the unit outside,
+    no arrows; written back in shape when left, invalid when it is not one it takes.
+  - **OtpField**: a one-time code, one box per character over one real field (one label for a screen
+    reader); pasting fills every box, and the last one sends the form.
+  - **Radios** `appearance="card"`: options to read before picking, as cards (stacked, side by side,
+    or rows with the follow-up question on the right); the picked card is lifted paper.
+  - **Button** `copy` / `copyFrom`: copies a value and says "Copiado" for two seconds, or selects the
+    text when the browser refuses the clipboard.
+  - `@feitio/vanilla`: the new `dates` and `copy` entry points; `forms` wires NumberInput, OtpField
+    and the Radios cards' row button.
+- b475fa8: Files, and status and numbers: twelve new components.
+  
+  - **FileInput**: choose files with the button (a label for the real input, so it works with no script) or drop them on the area. `files(window)` from the new `@feitio/vanilla/files` checks type and size one by one: the good ones reach the page in a `feitio-files` event (`onSelect` in React), and each refused one says its name and why in an ErrorMessage.
+  - **AttachmentList**: the files attached to something, uploading (a small ProgressBar and Stop), failed (the reason and Try again) or done (Remove); each button carries `data-action` and the file's id.
+  - **Thumbnail**: the picture cropped to its box (small, medium, large in 4:5) or the file's type; a link or a button that opens a Dialog.
+  - **FilePreview**: a picture or a PDF in the page; anything else says it cannot be shown and offers the download.
+  - **StatCard**: one number with its change in words (moss or wine only when better or worse is clear), a goal bar, a link when a page is behind it, and a loading state.
+  - **ProgressBar**: how much is done, always with words, in ink or a status; unknown, a piece that goes back and forth (still with less motion). `variant="value"` draws a number (a similarity, a count against the largest) with the number beside it, as a `meter`, for a list of bars that line up.
+  - **SegmentedBar**: one whole in up to five parts (more become "Outros"), the legend with each name, number and share adding up to 100%.
+  - **Stepper**: fixed steps across, or down as a timeline; each step's state in words, the current one with the orange ring and `aria-current="step"`.
+  - **StatusDot**, **Avatar** and **Timestamp**: a live state with its word (pulsing slowly, not with less motion); a photo or initials, decorative beside a name; a moment as a person reads it (relative up to a day, then the date, the year only when it is not this one, São Paulo's time), the exact one on hover and for screen readers (`timestampText` in the new `@feitio/vanilla/time`).
+  - **ActivityList**: who did what and when, newest first, long ones in a Details, and the words for nothing yet.
+  
+  The bars are SVG rects sized by their attributes, so a strict CSP (no inline styles) draws them. Two new contrast pairs: soft text and moss on the top paper.
+- 851a27b: Four components: PageHeader (the top of a page: the way back, the title and its one status, up to four facts and the actions, an unavailable action with its reason; Page now draws its header with it and takes `status`, `facts` and `actions`), TabList (the parts of one thing as links, the current one in ink with a 3px stroke on a hairline; on a phone the row scrolls with the current tab in view and soft edges), Toast and ToastStack (real-time alerts from away from the screen: info, ok and warn go after 8 s with a bar that pauses under the pointer or the focus, an error stays and is an alert; up to three, the newest on top; `toasts()` and `useToasts()`), and DataTable (built on Table: loading, empty, filtered and failed inside the table, a row menu, and a selection bar in place of the filters, with `dataTables()`, `feitio-selection` and `onSelectionChange`). Menu takes `icon`, for a button that shows only an icon (a row's "more").
+- 774e2d9: ScheduleCalendar: what is set in time, by two weeks or by month, weeks always from Sunday. The items (`{ date, time?, title, kind?, note?, href? }`) and the slots (`{ time, date?, weekday? }`) are the page's data; the calendar only places them. In the weeks every day shows, the weekends narrower with their own words when empty (`emptyText`); a free slot is dashed and an item sits in it as lifted paper with a plain Tag for its kind. In the month an item is one line, its kind (`kinds`, with an `ok`, `warn` or `faded` tone) as the chip's ground and named in the legend; the other months' days are soft and today is ringed. Its toolbar switches the view and moves Earlier, Later and Back to today: `@feitio/vanilla/schedule` (`schedules(window)`) sends `feitio-schedule-navigate` with `{ view, date, go }` for the page to draw, and React moves itself, telling `onNavigate` first. Three new contrast pairs: text on the ok and warn grounds, soft text on lifted paper.
+- 7b90126: Six new components for writing and talking with an agent. RichTextEditor writes with a little form (bold, italic, lists, links) and keeps it as Markdown: the browser's own editable text with a small, tested Markdown model, no editor library; its tools are words, Ctrl or Cmd with B, I and K work, and pasting keeps only the forms it knows. RichTextView shows that Markdown for reading and nothing more. DiffView shows what changed between two versions line by line, with signs, hidden words for screen readers and folds that need no script. ChatThread is a log region that never pulls down someone reading above ("New messages" instead), keeps a failed message with Send again and says "Writing…" in words; ChatComposer sends with Enter, keeps the text until the page says it went, and keeps an unsent text across reloads; ProposalCard, only inside a chat, is accepted or refused right there and stays as a record. New entry points `@feitio/vanilla/text` (`richTexts`, `markdownHtml`, `diffLines`) and `@feitio/vanilla/chat` (`chats`).
+
+### Patch Changes
+
+- Updated dependencies [76b88ba]
+- Updated dependencies [f315d6d]
+- Updated dependencies [b475fa8]
+- Updated dependencies [851a27b]
+- Updated dependencies [774e2d9]
+- Updated dependencies [7b90126]
+  - @feitio/core@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
