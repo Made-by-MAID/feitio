@@ -2,10 +2,10 @@
  * The documentation site in a real browser, as a person uses it. For every page in every language:
  * no broken request or script error, no axe violation by day (every rule) and no contrast failure at
  * night (axe's color-contrast: only the colors change at night), no sideways scroll on a phone. Then each component's behavior: the playground, the Notice's close and time, the language
- * Menu with the keyboard. Screenshots go to tests/screenshots/ for a human to look at.
+ * Menu with the keyboard, the rich text editor, the diff and the chat. Screenshots go to tests/screenshots/ for a human to look at.
  * Run with `bun run test:docs` (it builds the site first).
  */
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { parseHTML } from 'linkedom';
@@ -20,9 +20,21 @@ const dist = join(import.meta.dir, '..', 'dist');
 const shots = join(import.meta.dir, 'screenshots');
 const axeSource = await readFile(join(repo, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
 const LOCALES = ['pt', 'en', 'es', 'fr', 'de'];
-const drafts = JSON.parse(
-  await readFile(join(import.meta.dir, '..', 'src', 'content', 'drafts.json'), 'utf8'),
-) as { slug: string }[];
+const content = join(import.meta.dir, '..', 'src', 'content');
+const drafts = [
+  ...JSON.parse(await readFile(join(content, 'drafts.json'), 'utf8')),
+  // More pages, one file per set of components.
+  ...(
+    await Promise.all(
+      (
+        await readdir(join(content, 'drafts'))
+      )
+        .filter((file) => file.endsWith('.json'))
+        .sort()
+        .map(async (file) => JSON.parse(await readFile(join(content, 'drafts', file), 'utf8'))),
+    )
+  ).flat(),
+] as { slug: string }[];
 const areas = JSON.parse(
   await readFile(join(import.meta.dir, '..', 'src', 'content', 'areas.json'), 'utf8'),
 ) as { pages: { area: string; slug: string }[] };
@@ -680,6 +692,256 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// Dates, numbers and codes, on their pages. DateInput: typing gets its slashes and says the weekday;
+// the calendar button opens the Calendar under the field with the focus on the pick; the arrows move
+// it, Enter picks and the focus goes back to the field; Esc closes it the same way. DateRangeInput:
+// the days are counted, and "To" before "From" is an error on "To". NumberInput: written back the
+// Brazilian way. OtpField: one field, its code drawn in the boxes. Radios cards: the row's button
+// picks its card, whose follow-up shows. Button copy: says it copied, heard too.
+{
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage();
+  watch(page, 'dates and choices');
+  await page.goto(`${origin}/en/components/dateinput/`);
+  const date = page.locator('#ex-date');
+  await date.pressSequentially('20122026');
+  check((await date.inputValue()) === '20/12/2026', 'dateinput: the slashes did not come in');
+  check(
+    (await page.locator('.feitio-date-input:has(#ex-date) .weekday').textContent()) === 'Sunday',
+    'dateinput: the weekday was not said back',
+  );
+  await page.click('.feitio-date-input:has(#ex-date) .pick');
+  await page.waitForTimeout(400);
+  const popover = page.locator('#ex-date-calendar');
+  check(await popover.isVisible(), 'dateinput: the calendar did not open');
+  const below =
+    ((await popover.boundingBox())?.y ?? 0) >= ((await date.boundingBox())?.y ?? 0) + 30;
+  check(below, 'dateinput: the calendar is not under the field');
+  check(
+    (await page.evaluate(() => document.activeElement?.getAttribute('data-day'))) === '2026-12-20',
+    'calendar: the focus is not on the pick',
+  );
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  check((await date.inputValue()) === '28/12/2026', 'calendar: the keys and Enter did not pick');
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-date',
+    'calendar: the focus did not go back to the field',
+  );
+  await page.click('.feitio-date-input:has(#ex-date) .pick');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('PageDown');
+  check(
+    (await page.locator('#ex-date-calendar .title').textContent()) === 'January 2027',
+    'calendar: Page Down did not turn the month',
+  );
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  check(!(await popover.isVisible()), 'calendar: Esc did not close it');
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-date',
+    'calendar: after Esc, the focus is not on the field',
+  );
+  check((await date.inputValue()) === '28/12/2026', 'calendar: Esc changed the date');
+  await date.fill('');
+  await date.pressSequentially('01122026');
+  await date.press('Tab');
+  check(
+    (await date.getAttribute('aria-invalid')) === 'true',
+    'dateinput: a date before the limit was not marked invalid',
+  );
+
+  await page.goto(`${origin}/en/components/daterangeinput/`);
+  check(
+    (await page.locator('#ex-range .days').textContent()) === '6 days',
+    'daterangeinput: the days are not counted',
+  );
+  const to = page.locator('#ex-range-to');
+  await to.fill('');
+  await to.pressSequentially('15122026');
+  check(
+    (await to.getAttribute('aria-invalid')) === 'true' &&
+      (await page.locator('#ex-range-order').isVisible()) &&
+      ((await page.locator('#ex-range-order').textContent()) ?? '').includes('15/12/2026'),
+    'daterangeinput: "To" before "From" is not an error on "To" with both dates',
+  );
+
+  await page.goto(`${origin}/en/components/numberinput/`);
+  const money = page.locator('#ex-num-money');
+  await money.fill('980,5');
+  await money.press('Tab');
+  check((await money.inputValue()) === '980,50', 'numberinput: not written back with its decimals');
+  await money.fill('nine');
+  await money.press('Tab');
+  check(
+    (await money.getAttribute('aria-invalid')) === 'true',
+    'numberinput: not a number, not invalid',
+  );
+
+  await page.goto(`${origin}/en/components/otpfield/`);
+  const otp = page.locator('#ex-otp');
+  await otp.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.insertText('902 117');
+  check(
+    (await page.evaluate(() =>
+      [...document.querySelectorAll('.feitio-otp:has(#ex-otp) .box')]
+        .map((b) => b.textContent)
+        .join(''),
+    )) === '902117',
+    'otpfield: the pasted code did not fill the boxes',
+  );
+  await page.keyboard.press('Backspace');
+  check((await otp.inputValue()) === '90211', 'otpfield: Backspace did not go back a box');
+  check(
+    (await page.locator('.feitio-otp:has(#ex-otp) .boxes[aria-hidden="true"]').count()) === 1,
+    'otpfield: the boxes are not hidden from screen readers',
+  );
+
+  await page.goto(`${origin}/en/components/radios/`);
+  await page.click(
+    '.feitio-choices[data-layout="row"] .feitio-choice-card:nth-child(2) [data-pick]',
+  );
+  check(
+    await page
+      .locator('.feitio-choices[data-layout="row"] .feitio-choice-card:nth-child(2) .head input')
+      .isChecked(),
+    'radios cards: the row button did not pick its card',
+  );
+  check(
+    await page
+      .locator(
+        '.feitio-choices[data-layout="row"] .feitio-choice-card:nth-child(2) .follow .feitio-fieldset',
+      )
+      .isVisible(),
+    'radios cards: the follow-up did not show on the picked card',
+  );
+  const card = await page
+    .locator('.feitio-choices[data-layout="inline"] .feitio-choice-card')
+    .first()
+    .boundingBox();
+  check((card?.width ?? 0) >= 300, `radios cards: a card is ${card?.width}px wide`);
+
+  await page.goto(`${origin}/en/components/button/`);
+  await page.click('[data-copy-from="ex-copy-link"]');
+  await page.waitForTimeout(200);
+  check(
+    (await page.evaluate(() => navigator.clipboard.readText())) === 'feitio.bymaid.com/en/',
+    'button copy: did not copy',
+  );
+  check(
+    (await page.locator('[data-copy-from="ex-copy-link"] + [data-copy-status]').textContent()) ===
+      'Copied',
+    'button copy: "Copied" was not said',
+  );
+  await page.waitForTimeout(2200);
+  check(
+    await page.locator('[data-copy-from="ex-copy-link"] .idle').isVisible(),
+    'button copy: did not come back after two seconds',
+  );
+  await context.close();
+}
+
+// Files: on the FileInput's page, a picture and a GIF chosen at once: the picture joins the list under
+// it, the GIF says its name and why; dragging over the area turns its words; Remove takes a row away.
+// Status and numbers: the bars carry their role and value, the unknown one and a pulsing dot stand
+// still with less motion, the Stepper marks the current step, a relative Timestamp carries the exact one.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'files and status');
+  await page.goto(`${origin}/en/components/fileinput/`);
+  await settled(page);
+  const rows = page.locator('.feitio-example [data-demo-files] .feitio-attachments > li');
+  await page.setInputFiles('#demo-file-input', [
+    { name: 'art.png', mimeType: 'image/png', buffer: Buffer.from('png') },
+    { name: 'banner.gif', mimeType: 'image/gif', buffer: Buffer.from('gif') },
+  ]);
+  await page.waitForTimeout(200);
+  check(
+    (await rows.count()) === 2,
+    `fileinput: ${await rows.count()} rows after choosing a picture`,
+  );
+  check(
+    (await rows.nth(1).locator('.name').textContent()) === 'art.png',
+    'fileinput: the accepted picture did not join the list',
+  );
+  const refused = await page.locator('.feitio-example .feitio-file-input .refused').textContent();
+  check(
+    refused === '“banner.gif” was not added: use PNG, JPG or WebP.',
+    `fileinput: the refusal says "${refused}"`,
+  );
+  await page.locator('.feitio-example .drop').dispatchEvent('dragover');
+  check(
+    await page
+      .locator('.feitio-example .feitio-file-input')
+      .evaluate((box) => 'over' in (box as HTMLElement).dataset),
+    'fileinput: dragging over the area does not mark it',
+  );
+  check(
+    await page.locator('.feitio-example .feitio-file-input .over').isVisible(),
+    'fileinput: the words for dropping do not show',
+  );
+  await page.locator('.feitio-example .drop').dispatchEvent('dragleave');
+  await rows.nth(1).getByRole('button', { name: 'Remove art.png' }).click();
+  check((await rows.count()) === 1, 'fileinput: Remove did not take the row away');
+
+  await page.goto(`${origin}/en/components/progressbar/`);
+  await settled(page);
+  const known = page.getByRole('progressbar', { name: '3 of 5 texts written' }).first();
+  check(
+    (await known.getAttribute('aria-valuenow')) === '3',
+    'progressbar: no value on the known bar',
+  );
+  const meter = page.locator('.feitio-example').getByRole('meter', { name: 'Hacker News' });
+  check(
+    (await meter.getAttribute('aria-valuetext')) === '0.81' &&
+      (await meter.locator('.number').textContent()) === '0.81',
+    'progressbar: the value bar does not carry its number',
+  );
+  const lined = await page
+    .locator('.feitio-example [data-variant="value"] .rail')
+    .evaluateAll(
+      (rails) => new Set(rails.map((r) => Math.round(r.getBoundingClientRect().left))).size,
+    );
+  check(lined === 1, 'progressbar: the value bars of a list do not line up');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  check(
+    (await page
+      .locator('.feitio-example [data-state="unknown"] svg')
+      .first()
+      .evaluate((svg) => getComputedStyle(svg).animationName)) === 'none',
+    'progressbar: the unknown bar moves under reduced motion',
+  );
+  await page.goto(`${origin}/en/components/statusdot/`);
+  check(
+    (await page
+      .locator('.feitio-example .feitio-status-dot[data-pulse] .lamp')
+      .evaluate((lamp) => getComputedStyle(lamp).animationName)) === 'none',
+    'statusdot: the dot pulses under reduced motion',
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  await page.goto(`${origin}/en/components/stepper/`);
+  check(
+    (await page.locator('.feitio-example .feitio-stepper [aria-current="step"]').count()) === 1,
+    'stepper: the current step is not marked once',
+  );
+  await page.goto(`${origin}/en/components/timestamp/`);
+  const minutes = page.locator('.feitio-example .feitio-timestamp').nth(1);
+  check(
+    ((await minutes.textContent()) ?? '').startsWith('3 minutes ago') &&
+      ((await minutes.getAttribute('title')) ?? '').includes('2026'),
+    `timestamp: "${await minutes.textContent()}" has no exact moment`,
+  );
+  await page.close();
+}
+
 // Forms: the Switch says its state, AM/PM swaps once per click, the SegmentedControl marks its choice,
 // the FilterField filters and counts, and the playground re-renders with its controls.
 {
@@ -836,6 +1098,172 @@ for (const mode of ['light', 'dark'] as const) {
   check(
     (await page.locator('.playground .live input').getAttribute('aria-invalid')) === 'true',
     'field playground: the error did not mark the input',
+  );
+  await page.close();
+}
+
+// RichTextEditor, on its page: the hidden field holds the Markdown; a new list item and Ctrl+B write
+// it; the toolbar is one Tab stop moved with the arrows; pasting keeps only the forms it knows (no
+// script runs, no picture comes in). RichTextView: HTML written in it stays text.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'rich text');
+  await page.goto(`${origin}/en/components/richtexteditor/`);
+  const markdown = () => page.locator('#ex-rte input[name="notes"]').inputValue();
+  check(
+    (await markdown()).startsWith('Notes for the art of **Pinned versions**:'),
+    `rich text: the hidden field holds "${await markdown()}"`,
+  );
+  await page.click('#ex-rte-area li:last-child');
+  await page.evaluate(() => {
+    const item = document.querySelector('#ex-rte-area li:last-child');
+    if (item) getSelection()?.selectAllChildren(item);
+    getSelection()?.collapseToEnd();
+  });
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('a third');
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('Control+b');
+  check(
+    (await markdown()).endsWith('- no screenshots of code\n- a **third**'),
+    `rich text: typing and Ctrl+B wrote "${await markdown()}"`,
+  );
+  check(
+    (await page.getAttribute('#ex-rte [data-tool="bold"]', 'aria-pressed')) === 'true',
+    'rich text: Bold is not pressed on bold words',
+  );
+  await page.evaluate(() => {
+    const area = document.querySelector<HTMLElement>('#ex-rte-area');
+    if (!area) return;
+    area.focus();
+    const data = new DataTransfer();
+    data.setData(
+      'text/html',
+      '<p>Pasted <b>bold</b><img src="https://example.com/x.png"><script>window.pasted = 1</script></p>',
+    );
+    area.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    );
+  });
+  check(
+    (await page.locator('#ex-rte-area img, #ex-rte-area script').count()) === 0,
+    'rich text: a pasted picture or script came in',
+  );
+  check(
+    (await markdown()).includes('Pasted **bold**'),
+    `rich text: pasting kept "${await markdown()}"`,
+  );
+  await page.focus('#ex-rte [data-tool="bold"]');
+  await page.keyboard.press('ArrowRight');
+  check(
+    (await page.evaluate(() => document.activeElement?.getAttribute('data-tool'))) === 'italic',
+    'rich text: the arrows do not move through the tools',
+  );
+  await page.goto(`${origin}/en/components/richtextview/`);
+  check(
+    (await page.locator('.feitio-example .feitio-rich-text-view strong').textContent()) ===
+      'Pinned versions',
+    'rich text view: the Markdown is not shown with its forms',
+  );
+  await page.close();
+}
+
+// DiffView: one line removed and one added, each with its sign and its hidden word; the unchanged
+// lines fold, and a click unfolds them.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  watch(page, 'diff view');
+  await page.goto(`${origin}/en/components/diffview/`);
+  const diff = page.locator('.feitio-example .feitio-diff');
+  check(
+    (await diff.locator('.line[data-kind="removed"] del').textContent()) ===
+      'Removed: Restarts in two seconds instead of forty.',
+    'diff view: the removed line does not say so',
+  );
+  check(
+    (await diff.locator('.line[data-kind="added"] .sign').textContent()) === '+',
+    'diff view: the added line has no sign',
+  );
+  const fold = diff.locator('details.fold').first();
+  check(!(await fold.locator('.line').first().isVisible()), 'diff view: the fold is open');
+  await fold.locator('summary').click();
+  check(await fold.locator('.line').first().isVisible(), 'diff view: a click does not unfold');
+  await page.close();
+}
+
+// ChatThread with its ChatComposer: it opens at the end; Send is disabled with nothing to send; a
+// message sent while reading above does not pull the reader down, "New messages" shows and takes them
+// there; Send again sends. ChatComposer: an unsent text survives a reload. ProposalCard: Refuse asks
+// the reason in one line, and the decision becomes the record.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'chat');
+  await page.goto(`${origin}/en/components/chatthread/`);
+  const log = '#ex-chat-en .log';
+  const fromEnd = () =>
+    page.evaluate((s) => {
+      const box = document.querySelector(s);
+      return box ? box.scrollHeight - box.scrollTop - box.clientHeight : -1;
+    }, log);
+  check((await fromEnd()) <= 24, 'chat: the thread does not open at its end');
+  check(
+    await page.isDisabled('#ex-chat-box-en button[type="submit"]'),
+    'chat: Send is on with nothing to send',
+  );
+  await page.fill('#ex-chat-box-en-text', 'Make the art warmer.');
+  check(
+    (await page.getAttribute('#ex-chat-box-en button[type="submit"]', 'data-variant')) ===
+      'primary',
+    'chat: Send is not the orange action with text',
+  );
+  await page.evaluate((s) => document.querySelector(s)?.scrollTo({ top: 0 }), log);
+  await page.waitForTimeout(100);
+  await page.press('#ex-chat-box-en-text', 'Enter');
+  check(
+    (await page.getAttribute('#ex-chat-box-en', 'data-state')) === 'sending' &&
+      (await page.inputValue('#ex-chat-box-en-text')) === 'Make the art warmer.',
+    'chat: sending does not keep the text',
+  );
+  await page.waitForTimeout(900);
+  check(
+    (await page.inputValue('#ex-chat-box-en-text')) === '',
+    'chat: the field is not empty once sent',
+  );
+  check(await page.isVisible('#ex-chat-en > .new'), 'chat: no "New messages" for a reader above');
+  check(
+    (await page.evaluate((s) => document.querySelector(s)?.scrollTop, log)) === 0,
+    'chat: a new message pulled the reader down',
+  );
+  await page.click('#ex-chat-en > .new');
+  await page.waitForTimeout(900);
+  check((await fromEnd()) <= 24, 'chat: "New messages" does not take the reader down');
+  check(!(await page.isVisible('#ex-chat-en > .new')), 'chat: "New messages" stays');
+  await page.click('#ex-chat-en [data-retry]');
+  check(
+    (await page.locator('#ex-chat-en .message[data-status="failed"]').count()) === 0,
+    'chat: Send again does not send',
+  );
+  await page.goto(`${origin}/en/components/chatcomposer/`);
+  await page.fill('#ex-composer-en-text', 'Half a thought');
+  await page.reload();
+  check(
+    (await page.inputValue('#ex-composer-en-text')) === 'Half a thought',
+    'chat: the unsent text did not survive a reload',
+  );
+  await page.goto(`${origin}/en/components/proposalcard/`);
+  const card = '#ex-pc-move-en';
+  await page.click(`${card} [data-decide="refuse"]`);
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-pc-move-en-reason',
+    'proposal: Refuse does not ask for the reason',
+  );
+  await page.keyboard.type('It loses the sandbox.');
+  await page.keyboard.press('Enter');
+  check(
+    (await page.getAttribute(card, 'data-status')) === 'refused' &&
+      ((await page.textContent(`${card} .record`)) ?? '').includes('It loses the sandbox.') &&
+      (await page.locator(`${card} button`).count()) === 0,
+    'proposal: the refusal did not become the record',
   );
   await page.close();
 }
@@ -1717,6 +2145,242 @@ for (const [width, name] of [
   );
   check(layout.split === 0, `masonry ${name}: ${layout.split} block(s) split between columns`);
   check(layout.styled === 0, `masonry ${name}: an inline style in the rendered HTML`);
+  await page.close();
+}
+
+// Choosing from many. Combobox: typing filters (at most eight, the match in heavy type, how many more),
+// the arrows and Enter pick, Esc keeps what was there; the filter look; an asynchronous search; axe with
+// the list open. MultiSelector: tags in a row, Backspace, the limit. CheckboxTree: a group checks all,
+// mixed in between. The reorderable lists by keyboard (each move said) and by dragging. Select's filter look.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'combobox');
+  await page.goto(`${origin}/en/components/combobox/`);
+  const field = page.locator('#ex-cb-fonte');
+  await field.fill('hacker');
+  const shown = () =>
+    page.locator('#ex-cb-fonte-list [role="option"]:not([hidden])').allTextContents();
+  check(
+    (await shown()).join('|') ===
+      'Hacker News · front page|Hacker News · Show HN|The Hacker Bulletin',
+    `combobox: typing shows ${(await shown()).join('|')}`,
+  );
+  check(
+    (await page.locator('#ex-cb-fonte-list mark').first().textContent()) === 'Hacker',
+    'combobox: the matching part is not in a mark',
+  );
+  // At the top, as a page is checked: BackToTop (out of the landmarks, on purpose) waits below.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  await axe(page, 'combobox open');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  check(
+    (await field.inputValue()) === 'Hacker News · Show HN',
+    `combobox: Enter picked "${await field.inputValue()}"`,
+  );
+  check(
+    (await field.getAttribute('aria-expanded')) === 'false',
+    'combobox: Enter did not close it',
+  );
+  await field.fill('lobsterz');
+  check(
+    (await page.locator('.feitio-combobox:has(#ex-cb-fonte) .note').textContent()) ===
+      'Nothing called “lobsterz”. Check the spelling.',
+    'combobox: nothing matching is not said',
+  );
+  await page.keyboard.press('Escape');
+  check(
+    (await field.inputValue()) === 'Hacker News · Show HN',
+    'combobox: Esc did not keep what was there',
+  );
+  await field.fill('');
+  await page.keyboard.press('ArrowDown');
+  check((await shown()).length === 8, `combobox: ${(await shown()).length} shown, not 8 at most`);
+  check(
+    (
+      (await page.locator('.feitio-combobox:has(#ex-cb-fonte) .note').textContent()) ?? ''
+    ).startsWith('4 more'),
+    'combobox: how many more match is not said',
+  );
+  await page.keyboard.press('Escape');
+  // The filter look: "All" is a value; a filter that is on shows the ink line.
+  const filter = page.locator('.feitio-combobox:has(#ex-cb-filtro)');
+  const line = () => filter.locator('.box').evaluate((b) => getComputedStyle(b).borderTopColor);
+  const on = await line();
+  await page.click('#ex-cb-filtro');
+  await page.click('#ex-cb-filtro-0');
+  check(
+    (await page.inputValue('#ex-cb-filtro')) === 'All',
+    'combobox filter: All did not become the value',
+  );
+  check((await line()) !== on, 'combobox filter: All keeps the ink line of a filter that is on');
+  // Searching on the server: it says so, then the page's answer shows.
+  await page.locator('#ex-cb-post').fill('mac');
+  check(
+    (await page.locator('.feitio-combobox:has(#ex-cb-post) .note').textContent()) === 'Searching…',
+    'combobox async: it does not say it is searching',
+  );
+  await page.waitForTimeout(1300);
+  check(
+    (await page.locator('#ex-cb-post-list [role="option"]:not([hidden])').count()) === 2,
+    'combobox async: the answer did not show',
+  );
+  await page.close();
+  // On a phone, the open filter list stays inside the screen.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await phone.goto(`${origin}/en/components/combobox/`);
+  await phone.click('#ex-cb-filtro');
+  check(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'combobox phone: the open list scrolls the page sideways',
+  );
+  await phone.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'multiselector');
+  await page.goto(`${origin}/en/components/multiselector/`);
+  const tags = () =>
+    page.locator('.feitio-combobox:has(#ex-ms-tags) .picks > li').allTextContents();
+  await page.locator('#ex-ms-tags').fill('soft');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  check(
+    (await tags()).join('|') === '#testing|#tdd|#softwareengineering|#softskills',
+    `multiselector: two picks in a row gave ${(await tags()).join('|')}`,
+  );
+  check(
+    (await page.getAttribute('#ex-ms-tags', 'aria-expanded')) === 'true',
+    'multiselector: the list closed after a pick',
+  );
+  // At the top, as a page is checked: BackToTop (out of the landmarks, on purpose) waits below.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  await axe(page, 'multiselector open');
+  await page.keyboard.press('Backspace');
+  check((await tags()).length === 3, 'multiselector: Backspace did not remove the last tag');
+  await page.click('.feitio-combobox:has(#ex-ms-tags) .picks button[aria-label="Remove #tdd"]');
+  check(!(await tags()).includes('#tdd'), 'multiselector: the tag’s button did not remove it');
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-ms-tags',
+    'multiselector: after a removal the focus is not in the field',
+  );
+  check(
+    (await page.locator('.feitio-combobox:has(#ex-ms-limite) .limit').textContent()) ===
+      '3 of 3: remove one to add another.',
+    'multiselector: the full one does not say so',
+  );
+  await page.click('#ex-ms-limite');
+  check(
+    (await page.getAttribute('#ex-ms-limite', 'aria-expanded')) === 'false',
+    'multiselector: the full one opened its list',
+  );
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'checkboxtree');
+  await page.goto(`${origin}/en/components/checkboxtree/`);
+  const posts = page.locator('#ex-ct-perm .group').first();
+  const group = posts.locator('input[data-group]');
+  check(
+    await group.evaluate((i) => (i as HTMLInputElement).indeterminate),
+    'checkboxtree: partly on is not mixed',
+  );
+  await group.check();
+  check(
+    (await posts.locator('.items input:checked').count()) === 3 &&
+      (await posts.locator('.count').textContent()) === '3 of 3',
+    'checkboxtree: the group did not check all of it',
+  );
+  await posts.locator('.items input').first().uncheck();
+  check(
+    await group.evaluate((i) => (i as HTMLInputElement).indeterminate),
+    'checkboxtree: one item off did not make it mixed',
+  );
+  const closed = page.locator('#ex-ct-perm .group').nth(1);
+  check(await closed.locator('.items').isHidden(), 'checkboxtree: the closed group shows');
+  await closed.locator('.toggle').click();
+  check(await closed.locator('.items').isVisible(), 'checkboxtree: the button did not open it');
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'reorderablechecklist');
+  await page.goto(`${origin}/en/components/reorderablechecklist/`);
+  const order = () =>
+    page
+      .locator('#ex-rc-colunas li[data-id]')
+      .evaluateAll((l) => l.map((li) => (li as HTMLElement).dataset.id).join('|'));
+  const status = page.locator('#ex-rc-colunas [role="status"]');
+  await page.focus('#ex-rc-colunas li[data-id="palavras"] .handle');
+  await page.keyboard.press('Space');
+  check(
+    (await status.textContent()) === 'Words picked up, 3 of 4.',
+    `reorder: picking up said "${await status.textContent()}"`,
+  );
+  await page.keyboard.press('ArrowUp');
+  check((await order()) === 'post|palavras|etapa|data', `reorder: ArrowUp gave ${await order()}`);
+  check(
+    (await status.textContent()) === 'Words, 2 of 4',
+    `reorder: the move said "${await status.textContent()}"`,
+  );
+  check(
+    (await page.evaluate(() => document.activeElement?.closest('li')?.dataset.id)) === 'palavras',
+    'reorder: the handle lost the focus',
+  );
+  await page.keyboard.press('Escape');
+  check((await order()) === 'post|etapa|palavras|data', 'reorder: Esc did not take it back');
+  // Dragging: the row follows the pointer, and letting go moves it.
+  const handle = await page.locator('#ex-rc-colunas li[data-id="post"] .handle').boundingBox();
+  if (handle) {
+    await page.mouse.move(handle.x + 10, handle.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + 12, handle.y + 60, { steps: 4 });
+    await page.mouse.move(handle.x + 12, handle.y + 140, { steps: 4 });
+    check(
+      (await page.locator('#ex-rc-colunas li.gap').count()) === 1,
+      'reorder: no gap shows where the row lands',
+    );
+    await page.mouse.up();
+  }
+  check((await order()) === 'etapa|palavras|post|data', `reorder: the drag gave ${await order()}`);
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'reorderabletiles');
+  await page.goto(`${origin}/en/components/reorderabletiles/`);
+  const month = page.locator('#ex-rt-filtros li[data-id="mes"]');
+  await month.locator('.toggle').click();
+  check(
+    (await month.getAttribute('data-hidden')) === '' &&
+      (await month.locator('.word').textContent()) === 'Show',
+    'tiles: Hide did not hide it',
+  );
+  await page.focus('#ex-rt-filtros li[data-id="mes"] .handle');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowLeft');
+  const order = await page
+    .locator('#ex-rt-filtros li[data-id]')
+    .evaluateAll((l) => l.map((li) => (li as HTMLElement).dataset.id).join('|'));
+  check(order === 'mes|etapa|fonte', `tiles: ArrowLeft gave ${order}`);
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'select filter');
+  await page.goto(`${origin}/en/components/select/`);
+  const stage = page.locator('.feitio-select[data-look="filter"]:has(#ex-sel-etapa)');
+  const line = () => stage.evaluate((b) => getComputedStyle(b).borderTopColor);
+  const on = await line();
+  await page.selectOption('#ex-sel-etapa', '');
+  check((await line()) !== on, 'select filter: All keeps the ink line of a filter that is on');
+  check(
+    (await stage.locator('label').textContent()) === 'Stage:',
+    'select filter: no name before the value',
+  );
   await page.close();
 }
 

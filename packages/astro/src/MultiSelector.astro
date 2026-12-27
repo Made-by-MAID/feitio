@@ -1,0 +1,65 @@
+---
+/**
+ * MultiSelector: several picks from a long list, found by typing, shown as tags inside the field.
+ * Each tag has its own remove button; Backspace in the empty field removes the last. The list stays
+ * open after a pick, so several go in a row, and leaves out what is already picked. With `limit` it
+ * takes that many at most, and says so under the field when it is full.
+ */
+import {
+  COMBOBOX_WORDS,
+  type ComboboxWords,
+  fillWords,
+  toOptions,
+} from '@feitio/vanilla/combobox/source';
+import Icon from './Icon.astro';
+
+type Option = string | { value: string; text: string };
+interface Props {
+  id: string;
+  /** The list's name, and the name of the list of picks. */
+  label: string;
+  options: Option[];
+  /** The values picked, in order. */
+  value?: string[];
+  /** The form field's name: each pick carries a hidden input. */
+  name?: string;
+  placeholder?: string;
+  /** The most it takes. */
+  limit?: number;
+  /** How many options show at once. */
+  max?: number;
+  words?: Partial<ComboboxWords>;
+  disabled?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+  sprite?: string;
+}
+const {
+  id,
+  label,
+  options,
+  value = [],
+  name,
+  placeholder,
+  limit,
+  max = 8,
+  words,
+  disabled,
+  invalid,
+  describedBy,
+  sprite,
+} = Astro.props;
+const said = { ...COMBOBOX_WORDS, ...words };
+const all = toOptions(options);
+const picked = value.flatMap((v) => all.filter((o) => o.value === v));
+const full = limit !== undefined && picked.length >= limit;
+---
+<div class="feitio-combobox" data-multiple="" data-limit={limit} data-max={max} data-nothing={said.nothing} data-more={said.more} data-busy={said.busy} data-remove={said.remove} data-full={said.full} data-name={name}><span class="box"><ul class="picks" aria-label={label}>{picked.map((o) => <li data-value={o.value}><span>{o.text}</span><button type="button" aria-label={fillWords(said.remove, { item: o.text })} disabled={disabled}><Icon name="close" sprite={sprite} /></button>{name && <input type="hidden" name={name} value={o.value} />}</li>)}</ul><input id={id} type="text" role="combobox" aria-expanded="false" aria-controls={`${id}-list`} aria-autocomplete="list" autocomplete="off" value="" placeholder={picked.length ? undefined : placeholder} disabled={disabled} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy} /></span><span class="model" hidden><Icon name="close" sprite={sprite} /></span><div class="pop" hidden><div class="options" role="listbox" id={`${id}-list`} aria-label={label}>{all.map((o, i) => <div role="option" tabindex="-1" id={`${id}-${i}`} data-value={o.value} data-chosen={value.includes(o.value) ? '' : undefined}>{o.text}</div>)}</div><p class="note" role="status"></p></div>{limit !== undefined && <span class="limit" aria-live="polite">{full ? fillWords(said.full, { n: picked.length, max: limit }) : ''}</span>}</div>
+<script>
+  import { comboboxes } from '@feitio/vanilla/combobox/source';
+  const page = window as Window & { feitioComboboxes?: boolean };
+  if (!page.feitioComboboxes) {
+    page.feitioComboboxes = true;
+    comboboxes(window);
+  }
+</script>

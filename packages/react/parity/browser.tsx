@@ -3,7 +3,10 @@
  * and each behavior the hooks wire is driven as a person would: the Menu with the keyboard, the
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
  * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state, a
- * ScheduleCalendar moving through time, a DataTable's selection and Toasts from state.
+ * ScheduleCalendar moving through time, a DataTable's selection, Toasts from state, the
+ * RichTextEditor's onChange, the ChatComposer's onSend, a ProposalCard's onAccept, and the
+ * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist),
+ * the dates, the number, the code, the cards, the copy button and the FileInput's checks.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -43,7 +46,8 @@ function check(condition: boolean, what: string): void {
 const browser = await chromium.launch(
   process.env.SHOT_BROWSER ? { executablePath: process.env.SHOT_BROWSER } : {},
 );
-const page = await browser.newPage();
+const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+const page = await context.newPage();
 page.on('pageerror', (error) => problems.push(`script error: ${error.message}`));
 page.on('console', (message) => {
   if (message.type() === 'error') problems.push(`console: ${message.text()}`);
@@ -139,6 +143,89 @@ check(
 );
 check((await page.inputValue('#post')) === 'Hello, world', 'Textarea: the text was cut');
 
+// DateInput: typing gets the slashes, the value reaches React; the Calendar picks with the keys.
+await page.locator('#publish').pressSequentially('18122026');
+check((await page.inputValue('#publish')) === '18/12/2026', 'DateInput: the slashes');
+await page.waitForTimeout(100);
+check((await page.textContent('#day')) === '2026-12-18', 'DateInput: onChange');
+check(
+  (await page.textContent('.feitio-date-input:has(#publish) .weekday')) === 'Sexta-feira',
+  'DateInput: the weekday said back',
+);
+await page.click('.feitio-date-input:has(#publish) .pick');
+await page.waitForTimeout(100);
+check(
+  (await page.evaluate(() => document.activeElement?.getAttribute('data-day'))) === '2026-12-18',
+  'Calendar: opens with the focus on the pick',
+);
+await page.keyboard.press('ArrowRight');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(100);
+check((await page.inputValue('#publish')) === '19/12/2026', 'Calendar: Enter picks');
+check(
+  (await page.evaluate(() => document.activeElement?.id)) === 'publish',
+  'Calendar: the focus goes back to the field',
+);
+
+// DateRangeInput: both ends reach React; the days are counted.
+await page.locator('#period-from').pressSequentially('18122026');
+await page.locator('#period-to').pressSequentially('23122026');
+await page.waitForTimeout(100);
+check((await page.textContent('#range')) === '2026-12-18..2026-12-23', 'DateRangeInput: onChange');
+check((await page.textContent('#period .days')) === '6 dias', 'DateRangeInput: counts the days');
+
+// NumberInput: written back the Brazilian way when left.
+await page.fill('#amount', '1250,5');
+await page.press('#amount', 'Tab');
+await page.waitForTimeout(100);
+check((await page.inputValue('#amount')) === '1.250,50', 'NumberInput: the number in shape');
+check((await page.textContent('#amount-value')) === '1250.5', 'NumberInput: onChange');
+
+// OtpField: a pasted code fills every box and completes.
+await page.click('#code');
+await page.keyboard.insertText('481902');
+await page.waitForTimeout(100);
+check(
+  (await page.evaluate(() =>
+    [...document.querySelectorAll('.feitio-otp .box')].map((b) => b.textContent).join(''),
+  )) === '481902',
+  'OtpField: the boxes',
+);
+check((await page.textContent('#code-value')) === '481902', 'OtpField: onComplete');
+
+// Radios cards in a row: the button picks its card.
+await page.click('.feitio-choice-card [data-pick]');
+await page.waitForTimeout(100);
+check((await page.textContent('#text-value')) === 'b', 'Radios card: the button picks');
+check(
+  await page.isVisible('.feitio-choice-card .follow .feitio-fieldset'),
+  'Radios card: the follow-up shows on the picked card',
+);
+
+// Button copy: copies and says so for two seconds.
+await page.click('[data-copy-from="link"]');
+await page.waitForTimeout(100);
+check(
+  (await page.evaluate(() => navigator.clipboard.readText())) === 'maid.bymaid.com/p/42',
+  'Button copy: copies',
+);
+check((await page.textContent('[data-copy-status]')) === 'Copiado', 'Button copy: says Copiado');
+
+// FileInput: the good file reaches onSelect; the others say their name and why.
+await page.setInputFiles('#pictures', [
+  { name: 'art.png', mimeType: 'image/png', buffer: Buffer.from('png') },
+  { name: 'banner.gif', mimeType: 'image/gif', buffer: Buffer.from('gif') },
+  { name: 'huge.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(4096) },
+]);
+await page.waitForTimeout(100);
+check((await page.textContent('#chosen')) === 'art.png', 'FileInput: onSelect gets the good file');
+check(
+  (await page.locator('.feitio-file-input .refused .feitio-error-message').allTextContents()).join(
+    ' | ',
+  ) === '“banner.gif” não entrou: use PNG, JPG. | “huge.jpg” não entrou: passa de 1 KB.',
+  `FileInput: the refusals say "${(await page.locator('.feitio-file-input .refused').textContent()) ?? ''}"`,
+);
+
 // StatusOverlay: driven by React state.
 await page.click('#save');
 check(
@@ -205,6 +292,92 @@ check((await page.locator('#toast-1').count()) === 0, 'Toast: the oldest stayed'
 await page.click('#toast-4 .close');
 await page.waitForTimeout(900);
 check((await page.locator('#toast-4').count()) === 0, 'Toast: onClose did not take it out');
+
+// RichTextEditor: typing reaches onChange as Markdown.
+await page.evaluate(() => {
+  const area = document.getElementById('rte-area');
+  if (!area) return;
+  area.focus();
+  getSelection()?.selectAllChildren(area);
+  getSelection()?.collapseToEnd();
+});
+await page.keyboard.type(' e mais');
+await page.waitForTimeout(100);
+check(
+  (await page.textContent('#notes')) === 'Uma **nota** aqui e mais',
+  `RichTextEditor: onChange got "${await page.textContent('#notes')}"`,
+);
+
+// ChatComposer: Enter sends through onSend, and the field empties once it resolves.
+await page.fill('#cc-text', 'Oi');
+await page.press('#cc-text', 'Enter');
+await page.waitForTimeout(100);
+check((await page.textContent('#sent')) === 'Oi', 'ChatComposer: onSend');
+check((await page.inputValue('#cc-text')) === '', 'ChatComposer: the field did not empty');
+
+// ProposalCard, inside a ChatThread: Accept reaches onAccept once.
+await page.click('#pc [data-decide="accept"]');
+await page.waitForTimeout(100);
+check((await page.textContent('#decided')) === 'aceita', 'ProposalCard: onAccept');
+
+// Combobox: typing filters, Enter picks, and onChange reaches React state.
+await page.fill('#source', 'lob');
+await page.keyboard.press('Enter');
+check((await page.inputValue('#source')) === 'Lobsters', 'Combobox: Enter picks');
+await page
+  .waitForFunction(
+    () => document.getElementById('source-value')?.textContent === 'Lobsters',
+    null,
+    {
+      timeout: 2000,
+    },
+  )
+  .catch(() => undefined);
+check((await page.textContent('#source-value')) === 'Lobsters', 'Combobox: onChange');
+
+// Combobox with onSearch: the answer shows in the list.
+await page.fill('#find', 'mac');
+await page.waitForTimeout(100);
+check(
+  (await page.textContent('#find-list [role="option"]')) === 'Post sobre mac',
+  'Combobox: onSearch fills the list',
+);
+await page.keyboard.press('Escape');
+
+// MultiSelector: a pick adds a tag, value and onChange in React state re-render nothing twice.
+await page.fill('#tags', '#home');
+await page.keyboard.press('Enter');
+check(
+  (await page.locator('.picks > li').allTextContents()).join(' ') === '#tdd #homelab',
+  'MultiSelector: the tag is added once',
+);
+await page
+  .waitForFunction(
+    () => document.getElementById('tags-value')?.textContent === '#tdd #homelab',
+    null,
+    { timeout: 2000 },
+  )
+  .catch(() => undefined);
+check((await page.textContent('#tags-value')) === '#tdd #homelab', 'MultiSelector: onChange');
+await page.keyboard.press('Backspace');
+check((await page.locator('.picks > li').count()) === 1, 'MultiSelector: Backspace removes');
+await page.keyboard.press('Escape');
+
+// CheckboxTree: the group checks all of it, and onChange says so.
+await page.check('#perms input[data-group]');
+await page.waitForTimeout(100);
+check((await page.textContent('#perms-value')) === 'ler aprovar', 'CheckboxTree: onChange');
+
+// ReorderableChecklist: Space and an arrow move the row, said, and onChange has the order.
+await page.focus('#cols li[data-id="etapa"] .handle');
+await page.keyboard.press('Space');
+await page.keyboard.press('ArrowUp');
+await page.waitForTimeout(100);
+check((await page.textContent('#cols-value')) === 'etapa post', 'ReorderableChecklist: onChange');
+check(
+  (await page.textContent('#cols [role="status"]')) === 'Etapa, 1 de 2',
+  'ReorderableChecklist: the move is said',
+);
 
 await browser.close();
 server.stop();

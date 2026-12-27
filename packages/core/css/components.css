@@ -789,6 +789,120 @@
     font-weight: var(--feitio-font-weight-bold);
     color: var(--feitio-color-error);
   }
+  /* RichTextView and RichTextEditor: text with a little form (bold, italic, lists, links), kept as
+     Markdown. The view is raised paper; plain sits in what holds it (a block, a message). */
+  .feitio-rich-text {
+    font-family: var(--feitio-font-text);
+    font-size: var(--feitio-font-size-body);
+    line-height: var(--feitio-line-height-text);
+    overflow-wrap: anywhere;
+  }
+  .feitio-rich-text p,
+  .feitio-rich-text ul,
+  .feitio-rich-text ol {
+    margin-block: 0 var(--feitio-space-2);
+  }
+  .feitio-rich-text > :last-child {
+    margin-block-end: 0;
+  }
+  .feitio-rich-text ul,
+  .feitio-rich-text ol {
+    padding-inline-start: 1.2em;
+  }
+  .feitio-rich-text ul {
+    list-style: disc;
+  }
+  .feitio-rich-text strong {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-rich-text a {
+    color: var(--feitio-color-accent-strong);
+    text-decoration: underline;
+    text-decoration-thickness: var(--feitio-border-width);
+    text-underline-offset: 0.2em;
+  }
+  .feitio-rich-text-view {
+    max-inline-size: var(--feitio-measure-reading);
+    padding: var(--feitio-space-3) var(--feitio-space-4);
+    background: var(--feitio-color-surface-raised);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-rich-text-view[data-variant="plain"] {
+    padding: 0;
+    background: none;
+  }
+  /* The editor: a field like a Textarea, with its tools on top. The ring goes around all of it while
+     the text has the focus; a tool keeps its own. */
+  .feitio-rich-text-editor {
+    inline-size: 100%;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-rich-text-editor:hover {
+    border-color: var(--feitio-color-accent-strong);
+  }
+  .feitio-rich-text-editor:has(> .area:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-rich-text-editor:has(> .area[aria-invalid="true"]) {
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-rich-text-editor .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-1);
+    padding: var(--feitio-space-1);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-rich-text-editor .tools button {
+    min-block-size: var(--feitio-control-min-size-small);
+    padding: 0 var(--feitio-space-2);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-rich-text-editor .tools button:hover {
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-rich-text-editor .tools button[aria-pressed="true"] {
+    background: var(--feitio-color-surface-raised);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-rich-text-editor .tools button:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-rich-text-editor .link-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-2);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-rich-text-editor .link-field .feitio-input {
+    flex: 1 1 12rem;
+    inline-size: auto;
+    min-block-size: var(--feitio-control-min-size-small);
+  }
+  .feitio-rich-text-editor .area {
+    min-block-size: calc(var(--feitio-line-height-text) * 4em);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    outline: none;
+  }
+  /* The placeholder floats where the first line goes, taking no room of its own. */
+  .feitio-rich-text-editor .area[data-empty]::before {
+    content: attr(data-placeholder);
+    float: inline-start;
+    block-size: 0;
+    color: var(--feitio-color-text-soft);
+    pointer-events: none;
+  }
   .feitio-error-message {
     display: inline-flex;
     align-items: center;
@@ -997,6 +1111,427 @@
   .feitio-time-field[data-hour-cycle="12"] {
     padding-inline-end: var(--feitio-space-2);
   }
+  /* DateInput: one date, typed as dd/mm/yyyy or picked in the Calendar under it, its weekday said
+     back beside it. The box is a TextInput's, as wide as a date, the calendar button inside at its
+     end; disabled, the button goes. */
+  .feitio-date-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-date-input .box {
+    position: relative;
+    display: inline-flex;
+    inline-size: calc(
+      10ch +
+      var(--feitio-space-3) +
+      var(--feitio-control-min-size-small) +
+      var(--feitio-space-2) +
+      var(--feitio-border-width) *
+      2
+    );
+    max-inline-size: 100%;
+    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+  }
+  .feitio-date-input .box .feitio-input {
+    padding-inline-end: calc(var(--feitio-control-min-size-small) + var(--feitio-space-2));
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-date-input .pick,
+  .feitio-calendar .head button {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--feitio-control-min-size-small);
+    block-size: var(--feitio-control-min-size-small);
+    padding: 0;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-date-input .pick {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--feitio-space-1);
+    margin-block: auto;
+  }
+  .feitio-date-input .pick:hover,
+  .feitio-calendar .head button:hover {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-date-input .pick:focus-visible,
+  .feitio-calendar .head button:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: 0;
+  }
+  .feitio-date-input .pick .feitio-icon,
+  .feitio-calendar .head .feitio-icon {
+    inline-size: 1.2em;
+    block-size: 1.2em;
+  }
+  .feitio-date-input .feitio-input:disabled ~ .pick {
+    display: none;
+  }
+  .feitio-date-input .weekday {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-date-input .weekday:empty {
+    display: none;
+  }
+
+  /* Calendar: a month to pick from, lifted paper. Today is a ring and the pick is ink, never orange
+     (the orange stays for the action); a range's days between its two ends are raised paper. Days
+     out of range, and those of the months around, are soft. */
+  .feitio-calendar-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+  }
+  .feitio-calendar-popover:popover-open {
+    animation: feitio-place var(--feitio-duration-place) var(--feitio-easing-place);
+  }
+  .feitio-calendar {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    inline-size: max-content;
+    max-inline-size: 100%;
+    padding: var(--feitio-space-3);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-calendar .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-calendar .title {
+    font-weight: var(--feitio-font-weight-heavy);
+  }
+  .feitio-calendar table {
+    border-collapse: collapse;
+  }
+  .feitio-calendar th {
+    padding: 0 0 var(--feitio-space-1);
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-text-soft);
+    text-align: center;
+  }
+  .feitio-calendar td {
+    padding: var(--feitio-border-width) 0;
+    text-align: center;
+  }
+  .feitio-calendar td button {
+    inline-size: var(--feitio-control-min-size);
+    block-size: var(--feitio-control-min-size);
+    padding: 0;
+    font: inherit;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-calendar td button:hover:not(:disabled) {
+    border-color: var(--feitio-color-text-soft);
+  }
+  .feitio-calendar td button[data-outside],
+  .feitio-calendar td button:disabled {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-calendar td button:disabled {
+    cursor: not-allowed;
+  }
+  .feitio-calendar td button[aria-current="date"] {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-calendar td button[data-range="between"] {
+    background: var(--feitio-color-surface-raised);
+    border-radius: 0;
+  }
+  .feitio-calendar td button[aria-pressed="true"] {
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-calendar td button:focus-visible {
+    position: relative;
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: 0;
+  }
+
+  /* DateRangeInput: two DateInputs side by side, sharing one Calendar, and how many days they hold.
+     "To" before "From" is an error under both, on "To". */
+  .feitio-date-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-date-range .days {
+    padding-block-end: var(--feitio-space-2);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-date-range .days:empty {
+    display: none;
+  }
+  .feitio-date-range > .feitio-hint,
+  .feitio-date-range .order-error {
+    flex-basis: 100%;
+  }
+
+  /* NumberInput: a number the Brazilian way, its digits on the right and lined up, the unit beside
+     it in soft words, outside the number. No arrows to step. */
+  .feitio-number {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    max-inline-size: 100%;
+  }
+  .feitio-number .feitio-input {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-number .unit {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* OtpField: one box per character over one real field, which is what is focused, read and typed
+     in (transparent, on top). The box where the next character goes takes the focus ring; a wrong
+     code keeps its characters, every box in wine. */
+  .feitio-otp {
+    position: relative;
+    display: inline-flex;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .feitio-otp .boxes {
+    display: flex;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-otp .box {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--feitio-control-min-size) + var(--feitio-space-1));
+    block-size: calc(var(--feitio-control-min-size) + var(--feitio-space-3));
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-otp input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: transparent;
+    caret-color: transparent;
+    background: transparent;
+    border: 0;
+    outline: none;
+    cursor: text;
+  }
+  .feitio-otp input::selection {
+    background: transparent;
+  }
+  .feitio-otp:focus-within .box[data-active] {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-border-width);
+  }
+  .feitio-otp:has(input[aria-invalid="true"]) .box {
+    border-color: var(--feitio-color-error);
+    box-shadow: inset 0 0 0 var(--feitio-border-width) var(--feitio-color-error);
+  }
+  .feitio-otp:has(input:disabled) .box {
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface-raised);
+    border-style: dashed;
+  }
+  .feitio-otp:has(input:disabled) input {
+    cursor: not-allowed;
+  }
+
+  /* Radios as cards: one choice among a few things that need reading first (a text, an art). The
+     header is the label, so a tap on it picks; the arrows move the pick, as in any radio group. The
+     picked card is lifted paper, never orange; the focus ring goes around the whole card. A card that
+     cannot be picked keeps its place, dashed and soft. A follow-up question shows on the picked card
+     only. Stacked, side by side (from two cards of 20rem), or as rows: the option at reading width on
+     the left, its follow-up on the right. */
+  /* The cards take the width they are given (their own width depends on it, through the container). */
+  .feitio-fieldset:has(> .feitio-choices[data-appearance="card"]) {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+  }
+  .feitio-choices[data-appearance="card"] {
+    container-type: inline-size;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-choices[data-appearance="card"][data-layout="inline"] {
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--feitio-measure-column-wide)), 1fr)
+      );
+    align-items: start;
+  }
+  .feitio-choice-card {
+    display: grid;
+    gap: var(--feitio-space-3);
+    min-inline-size: 0;
+    padding: var(--feitio-space-3);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-choice-card:hover:not(:has(> .head input:disabled, > .head input:checked)) {
+    border-color: var(--feitio-color-text-soft);
+  }
+  .feitio-choice-card:has(> .head input:checked) {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  .feitio-choice-card:has(> .head input:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-choice-card:has(> .head input:disabled) {
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border-style: dashed;
+  }
+  .feitio-choice-card > .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+    align-items: start;
+    font-family: var(--feitio-font-ui);
+    cursor: pointer;
+  }
+  .feitio-choice-card > .head input {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    margin: var(--feitio-space-1) 0 0;
+    accent-color: var(--feitio-color-text);
+  }
+  .feitio-choice-card > .head input:focus-visible {
+    outline: none;
+  }
+  .feitio-choice-card > .head:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  .feitio-choice-card .name {
+    display: block;
+    font-weight: var(--feitio-font-weight-heavy);
+    font-size: var(--feitio-font-size-body);
+  }
+  .feitio-choice-card .description,
+  .feitio-choice-card .meta {
+    display: block;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-choice-card .meta {
+    padding-block-start: var(--feitio-space-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-choice-card .body {
+    display: grid;
+    gap: var(--feitio-space-3);
+    min-inline-size: 0;
+    align-content: start;
+  }
+  .feitio-choice-card .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-choice-card .text {
+    max-inline-size: var(--feitio-measure-reading);
+    font-family: var(--feitio-font-text);
+    line-height: var(--feitio-line-height-text);
+  }
+  .feitio-choice-card .text > p {
+    margin: 0;
+  }
+  .feitio-choice-card .text > p + p {
+    margin-block-start: var(--feitio-space-2);
+  }
+  .feitio-choice-card .follow {
+    display: grid;
+    gap: var(--feitio-space-3);
+    align-content: start;
+    justify-items: start;
+    min-inline-size: 0;
+  }
+  .feitio-choice-card .follow:empty,
+  .feitio-choice-card:not(:has(> .head input:checked)) .follow > .feitio-fieldset,
+  .feitio-choice-card:has(> .head input:checked) .follow > .preview {
+    display: none;
+  }
+  .feitio-choice-card .preview {
+    display: grid;
+    gap: var(--feitio-space-3);
+    justify-items: start;
+  }
+  .feitio-choice-card .preview ol {
+    display: grid;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  @container (min-width: 40rem) {
+    .feitio-choices[data-layout="row"] > .feitio-choice-card {
+      grid-template-columns: minmax(0, 1fr) minmax(
+          var(--feitio-measure-column-narrow),
+          min(35%, var(--feitio-measure-column-wide))
+        );
+      gap: var(--feitio-space-3) var(--feitio-space-4);
+      padding: var(--feitio-space-4);
+    }
+    .feitio-choices[data-layout="row"] > .feitio-choice-card > .head,
+    .feitio-choices[data-layout="row"] > .feitio-choice-card > .body {
+      grid-column: 1;
+    }
+    .feitio-choices[data-layout="row"] > .feitio-choice-card > .follow {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      inset-block-start: var(--feitio-space-3);
+      padding-inline-start: var(--feitio-space-4);
+      border-inline-start: var(--feitio-border-width) solid var(--feitio-color-line);
+    }
+  }
+
+  /* A copy Button: its words say what it copies; for two seconds after, "Copied" with the check. */
+  .feitio-button > .idle,
+  .feitio-button > .done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+  }
+
   .feitio-segmented {
     display: inline-flex;
     padding: 2px;
@@ -1135,6 +1670,409 @@
     background: var(--feitio-color-text);
   }
 
+  /* Select, filter look: the filter's name and its value in one box ("Etapa: Todos"), for the filter
+     row above a list. "All" is a value; a filter that is on shows the ink line, one that is off the
+     soft one. The open list says how many each option has (data-n), where the browser lets the page
+     draw it. */
+  .feitio-select[data-look="filter"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+    inline-size: auto;
+    max-inline-size: 100%;
+    padding-inline-start: var(--feitio-space-3);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-select[data-look="filter"]:has(option:checked:not([value=""])) {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-select[data-look="filter"]:has(select:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-select[data-look="filter"] label {
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .feitio-select[data-look="filter"] select,
+  .feitio-select[data-look="filter"] select:has(option[value=""]:checked) {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 0;
+    min-block-size: calc(var(--feitio-control-min-size) - var(--feitio-border-width) * 2);
+    align-items: center;
+    padding: 0 calc(var(--feitio-space-3) + var(--feitio-space-2) + 1.1em) 0 0;
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  .feitio-select[data-look="filter"] > .feitio-icon {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+  .feitio-select[data-look="filter"] option {
+    display: flex;
+    align-items: center;
+    gap: var(--feitio-space-4);
+  }
+  .feitio-select option[data-n]::after {
+    content: attr(data-n);
+    margin-inline-start: auto;
+    font-weight: var(--feitio-font-weight-regular);
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* Combobox and MultiSelector: a field to type in and, under it, a list of lifted paper with the
+     matching part of each option in heavy type. A MultiSelector's picks are tags inside the field. */
+  .feitio-combobox {
+    position: relative;
+    display: grid;
+    gap: var(--feitio-space-1);
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    font-family: var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+  }
+  .feitio-combobox .box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-1) var(--feitio-space-2);
+    min-block-size: var(--feitio-control-min-size);
+    padding: var(--feitio-space-1) var(--feitio-space-3);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    cursor: text;
+  }
+  .feitio-combobox .box:hover {
+    border-color: var(--feitio-color-accent-strong);
+  }
+  .feitio-combobox .box:has(input:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-combobox .box:has(input[aria-invalid="true"]) {
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-combobox .box:has(input:disabled) {
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface-raised);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .feitio-combobox .box > .feitio-icon {
+    flex: none;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+  .feitio-combobox input[role="combobox"] {
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+    min-block-size: var(--feitio-control-min-size-small);
+    margin: 0;
+    padding: 0;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    color: inherit;
+    text-overflow: ellipsis;
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  .feitio-combobox input[role="combobox"]::placeholder {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-combobox input[role="combobox"]:disabled {
+    cursor: not-allowed;
+  }
+  /* The filter look: the filter's name and its value in one box, the ink line when it is on. */
+  .feitio-combobox[data-look="filter"] {
+    display: inline-grid;
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
+  .feitio-combobox[data-look="filter"] .box {
+    flex-wrap: nowrap;
+    gap: var(--feitio-space-1);
+    font-weight: var(--feitio-font-weight-bold);
+    border-color: var(--feitio-color-line);
+    cursor: pointer;
+  }
+  .feitio-combobox[data-look="filter"]:has([data-chosen]:not([data-value=""])) .box {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-combobox[data-look="filter"] label {
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .feitio-combobox[data-look="filter"] input[role="combobox"] {
+    flex: 0 1 auto;
+    field-sizing: content;
+    min-inline-size: 4ch;
+    max-inline-size: 16rem;
+    cursor: pointer;
+  }
+  .feitio-combobox[data-look="filter"] input[role="combobox"]:focus {
+    cursor: text;
+  }
+  /* The list: lifted paper under the field, placed when it opens, as wide as the field at least. */
+  .feitio-combobox .pop {
+    position: absolute;
+    inset-block-start: calc(100% + var(--feitio-space-1));
+    inset-inline-start: 0;
+    z-index: 30;
+    min-inline-size: 100%;
+    max-inline-size: calc(100vw - var(--feitio-space-4));
+    padding: var(--feitio-space-1);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    animation: feitio-place var(--feitio-duration-place) var(--feitio-easing-place);
+  }
+  .feitio-combobox[data-look="filter"] .pop {
+    inline-size: max-content;
+  }
+  /* Too close to the window's end to open rightward: it opens from the field's end. */
+  .feitio-combobox .pop[data-align="end"] {
+    inset-inline: auto 0;
+  }
+  /* A block, not a flex box: the words around the mark keep their spaces. */
+  .feitio-combobox [role="option"] {
+    display: block;
+    align-content: center;
+    min-block-size: var(--feitio-control-min-size);
+    padding: 0 var(--feitio-space-3);
+    overflow-wrap: anywhere;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-combobox [role="option"][aria-selected="true"] {
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-combobox [role="option"][data-chosen] {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-combobox [role="option"] mark {
+    color: inherit;
+    font-weight: var(--feitio-font-weight-heavy);
+    background: transparent;
+  }
+  .feitio-combobox .note {
+    margin: 0;
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-combobox .note:empty {
+    display: none;
+  }
+  /* The picks: a tag each, with its own remove button. */
+  .feitio-combobox .picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-combobox .picks:empty {
+    display: none;
+  }
+  .feitio-combobox .picks > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+    padding-inline-start: var(--feitio-space-2);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-combobox .picks button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-combobox .picks button:hover {
+    background: var(--feitio-color-surface);
+  }
+  .feitio-combobox .picks button:disabled {
+    cursor: not-allowed;
+  }
+  .feitio-combobox .picks .feitio-icon {
+    inline-size: 0.9em;
+    block-size: 0.9em;
+  }
+  .feitio-combobox .limit {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-combobox .limit:empty {
+    display: none;
+  }
+
+  /* CheckboxTree: a group's checkbox over its items, with its count; partly on, the dash. The button
+     beside it opens and closes the group. */
+  .feitio-tree {
+    display: grid;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-tree .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-tree .count {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-tree .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--feitio-control-min-size-small);
+    block-size: var(--feitio-control-min-size-small);
+    padding: 0;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-tree .toggle:hover {
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-tree .toggle .feitio-icon {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+  .feitio-tree .toggle[aria-expanded="true"] .feitio-icon {
+    rotate: 90deg;
+  }
+  .feitio-tree .items {
+    display: grid;
+    gap: var(--feitio-space-1);
+    padding-inline-start: calc(1.15rem + var(--feitio-space-2));
+  }
+
+  /* ReorderableChecklist and ReorderableTiles: items with a handle. The item in the hand lifts and
+     leans; while dragging it follows the pointer directly and a dashed gap shows where it lands. */
+  .feitio-reorder > ul {
+    position: relative;
+    display: grid;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-reorder li {
+    display: flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    min-block-size: var(--feitio-control-min-size);
+    padding: 0 var(--feitio-space-3) 0 var(--feitio-space-1);
+    font-family: var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-reorder li[data-held],
+  .feitio-reorder li[data-lifted] {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+    rotate: -1deg;
+  }
+  .feitio-reorder li[data-lifted] {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+  }
+  .feitio-reorder li.gap {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--feitio-color-text-soft);
+  }
+  .feitio-reorder .handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--feitio-control-min-size-small);
+    block-size: var(--feitio-control-min-size-small);
+    padding: 0;
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: var(--feitio-radius);
+    cursor: grab;
+    touch-action: none;
+  }
+  .feitio-reorder .handle:hover {
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-reorder .handle .feitio-icon {
+    inline-size: 1.2em;
+    block-size: 1.2em;
+  }
+  .feitio-reorder li > .feitio-choice {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .feitio-reorder[data-dragging],
+  .feitio-reorder[data-dragging] * {
+    cursor: grabbing;
+    user-select: none;
+  }
+  /* Tiles: a row that wraps, each tile with its name and its hide button; a hidden tile stays, dashed. */
+  .feitio-reorder[data-layout="tiles"] > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-reorder[data-layout="tiles"] li {
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: 10rem;
+    padding: var(--feitio-space-2) var(--feitio-space-3) var(--feitio-space-3);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-reorder[data-layout="tiles"] .handle {
+    margin-inline-start: calc(var(--feitio-space-2) * -1);
+  }
+  .feitio-reorder[data-layout="tiles"] .name {
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    overflow-wrap: anywhere;
+  }
+  .feitio-reorder[data-layout="tiles"] li[data-hidden] {
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--feitio-color-line);
+  }
+
   /* Skeleton: the shape of what is coming, while it loads. Soft bones of ink on the paper, lit by a slow
        wave; still when less motion is asked (the base CSS turns animations off). */
   /* Lines and blocks take the width they are given, beside a circle too (they have none of their own);
@@ -1209,6 +2147,207 @@
   .feitio-skeleton[data-shape="circle"][data-size="large"] .bone {
     inline-size: var(--feitio-space-7);
     block-size: var(--feitio-space-7);
+  }
+
+  /* Files: FileInput, AttachmentList, Thumbnail and FilePreview. */
+  /* FileInput: an area with a dashed line, its words and the button (a label for the real input, which
+     keeps the focus: the ring shows on the button). Files dragged over it turn the line solid. */
+  .feitio-file-input {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-file-input .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-4) var(--feitio-space-3);
+    font-family: var(--feitio-font-ui);
+    text-align: center;
+    border: calc(var(--feitio-border-width) * 2) dashed var(--feitio-color-text-soft);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-file-input .hint {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-file-input .over {
+    display: none;
+  }
+  .feitio-file-input[data-over] .drop {
+    border-style: solid;
+    border-color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-file-input[data-over] .over {
+    display: block;
+  }
+  .feitio-file-input[data-over] .title,
+  .feitio-file-input[data-over] .drop > label {
+    display: none;
+  }
+  .feitio-file-input input:focus-visible + label {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-file-input input:disabled + label {
+    cursor: not-allowed;
+    box-shadow: none;
+    translate: none;
+    border-style: dashed;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-file-input .refused {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-file-input .refused:empty {
+    display: none;
+  }
+
+  /* Thumbnail: the picture cropped to its box, never stretched, or the file's type on raised paper.
+     small is a square; medium and large take the 4:5 of a post. */
+  .feitio-thumbnail {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: calc(var(--feitio-space-5) * 2);
+    block-size: calc(var(--feitio-space-5) * 2.5);
+    padding: 0;
+    overflow: hidden;
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+    text-decoration: none;
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-thumbnail[data-size="small"] {
+    inline-size: var(--feitio-space-5);
+    block-size: var(--feitio-space-5);
+  }
+  .feitio-thumbnail[data-size="large"] {
+    inline-size: calc(var(--feitio-space-5) * 4);
+    block-size: calc(var(--feitio-space-5) * 5);
+  }
+  .feitio-thumbnail img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  a.feitio-thumbnail,
+  button.feitio-thumbnail {
+    cursor: pointer;
+  }
+  a.feitio-thumbnail:hover,
+  button.feitio-thumbnail:hover {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+    translate: -2px -2px;
+  }
+  a.feitio-thumbnail:focus-visible,
+  button.feitio-thumbnail:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+
+  /* AttachmentList: one row per file on the top paper: its Thumbnail, its name and state in words, one
+     button. A failed one says why in wine. */
+  .feitio-attachments {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-attachments > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--feitio-space-3);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-attachments > li:last-child {
+    border-block-end: 0;
+  }
+  .feitio-attachments .feitio-thumbnail {
+    inline-size: calc(var(--feitio-space-4) * 2);
+    block-size: calc(var(--feitio-space-4) * 2);
+  }
+  .feitio-attachments .file {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+  }
+  .feitio-attachments .name {
+    font-weight: var(--feitio-font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+  .feitio-attachments .meta {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-attachments .meta[data-tone="error"] {
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-error);
+  }
+  .feitio-attachments .feitio-progress {
+    max-inline-size: var(--feitio-measure-column);
+  }
+
+  /* FilePreview: the file in the page: a picture whole (never cropped), a PDF in the browser's reader,
+     or, for anything else, the words that it cannot be shown and the download. */
+  .feitio-file-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    align-items: flex-start;
+    margin: 0;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-file-preview img,
+  .feitio-file-preview iframe {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: calc(var(--feitio-space-7) * 5);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-file-preview img {
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
+  }
+  .feitio-file-preview iframe {
+    inline-size: 100%;
+    block-size: calc(var(--feitio-space-7) * 5);
+  }
+  .feitio-file-preview figcaption {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-file-preview[data-kind="other"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    align-items: center;
+    justify-content: center;
+    min-block-size: calc(var(--feitio-space-7) * 2.5);
+    padding: var(--feitio-space-5) var(--feitio-space-3);
+    text-align: center;
+    border: var(--feitio-border-width) dashed var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
   }
 
   /* ErrorSummary, EmptyState and StatusOverlay (the feedback in the container itself: loading, done, error). */
@@ -1790,6 +2929,469 @@
     margin: 0;
     accent-color: var(--feitio-color-text);
     vertical-align: middle;
+  }
+
+  /* DiffView: two versions line by line. What left in wine with its −, what came in moss with its +
+     (the sign and a word for screen readers, so color never speaks alone), the rest folded. Always
+     stacked; a long line wraps, never scrolls sideways. */
+  .feitio-diff {
+    overflow: hidden;
+    font:
+      var(--feitio-font-size-small) / var(--feitio-line-height-text) ui-monospace,
+      "SF Mono",
+      Menlo,
+      monospace;
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-diff .line {
+    display: grid;
+    grid-template-columns: 4ch 2ch minmax(0, 1fr);
+    padding-inline-end: var(--feitio-space-3);
+  }
+  .feitio-diff .n {
+    padding-inline-end: var(--feitio-space-2);
+    text-align: end;
+    color: var(--feitio-color-text-soft);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+  .feitio-diff .sign {
+    font-weight: var(--feitio-font-weight-heavy);
+    user-select: none;
+  }
+  .feitio-diff .t {
+    white-space: pre-wrap;
+    text-decoration: none;
+  }
+  .feitio-diff .line[data-kind="removed"] {
+    background: var(--feitio-color-error-surface);
+  }
+  .feitio-diff .line[data-kind="removed"] .sign {
+    color: var(--feitio-color-error);
+  }
+  .feitio-diff .line[data-kind="added"] {
+    background: var(--feitio-color-ok-surface);
+  }
+  .feitio-diff .line[data-kind="added"] .sign {
+    color: var(--feitio-color-ok);
+  }
+  .feitio-diff .fold > summary {
+    display: block;
+    padding: var(--feitio-space-1) var(--feitio-space-3);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface-raised);
+    cursor: pointer;
+  }
+  .feitio-diff .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .feitio-diff .fold > summary:hover {
+    text-decoration: underline;
+  }
+  .feitio-diff .fold > summary:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-diff-same {
+    margin: 0;
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* Status and numbers: StatCard, ProgressBar, SegmentedBar, Stepper, StatusDot, Avatar, Timestamp and
+     ActivityList. The bars are SVG rects sized by their attributes, so a strict CSP draws them too. */
+  /* ProgressBar: the words, then the bar: a soft track with the ink (or a status) filling it. */
+  .feitio-progress {
+    display: flex;
+    inline-size: 100%;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+  }
+  .feitio-progress .rail,
+  .feitio-segmented-bar .rail {
+    display: block;
+    overflow: hidden;
+    background: var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-progress .rail {
+    block-size: var(--feitio-space-2);
+  }
+  .feitio-progress[data-size="small"] .rail {
+    block-size: calc(var(--feitio-space-1) * 1.5);
+  }
+  .feitio-progress svg,
+  .feitio-segmented-bar svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .feitio-progress rect {
+    fill: var(--feitio-color-text);
+  }
+  .feitio-progress[data-tone="ok"] rect {
+    fill: var(--feitio-color-ok);
+  }
+  .feitio-progress[data-tone="warn"] rect {
+    fill: var(--feitio-color-warn);
+  }
+  .feitio-progress[data-tone="error"] rect {
+    fill: var(--feitio-color-error);
+  }
+  /* Unknown: a short piece goes back and forth; with less motion asked it stands still, a third in. */
+  .feitio-progress[data-state="unknown"] svg {
+    translate: 30% 0;
+    animation: feitio-progress-roam calc(var(--feitio-duration-change) * 4)
+      var(--feitio-easing-change) infinite alternate;
+  }
+  /* A value: the name, the bar and the number in a row; in a list, the bars line up. */
+  .feitio-progress[data-variant="value"] {
+    display: grid;
+    grid-template-columns: minmax(0, var(--feitio-measure-column-narrow)) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--feitio-space-3);
+  }
+  .feitio-progress[data-variant="value"]:not(:has(.label)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .feitio-progress .number {
+    min-inline-size: 3em;
+    font-weight: var(--feitio-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* SegmentedBar: the parts side by side in one bar, then the legend with each name, number and share. */
+  .feitio-segmented-bar {
+    display: flex;
+    inline-size: 100%;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+  }
+  .feitio-segmented-bar figcaption {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-segmented-bar .rail {
+    block-size: var(--feitio-space-4);
+  }
+  .feitio-segmented-bar .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2) var(--feitio-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-segmented-bar .key {
+    display: inline-block;
+    inline-size: 0.65em;
+    block-size: 0.65em;
+    margin-inline-end: var(--feitio-space-1);
+  }
+  .feitio-segmented-bar .number {
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-segmented-bar [data-tone="ink"] {
+    fill: var(--feitio-color-text);
+    background: var(--feitio-color-text);
+  }
+  .feitio-segmented-bar [data-tone="soft"] {
+    fill: var(--feitio-color-text-soft);
+    background: var(--feitio-color-text-soft);
+  }
+  .feitio-segmented-bar [data-tone="accent"] {
+    fill: var(--feitio-color-accent);
+    background: var(--feitio-color-accent);
+  }
+  .feitio-segmented-bar [data-tone="ok"] {
+    fill: var(--feitio-color-ok);
+    background: var(--feitio-color-ok);
+  }
+  .feitio-segmented-bar [data-tone="warn"] {
+    fill: var(--feitio-color-warn);
+    background: var(--feitio-color-warn);
+  }
+  .feitio-segmented-bar [data-tone="error"] {
+    fill: var(--feitio-color-error);
+    background: var(--feitio-color-error);
+  }
+  .feitio-segmented-bar [data-tone="other"] {
+    fill: color-mix(in oklch, var(--feitio-color-text) 30%, var(--feitio-color-surface));
+    background: color-mix(in oklch, var(--feitio-color-text) 30%, var(--feitio-color-surface));
+  }
+
+  /* StatCard: the number big and in figures that line up, its label above, the change under it. As a
+     link it is paper that lifts under the pointer. */
+  .feitio-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-3) var(--feitio-space-4);
+    font-family: var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    text-decoration: none;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  a.feitio-stat:hover {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+    translate: -2px -2px;
+  }
+  a.feitio-stat:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-stat .label,
+  .feitio-stat .of {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-stat .value {
+    font-size: var(--feitio-font-size-h1);
+    font-weight: var(--feitio-font-weight-heavy);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-stat .change {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-stat .change[data-trend="better"] {
+    color: var(--feitio-color-ok);
+  }
+  .feitio-stat .change[data-trend="worse"] {
+    color: var(--feitio-color-error);
+  }
+  /* Loading: the label's, the number's and the change's bones. */
+  .feitio-stat[data-state="loading"] .bone:nth-child(1 of .bone) {
+    inline-size: 60%;
+  }
+  .feitio-stat[data-state="loading"] .bone:nth-child(2 of .bone) {
+    inline-size: 30%;
+    block-size: var(--feitio-font-size-h1);
+  }
+  .feitio-stat[data-state="loading"] .bone:nth-child(3 of .bone) {
+    inline-size: 70%;
+  }
+
+  /* Stepper: a mark per step (a check when done, the number to come, ! when it failed), the name and
+     the detail. The current one has the orange ring. Across, a line runs to the next step. */
+  .feitio-stepper {
+    display: flex;
+    inline-size: 100%;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-stepper > li {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+    padding-block-start: calc(var(--feitio-space-3) * 1.75 + var(--feitio-space-2));
+    padding-inline-end: var(--feitio-space-2);
+  }
+  .feitio-stepper > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--feitio-space-3) * 0.875 - var(--feitio-border-width));
+    inset-inline: calc(var(--feitio-space-3) * 1.75 + var(--feitio-space-1)) var(--feitio-space-1);
+    block-size: calc(var(--feitio-border-width) * 2);
+    background: var(--feitio-color-line);
+  }
+  .feitio-stepper .mark {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: calc(var(--feitio-space-3) * 1.75);
+    block-size: calc(var(--feitio-space-3) * 1.75);
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface);
+    border: calc(var(--feitio-border-width) * 2) solid var(--feitio-color-text);
+    border-radius: 50%;
+  }
+  .feitio-stepper .mark .feitio-icon {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  .feitio-stepper [data-state="done"] .mark {
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+  }
+  .feitio-stepper [data-state="current"] .mark {
+    border-color: var(--feitio-color-accent);
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-border-width) * 2);
+  }
+  .feitio-stepper [data-state="upcoming"] .mark {
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-stepper [data-state="error"] .mark {
+    color: var(--feitio-color-error);
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-stepper .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-stepper .name {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-stepper .detail {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  /* Down: a timeline, each mark beside its name and detail. */
+  .feitio-stepper[data-orientation="down"] {
+    flex-direction: column;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-stepper[data-orientation="down"] > li {
+    flex-direction: row;
+    gap: var(--feitio-space-3);
+    padding: 0;
+  }
+  .feitio-stepper[data-orientation="down"] > li::before {
+    display: none;
+  }
+  .feitio-stepper[data-orientation="down"] .mark {
+    position: static;
+    flex: none;
+  }
+  .feitio-stepper[data-orientation="down"] [data-state="error"] .name {
+    color: var(--feitio-color-error);
+  }
+
+  /* StatusDot: a live state, the dot and its word. Off is an empty ring; pulse breathes slowly. */
+  .feitio-status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    font-family: var(--feitio-font-ui);
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-status-dot .lamp {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.55em;
+    block-size: 0.55em;
+    border-radius: 50%;
+  }
+  .feitio-status-dot[data-tone="ok"] .lamp {
+    background: var(--feitio-color-ok);
+  }
+  .feitio-status-dot[data-tone="warn"] .lamp {
+    background: var(--feitio-color-warn);
+  }
+  .feitio-status-dot[data-tone="error"] .lamp {
+    background: var(--feitio-color-error);
+  }
+  .feitio-status-dot[data-tone="off"] .lamp {
+    border: calc(var(--feitio-border-width) * 2) solid var(--feitio-color-text-soft);
+  }
+  .feitio-status-dot[data-pulse] .lamp {
+    animation: feitio-dot-breathe calc(var(--feitio-duration-change) * 7)
+      var(--feitio-easing-change) infinite;
+  }
+
+  /* Avatar: a round seal with the initials, the photo over them when there is one. */
+  .feitio-avatar {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--feitio-space-5);
+    block-size: var(--feitio-space-5);
+    overflow: hidden;
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    line-height: 1;
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: 50%;
+  }
+  .feitio-avatar[data-size="small"] {
+    inline-size: calc(var(--feitio-space-3) * 1.75);
+    block-size: calc(var(--feitio-space-3) * 1.75);
+    font-size: calc(var(--feitio-font-size-small) * 0.75);
+  }
+  .feitio-avatar[data-size="large"] {
+    inline-size: calc(var(--feitio-space-6) * 0.875);
+    block-size: calc(var(--feitio-space-6) * 0.875);
+    font-size: var(--feitio-font-size-body);
+  }
+  .feitio-avatar[data-variant="ink"] {
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+  }
+  .feitio-avatar[data-variant="system"] {
+    border-style: dashed;
+  }
+  .feitio-avatar img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* Timestamp: the words of a moment stay together. */
+  .feitio-timestamp {
+    white-space: nowrap;
+  }
+
+  /* ActivityList: a line per event, the avatar, who in bold, what, and when in soft ink. */
+  .feitio-activity {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-activity > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--feitio-space-3);
+    padding-block: var(--feitio-space-2);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-activity > li:last-child {
+    border-block-end: 0;
+  }
+  .feitio-activity .event > p {
+    margin: 0;
+  }
+  .feitio-activity .when,
+  .feitio-activity-empty {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-activity-empty {
+    margin: 0;
+    font-family: var(--feitio-font-ui);
   }
 
   /* Navigation: AppShell, Drawer, Nav, Breadcrumbs, Details, ScrollFade, BackToTop, Anchor and Footer. */
@@ -2772,6 +4374,232 @@
     .feitio-header .menu {
       display: none;
     }
+  }
+
+  /* Conversation: ChatThread, ChatComposer and ProposalCard. */
+  /* ChatThread: the person's messages on the right on raised paper, the other side's on the left on
+     top paper with its line, events centered, small and soft. The log scrolls on its own; "New
+     messages" waits at its foot for someone reading above. */
+  .feitio-chat-thread {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .feitio-chat-thread > .log {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: var(--feitio-space-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-chat-thread > .log:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-chat-thread .messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-chat-thread .message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--feitio-space-1);
+    max-inline-size: min(78%, var(--feitio-measure-reading));
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-chat-thread .message[data-from="me"] {
+    align-self: flex-end;
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-chat-thread .message[data-from="them"] {
+    align-self: flex-start;
+    background: var(--feitio-color-surface-top);
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-chat-thread .who {
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+  }
+  .feitio-chat-thread .who .time {
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-thread .message > .text {
+    margin: 0;
+    font-family: var(--feitio-font-text);
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-text);
+    overflow-wrap: anywhere;
+  }
+  .feitio-chat-thread .message > p.text {
+    white-space: pre-wrap;
+  }
+  .feitio-chat-thread .message > .feitio-proposal {
+    align-self: stretch;
+    margin-block: var(--feitio-space-1);
+  }
+  /* Being written: said in words, soft, never with bouncing dots. */
+  .feitio-chat-thread .message[data-status="writing"] > .text {
+    font-family: var(--feitio-font-ui);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  /* Not sent: it stays, with a wine line around it, says why, and offers to send it again. */
+  .feitio-chat-thread .message[data-status="failed"] {
+    border: calc(var(--feitio-border-width) * 2) solid var(--feitio-color-error);
+  }
+  .feitio-chat-thread .message > .why {
+    margin: 0;
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-error);
+  }
+  .feitio-chat-thread .event {
+    align-self: center;
+    text-align: center;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-thread .event p {
+    margin: 0;
+  }
+  .feitio-chat-thread > .new {
+    position: absolute;
+    inset-block-end: var(--feitio-space-3);
+    inset-inline: 0;
+    inline-size: max-content;
+    margin-inline: auto;
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  /* ChatComposer: a field with its line, growing up to 8 lines and then scrolling. The ring goes around
+     all of it while the field has the focus. Off, it says why on bare paper. */
+  .feitio-chat-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-chat-composer:has(textarea:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-chat-composer textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 2lh;
+    max-block-size: 8lh;
+    field-sizing: content;
+    margin: 0;
+    padding: 0;
+    font-family: var(--feitio-font-text);
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-text);
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+    outline: none;
+    resize: none;
+  }
+  .feitio-chat-composer textarea::placeholder {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-composer .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-chat-composer[data-state="off"] .row {
+    justify-content: flex-end;
+  }
+  .feitio-chat-composer .hint {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-composer[data-state="off"] {
+    background: transparent;
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-chat-composer .why {
+    margin: 0;
+    min-block-size: 2lh;
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-text);
+    color: var(--feitio-color-text-soft);
+  }
+  /* ProposalCard: lifted paper while it waits for the person; once decided, a record on the line. */
+  .feitio-proposal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-3);
+    font-family: var(--feitio-font-ui);
+    font-size: var(--feitio-font-size-small);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  .feitio-proposal:not([data-status="pending"]) {
+    border-color: var(--feitio-color-line);
+    box-shadow: none;
+  }
+  .feitio-proposal .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--feitio-space-2);
+    align-self: stretch;
+  }
+  .feitio-proposal .head strong {
+    font-weight: var(--feitio-font-weight-heavy);
+  }
+  .feitio-proposal .head .feitio-tag {
+    flex: none;
+  }
+  .feitio-proposal .changes {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font-weight: var(--feitio-font-weight-medium);
+    list-style: disc;
+  }
+  .feitio-proposal .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-proposal .reason {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+    align-self: stretch;
+  }
+  .feitio-proposal .reason .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-proposal .reason .feitio-input {
+    flex: 1 1 12rem;
+    inline-size: auto;
+    min-block-size: var(--feitio-control-min-size-small);
+  }
+  .feitio-proposal .record {
+    margin: 0;
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
   }
 
   /* On top of the screen (Dialog) and documentation (CodeBlock, Example, DoDont, Swatch). */
@@ -3885,6 +5713,21 @@
     padding-block: 0;
     margin-block: 0;
     border-width: 0;
+  }
+}
+
+@keyframes feitio-progress-roam {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 75% 0;
+  }
+}
+
+@keyframes feitio-dot-breathe {
+  50% {
+    opacity: 0.4;
   }
 }
 

@@ -1,0 +1,73 @@
+---
+/**
+ * ProposalCard: only inside a ChatThread, where the other side proposes a change and the person
+ * accepts or refuses it right there (on a page, the same decision is the page's own action). It says
+ * what changes, from what to what; a long change opens in a DiffView (the diff link, or one in the
+ * slot). Accept is the card's one orange; Refuse may ask for a reason in one line, and nothing asks
+ * "are you sure". Both send feitio-proposal-decide; once decided, the card stays as a record, without
+ * buttons. Its behavior is `chats(window)` from @feitio/vanilla/chat.
+ */
+import Tag from './Tag.astro';
+
+interface Words {
+  pending?: string;
+  accepted?: string;
+  refused?: string;
+  accept?: string;
+  refuse?: string;
+  /** The label of the one-line reason, with askReason. */
+  reason?: string;
+}
+interface Props {
+  id: string;
+  /** What the change is ("Mover “Versões fixas” para terça"). */
+  title: string;
+  status?: 'pending' | 'accepted' | 'refused';
+  /** What changes, from what to what, one line each. */
+  changes?: string[];
+  /** Where the whole difference is, when it is long. */
+  diff?: { href: string; text: string };
+  /** Once decided: who decided and when, or the reason given. */
+  record?: string;
+  /** Refuse opens a one-line field for the reason before it refuses. */
+  askReason?: boolean;
+  words?: Words;
+}
+const {
+  id,
+  title,
+  status = 'pending',
+  changes = [],
+  diff,
+  record,
+  askReason,
+  words = {},
+} = Astro.props;
+const w = {
+  pending: 'Aguardando você',
+  accepted: 'Aceita',
+  refused: 'Recusada',
+  accept: 'Aceitar',
+  refuse: 'Recusar',
+  reason: 'Por que recusar? (opcional)',
+  ...words,
+};
+const tone = { pending: 'warn', accepted: 'ok', refused: 'error' } as const;
+---
+<article class="feitio-proposal" id={id} data-status={status} aria-labelledby={`${id}-title`}>
+  <div class="head"><strong id={`${id}-title`}>{title}</strong><Tag status={tone[status]} size="small">{w[status]}</Tag></div>
+  {changes.length > 0 && <ul class="changes">{changes.map((change) => <li>{change}</li>)}</ul>}
+  <slot />
+  {diff && <a class="feitio-link" href={diff.href}>{diff.text}</a>}
+  {status === 'pending' && <div class="actions"><button type="button" class="feitio-button" data-variant="primary" data-size="small" data-decide="accept">{w.accept}</button><button type="button" class="feitio-button" data-size="small" data-decide="refuse">{w.refuse}</button></div>}
+  {status === 'pending' && askReason && <form class="reason" hidden><label class="feitio-label" for={`${id}-reason`}>{w.reason}</label><div class="line"><input class="feitio-input" type="text" id={`${id}-reason`} name="reason" autocomplete="off" /><button type="submit" class="feitio-button" data-size="small">{w.refuse}</button></div></form>}
+  {status !== 'pending' && record && <p class="record">{record}</p>}
+</article>
+<script>
+  import { chats } from '@feitio/vanilla/chat/source';
+  const page = window as Window & { feitioChats?: boolean };
+  if (!page.feitioChats) {
+    page.feitioChats = true;
+    chats(window);
+  }
+</script>

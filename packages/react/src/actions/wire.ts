@@ -1,18 +1,41 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
+import { chats } from '@feitio/vanilla/chat/source';
+import { comboboxes } from '@feitio/vanilla/combobox/source';
+import { copies } from '@feitio/vanilla/copy/source';
 import { dataTables } from '@feitio/vanilla/data-table/source';
+import { dates } from '@feitio/vanilla/dates/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
+import { files } from '@feitio/vanilla/files/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
+import { reorders } from '@feitio/vanilla/reorder/source';
 import { schedules } from '@feitio/vanilla/schedule/source';
 import { scrolls } from '@feitio/vanilla/scroll/source';
 import { tabLists } from '@feitio/vanilla/tabs/source';
+import { richTexts } from '@feitio/vanilla/text/source';
+import { trees } from '@feitio/vanilla/tree/source';
 import { noticeApi } from './notices.ts';
 import { toastApi } from './toasts.ts';
 
 /** The form controls of the page: Switch words, SegmentedControl choice, AM/PM, FilterField. */
 export function wireForms(window: Window): void {
   forms(window);
+}
+
+/** The DateInputs, Calendars and DateRangeInputs of the page: typing, the popover, the keyboard. */
+export function wireDates(window: Window): void {
+  dates(window);
+}
+
+/** The copy Buttons of the page: copy, say so for two seconds, or select the text. */
+export function wireCopies(window: Window): void {
+  copies(window);
+}
+
+/** The FileInputs of the page: dropping on the area, and the files checked one by one. */
+export function wireFiles(window: Window): void {
+  files(window);
 }
 
 /** The Dialogs of the page: openers, the typed confirmation, the reset on close. */
@@ -63,4 +86,29 @@ export function wireToast(element: HTMLElement): void {
 /** One DataTable: its row boxes, the header box and the selection bar. */
 export function wireDataTable(element: HTMLElement): void {
   dataTables(window, element);
+}
+
+/** One ChatThread, ChatComposer or ProposalCard: following new messages, sending, deciding. */
+export function wireChat(element: HTMLElement): void {
+  chats(window, element);
+}
+
+/** One RichTextEditor: its tools, shortcuts, pasting and the Markdown in its hidden field. */
+export function wireRichText(element: HTMLElement): void {
+  richTexts(window, element);
+}
+
+/** One Combobox or MultiSelector: typing, the arrows, picking, the tags. */
+export function wireCombobox(element: HTMLElement): void {
+  comboboxes(window, element);
+}
+
+/** One CheckboxTree: its groups' checkboxes and counts, opening and closing. */
+export function wireTree(element: HTMLElement): void {
+  trees(window, element);
+}
+
+/** One ReorderableChecklist or ReorderableTiles: the handles, by keyboard and by dragging. */
+export function wireReorder(element: HTMLElement): void {
+  reorders(window, element);
 }

@@ -1,0 +1,69 @@
+---
+/**
+ * Calendar: a month to pick a day from, lifted paper, moved through with the keys (the arrows a day or
+ * a week, Page Up and Page Down a month, Home and End the week; Enter picks). Today is a ring, the pick
+ * is ink, and days out of range are soft and cannot be picked. Picking says so with a
+ * feitio-date-pick event, with the day. With range, it shows a range's two ends and the days between
+ * (a DateRangeInput's). The keys and the months come from `dates(window)` of @feitio/vanilla/dates.
+ */
+import { calendarView, monthOf, todayIn, weekdayHeads } from '@feitio/vanilla/dates/source';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The picked day, YYYY-MM-DD. */
+  value?: string;
+  /** The first and the last day that can be picked. */
+  min?: string;
+  max?: string;
+  /** Today, YYYY-MM-DD; by default today in São Paulo. */
+  today?: string;
+  /** The month shown (any of its days); by default the pick's, else today's. */
+  month?: string;
+  /** The language of the month's and the days' names: "pt-BR" by default. */
+  locale?: string;
+  /** Shows a range: its two ends and the days between. */
+  range?: boolean;
+  start?: string;
+  end?: string;
+  prevLabel?: string;
+  nextLabel?: string;
+  sprite?: string;
+}
+const {
+  value,
+  min,
+  max,
+  today = todayIn(new Date()),
+  month,
+  locale = 'pt-BR',
+  range,
+  start,
+  end,
+  prevLabel = 'Mês anterior',
+  nextLabel = 'Próximo mês',
+  sprite,
+} = Astro.props;
+const shown = monthOf(month || (range ? start : value) || today);
+const view = calendarView({
+  month: shown,
+  today,
+  locale,
+  value: range ? undefined : value,
+  min,
+  max,
+  start: range ? start : undefined,
+  end: range ? end : undefined,
+});
+---
+<div class="feitio-calendar" data-locale={locale} data-month={shown} data-today={today} data-min={min} data-max={max} data-value={range ? undefined : (value ?? '')} data-start={range ? (start ?? '') : undefined} data-end={range ? (end ?? '') : undefined}>
+  <div class="head"><button type="button" class="prev" aria-label={prevLabel}><Icon name="chevron-left" sprite={sprite} /></button><span class="title" aria-live="polite">{view.title}</span><button type="button" class="next" aria-label={nextLabel}><Icon name="chevron-right" sprite={sprite} /></button></div>
+  <table aria-label={view.title}><thead><tr>{weekdayHeads(locale).map((d) => <th scope="col" abbr={d.long}>{d.short}</th>)}</tr></thead><tbody>{view.weeks.map((week) => <tr hidden={week.hidden}>{week.days.map((cell) => <td><button type="button" data-day={cell.day} tabindex={cell.focusable ? '0' : '-1'} aria-label={cell.label} aria-pressed={cell.picked ? 'true' : 'false'} aria-current={cell.today ? 'date' : undefined} disabled={cell.disabled} data-outside={cell.outside ? '' : undefined} data-range={cell.range}>{cell.number}</button></td>)}</tr>)}</tbody></table>
+</div>
+<script>
+  import { dates } from '@feitio/vanilla/dates/source';
+  const page = window as Window & { feitioDates?: boolean };
+  if (!page.feitioDates) {
+    page.feitioDates = true;
+    dates(window);
+  }
+</script>

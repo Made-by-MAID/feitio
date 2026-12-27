@@ -1,0 +1,44 @@
+---
+/**
+ * FilePreview: the file itself, in the page: a picture (whole, never cropped) or a PDF (in the
+ * browser's reader); anything else says it cannot be shown here and offers the download, with its size.
+ */
+import { fileKind } from '@feitio/vanilla/files/source';
+
+interface Props {
+  /** Where the file is. */
+  src: string;
+  /** The file's name: the caption, and the frame's title. */
+  name: string;
+  type?: string;
+  /** What the picture shows; the name when not given. */
+  alt?: string;
+  /** More about it, after the name: "1080 × 1350". */
+  caption?: string;
+  /** The size as read, in the download link: "84 KB". */
+  size?: string;
+  /** The words after the name when it cannot be shown. */
+  noPreviewLabel?: string;
+  /** The word before the name in the link. */
+  downloadLabel?: string;
+}
+const {
+  src,
+  name,
+  type,
+  alt,
+  caption,
+  size,
+  noPreviewLabel = 'não pode ser mostrado aqui',
+  downloadLabel = 'Baixar',
+} = Astro.props;
+const kind = fileKind(name, type);
+const words = [name, caption].filter(Boolean).join(' · ');
+---
+{
+  kind === 'other' ? (
+    <div class="feitio-file-preview" data-kind="other"><strong>{name} {noPreviewLabel}</strong><a class="feitio-link" href={src} download={name}>{downloadLabel} {name}{size && ` (${size})`}</a></div>
+  ) : (
+    <figure class="feitio-file-preview" data-kind={kind}>{kind === 'image' ? <img src={src} alt={alt ?? name} loading="lazy" decoding="async" /> : <iframe src={src} title={name} loading="lazy"></iframe>}<figcaption>{words}</figcaption></figure>
+  )
+}

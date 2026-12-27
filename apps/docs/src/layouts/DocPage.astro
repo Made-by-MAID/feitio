@@ -217,31 +217,85 @@ const GH =
 <script>
   // Every page wires the Notice behavior: the examples come as HTML, not through Notice.astro.
   import { anchors } from '@feitio/vanilla/anchor/source';
+  import { type ChatRetryDetail, type ChatSendDetail, chats, type ProposalDecideDetail } from '@feitio/vanilla/chat/source';
   import { dataTables } from '@feitio/vanilla/data-table/source';
+  import { comboboxes } from '@feitio/vanilla/combobox/source';
+  import { copies } from '@feitio/vanilla/copy/source';
+  import { dates } from '@feitio/vanilla/dates/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
+  import { files, fileSize } from '@feitio/vanilla/files/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { menus } from '@feitio/vanilla/menu/source';
   import { notices } from '@feitio/vanilla/notice/source';
+  import { reorders } from '@feitio/vanilla/reorder/source';
   import { schedules } from '@feitio/vanilla/schedule/source';
   import { scrolls } from '@feitio/vanilla/scroll/source';
   import { tabLists } from '@feitio/vanilla/tabs/source';
+  import { richTexts } from '@feitio/vanilla/text/source';
   import { toasts } from '@feitio/vanilla/toast/source';
+  import { trees } from '@feitio/vanilla/tree/source';
   const page = window as Window & {
     feitioNotice?: ReturnType<typeof notices>;
     feitioToast?: ReturnType<typeof toasts>;
+    feitioDates?: boolean;
+    feitioCopies?: boolean;
   };
   page.feitioNotice ??= notices(window);
   // TabList, Toast and DataTable: their examples come as HTML too.
   page.feitioToast ??= toasts(window);
   tabLists(window);
   dataTables(window);
+  // Dates and copy Buttons, once: a DateInput or a Calendar on the page wires the dates by itself too.
+  if (!page.feitioDates) {
+    page.feitioDates = true;
+    dates(window);
+  }
+  if (!page.feitioCopies) {
+    page.feitioCopies = true;
+    copies(window);
+  }
   forms(window);
+  files(window);
   dialogs(window);
+  // The FileInput demo: the accepted files join the AttachmentList under it, as copies of its first row;
+  // Remove takes a row away.
+  document.addEventListener('feitio-files', (event) => {
+    const demo = (event.target as HTMLElement).closest<HTMLElement>('[data-demo-files]');
+    const list = demo?.querySelector('.feitio-attachments');
+    const model = list?.querySelector('li');
+    if (!demo || !list || !model) return;
+    for (const file of (event as CustomEvent<{ files: File[] }>).detail.files) {
+      const row = model.cloneNode(true) as HTMLElement;
+      const name = row.querySelector('.name');
+      const meta = row.querySelector('.meta');
+      const img = row.querySelector('img');
+      const hidden = row.querySelector('button .feitio-visually-hidden');
+      if (name) name.textContent = file.name;
+      if (meta) meta.textContent = fileSize(file.size, demo.dataset.sizeLang);
+      if (img) {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+          img.src = String(reader.result);
+        });
+        reader.readAsDataURL(file);
+      }
+      if (hidden) hidden.textContent = ` ${file.name}`;
+      list.append(row);
+    }
+  });
+  document.addEventListener('click', (event) => {
+    const remove = (event.target as HTMLElement).closest('[data-demo-files] [data-action="remove"]');
+    remove?.closest('li')?.remove();
+  });
   scrolls(window);
   // The page's index (and the Anchor demos): smooth scroll, the hash, the focus, the section in view.
   anchors(window);
-  // A playground that swaps its HTML says so; the new ScrollFade and BackToTop get wired too.
+  // Choosing from many: Combobox and MultiSelector, CheckboxTree, the reorderable lists.
+  comboboxes(window);
+  trees(window);
+  reorders(window);
+  // A playground that swaps its HTML says so; the new components in it get wired too.
   document.addEventListener('feitio-rendered', (event) => {
     const target = event.target as HTMLElement;
     scrolls(window, target);
@@ -249,6 +303,17 @@ const GH =
     dataTables(window, target);
     menus(window, target);
     page.feitioToast?.wire(target);
+    comboboxes(window, target);
+    trees(window, target);
+    reorders(window, target);
+  });
+  // The docs' stand-in for a server: an asynchronous Combobox in a demo finds posts after a second.
+  const posts = ['Giving my agent a Mac mini of its own', 'The fence moved from the VM to my desk', 'Mac mini, a month later', 'Why I write tests first', 'A design system made by hand'];
+  document.addEventListener('feitio-combobox-search', (event) => {
+    if (!(event.target as HTMLElement).closest('[data-demo-async]')) return;
+    const { query, done } = (event as CustomEvent<{ query: string; done: (o: { value: string; text: string }[]) => void }>).detail;
+    const found = posts.filter((p) => p.toLowerCase().includes(query.trim().toLowerCase()));
+    window.setTimeout(() => done(found.map((text) => ({ value: text, text }))), 1000);
   });
   // The docs' stand-in for a server: an asynchronous FilterField in a demo answers after a second.
   document.addEventListener('feitio-filter', (event) => {
@@ -309,6 +374,72 @@ const GH =
       if (t) page.feitioToast?.show(t);
     });
   }
+  // RichTextEditor, and the conversation: ChatThread, ChatComposer, ProposalCard.
+  richTexts(window);
+  chats(window);
+  // The conversation demos: the docs play MAID. A message sent lands in the thread, MAID writes and
+  // answers; Send again sends; a proposal decided becomes its record.
+  function say(list: Element, from: string, who: string, words: string, status?: string): HTMLElement {
+    const item = document.createElement('li');
+    item.className = 'message';
+    item.dataset.from = from;
+    if (status) item.dataset.status = status;
+    const name = document.createElement('span');
+    name.className = 'who';
+    name.textContent = who;
+    const text = document.createElement('p');
+    text.className = 'text';
+    text.textContent = words;
+    item.append(name, text);
+    list.append(item);
+    return item;
+  }
+  document.addEventListener('feitio-chat-send', (event) => {
+    const demo = (event.target as HTMLElement).closest<HTMLElement>('[data-demo-chat]');
+    if (!demo) return;
+    const { text, done } = (event as CustomEvent<ChatSendDetail>).detail;
+    window.setTimeout(() => {
+      done();
+      const list = demo.querySelector('.feitio-chat-thread .messages');
+      if (!list) return;
+      say(list, 'me', demo.dataset.you ?? '', text);
+      const writing = say(list, 'them', 'MAID', demo.dataset.writing ?? '', 'writing');
+      window.setTimeout(() => {
+        delete writing.dataset.status;
+        const words = writing.querySelector('.text');
+        if (words) words.textContent = demo.dataset.answer ?? '';
+      }, 1500);
+    }, 600);
+  });
+  document.addEventListener('feitio-chat-retry', (event) => {
+    const { element } = (event as CustomEvent<ChatRetryDetail>).detail;
+    if (!element.closest('[data-demo-chat]')) return;
+    delete element.dataset.status;
+    element.querySelector('.why')?.remove();
+    element.querySelector('[data-retry]')?.remove();
+    element.closest<HTMLElement>('.log')?.focus();
+  });
+  document.addEventListener('feitio-proposal-decide', (event) => {
+    const { element, decision, reason } = (event as CustomEvent<ProposalDecideDetail>).detail;
+    const demo = element.closest<HTMLElement>('[data-demo-chat]');
+    if (!demo) return;
+    const model = demo.querySelector<HTMLElement>(`.feitio-proposal[data-status="${decision}"] .feitio-tag`);
+    const tag = element.querySelector<HTMLElement>('.feitio-tag');
+    if (tag && model) {
+      tag.dataset.status = model.dataset.status;
+      tag.textContent = model.textContent;
+    }
+    element.dataset.status = decision;
+    element.querySelector('.actions')?.remove();
+    element.querySelector('.reason')?.remove();
+    const record = document.createElement('p');
+    record.className = 'record';
+    const who = decision === 'accepted' ? demo.dataset.accepted : demo.dataset.refused;
+    record.textContent = `${reason ? `“${reason}”` : who} · ${demo.dataset.now}`;
+    element.append(record);
+    element.tabIndex = -1;
+    element.focus();
+  });
   for (const b of document.querySelectorAll<HTMLElement>('[data-notice-show]')) {
     b.addEventListener('click', () => {
       const n = document.getElementById(b.dataset.noticeShow ?? '');

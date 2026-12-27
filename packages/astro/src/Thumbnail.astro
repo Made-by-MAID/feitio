@@ -1,0 +1,31 @@
+---
+/**
+ * Thumbnail: a small look at a file: the picture itself, cropped to the box and never stretched, or,
+ * with no picture, its type ("PDF"). small is a square (40); medium (80) and large (160) take the 4:5
+ * of a post. With href it is a link to the file; with opens, a button that opens a Dialog (a
+ * FilePreview in it). The picture's alt says what it shows; decorative, next to the name, says nothing.
+ */
+import { fileTypeLabel } from '@feitio/vanilla/files/source';
+
+interface Props {
+  /** The file's name: its type when there is no picture, and the name of a link or button. */
+  name: string;
+  /** The picture, reduced. */
+  src?: string;
+  /** What the picture shows. The name when not given. */
+  alt?: string;
+  /** The MIME type, when the name has no extension. */
+  type?: string;
+  size?: 'small' | 'large';
+  /** A link to the file. */
+  href?: string;
+  /** The id of a Dialog it opens (data-open-dialog). */
+  opens?: string;
+  /** Next to the file's name: hidden from screen readers. */
+  decorative?: boolean;
+}
+const { name, src, alt, type, size, href, opens, decorative = false } = Astro.props;
+const Tag = href ? 'a' : opens ? 'button' : 'span';
+const named = (href || opens) && !(src && alt);
+---
+<Tag class="feitio-thumbnail" href={href} type={Tag === 'button' ? 'button' : undefined} data-open-dialog={opens} data-size={size} aria-hidden={decorative ? 'true' : undefined}>{src ? <img src={src} alt={decorative ? '' : (alt ?? name)} loading="lazy" decoding="async" /> : <span class="type" aria-hidden={named ? 'true' : undefined}>{fileTypeLabel(name, type)}</span>}{named && <span class="feitio-visually-hidden">{name}</span>}</Tag>

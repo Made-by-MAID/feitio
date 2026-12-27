@@ -2,8 +2,14 @@
 /**
  * Button: an action on the screen it is on. With href it is a link styled as a button, for
  * "Get started" kinds of doors; an action is always a <button>.
+ *
+ * A copy Button (copy, or copyFrom) copies a value: its words say what it copies ("Copiar o link"),
+ * and for two seconds after it says copiedLabel with the check, heard too through a status beside it.
+ * When the browser refuses the clipboard, it selects the text of copyFrom instead, for the person to
+ * copy. The behavior comes from `copies(window)` of @feitio/vanilla/copy.
  */
 import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
   /** primary is the screen's main action (orange, at most one); danger destroys something. */
@@ -12,15 +18,38 @@ interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
   type?: 'button' | 'submit' | 'reset';
   /** Makes it a link that looks like a button. */
   href?: string;
+  /** Makes it a copy button: the value it copies. */
+  copy?: string;
+  /** Makes it a copy button: the id of the element whose text it copies, or selects when it cannot. */
+  copyFrom?: string;
+  /** What it says once it copied: "Copiado" by default. */
+  copiedLabel?: string;
+  sprite?: string;
 }
-const { variant, size, type = 'button', href, class: extra, ...rest } = Astro.props;
+const {
+  variant,
+  size,
+  type = 'button',
+  href,
+  copy,
+  copyFrom,
+  copiedLabel = 'Copiado',
+  sprite,
+  class: extra,
+  ...rest
+} = Astro.props;
 const classes = ['feitio-button', extra].filter(Boolean).join(' ');
+const copies = copy !== undefined || copyFrom !== undefined;
 ---
 {
   href ? (
     <a class={classes} href={href} data-variant={variant} data-size={size} {...(rest as HTMLAttributes<'a'>)}>
       <slot />
     </a>
+  ) : copies ? (
+    <>
+      <button class={classes} type={type} data-variant={variant} data-size={size} data-copy={copy} data-copy-from={copyFrom} {...rest}><span class="idle"><slot /></span><span class="done" hidden><Icon name="check" sprite={sprite} />{copiedLabel}</span></button><span class="feitio-visually-hidden" role="status" data-copy-status></span>
+    </>
   ) : (
     <button class={classes} type={type} data-variant={variant} data-size={size} {...rest}>
       <slot />

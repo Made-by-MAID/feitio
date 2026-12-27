@@ -1,11 +1,25 @@
 import { type ReactElement, useRef, useState } from 'react';
 import {
   Button,
+  ChatComposer,
+  ChatThread,
+  CheckboxTree,
+  Combobox,
   DataTable,
+  DateInput,
+  DateRangeInput,
   Dialog,
+  FileInput,
   FilterField,
   Menu,
+  MultiSelector,
   Notice,
+  NumberInput,
+  OtpField,
+  ProposalCard,
+  Radios,
+  ReorderableChecklist,
+  RichTextEditor,
   ScheduleCalendar,
   SegmentedControl,
   StatusOverlay,
@@ -23,10 +37,23 @@ export function App(): ReactElement {
   const [view, setView] = useState('Lista');
   const [state, setState] = useState<'ok' | undefined>(undefined);
   const [moved, setMoved] = useState('');
+  const [source, setSource] = useState('');
+  const [tags, setTags] = useState(['#tdd']);
+  const [perms, setPerms] = useState<string[]>([]);
+  const [columns, setColumns] = useState('');
+  const [day, setDay] = useState('');
+  const [range, setRange] = useState('');
+  const [amount, setAmount] = useState('');
+  const [code, setCode] = useState('');
+  const [text, setText] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   const [selected, setSelected] = useState('none');
   const [alerts, setAlerts] = useState<number[]>([]);
+  const [notes, setNotes] = useState('');
+  const [sent, setSent] = useState('');
+  const [decided, setDecided] = useState('');
   return (
     <main id="content">
       <h1>Feitio React</h1>
@@ -110,6 +137,99 @@ export function App(): ReactElement {
           />
         ))}
       </ToastStack>
+      <Combobox
+        id="source"
+        label="Fonte"
+        options={['Hacker News', 'Lobsters', 'Tecnoblog']}
+        onChange={(value) => setSource(value)}
+      />
+      <p id="source-value">{source}</p>
+      <Combobox
+        id="find"
+        label="Post"
+        options={[]}
+        onSearch={(query) => [{ value: 'p1', text: `Post sobre ${query}` }]}
+      />
+      <MultiSelector
+        id="tags"
+        label="Hashtags"
+        options={['#tdd', '#testing', '#homelab']}
+        value={tags}
+        onChange={setTags}
+      />
+      <p id="tags-value">{tags.join(' ')}</p>
+      <CheckboxTree
+        id="perms"
+        label="Permissões"
+        groups={[
+          {
+            id: 'posts',
+            text: 'Posts',
+            open: true,
+            items: [
+              { value: 'ler', text: 'Ler' },
+              { value: 'aprovar', text: 'Aprovar' },
+            ],
+          },
+        ]}
+        onChange={setPerms}
+      />
+      <p id="perms-value">{perms.join(' ')}</p>
+      <ReorderableChecklist
+        id="cols"
+        label="Colunas"
+        items={[
+          { id: 'post', text: 'Post', checked: true },
+          { id: 'etapa', text: 'Etapa' },
+        ]}
+        onChange={(change) => setColumns(change.order.join(' '))}
+      />
+      <p id="cols-value">{columns}</p>
+      <DateInput id="publish" min="2026-12-13" today="2026-12-13" onChange={setDay} />
+      <p id="day">{day}</p>
+      <DateRangeInput
+        id="period"
+        today="2026-12-13"
+        onChange={(r) => setRange(`${r.from}..${r.to}`)}
+      />
+      <p id="range">{range}</p>
+      <NumberInput id="amount" decimals={2} prefix="R$" onChange={(v) => setAmount(String(v))} />
+      <p id="amount-value">{amount}</p>
+      <OtpField id="code" autoSubmit={false} onComplete={setCode} />
+      <p id="code-value">{code}</p>
+      <Radios
+        legend="Texto"
+        name="texto"
+        appearance="card"
+        layout="row"
+        onChange={setText}
+        options={[
+          {
+            value: 'b',
+            label: 'Texto B',
+            text: 'Quando meu agente vivia numa VM.',
+            followUp: {
+              legend: 'Os títulos',
+              name: 'titulo-b',
+              options: ['Um', 'Dois'],
+              pickLabel: 'Escolher o texto B',
+            },
+          },
+        ]}
+      />
+      <p id="text-value">{text}</p>
+      <code id="link">maid.bymaid.com/p/42</code>
+      <Button copyFrom="link" size="small">
+        Copiar o link
+      </Button>
+      <FileInput
+        id="pictures"
+        accept=".png,.jpg"
+        multiple
+        maxSize={1024}
+        onSelect={(files) => setChosen(files.map((file) => file.name))}
+      />
+      <p id="chosen">{chosen.join(', ')}</p>
       <StatusOverlay state={state} label={state ? 'Salvo' : ''}>
         <Button id="save" onClick={() => setState('ok')}>
           Salvar
@@ -128,6 +248,21 @@ export function App(): ReactElement {
         }}
       />
       <p id="moved">{moved}</p>
+      <RichTextEditor id="rte" label="Notas" defaultValue="Uma **nota** aqui" onChange={setNotes} />
+      <p id="notes">{notes}</p>
+      <ChatThread
+        id="ct"
+        label="Conversa"
+        messages={[{ id: 'm1', from: 'them', who: 'MAID', text: 'Uma proposta:' }]}
+        attachments={{
+          m1: (
+            <ProposalCard id="pc" title="Mover para terça" onAccept={() => setDecided('aceita')} />
+          ),
+        }}
+      />
+      <ChatComposer id="cc" label="Mensagem" onSend={async (text: string) => setSent(text)} />
+      <p id="sent">{sent}</p>
+      <p id="decided">{decided}</p>
     </main>
   );
 }

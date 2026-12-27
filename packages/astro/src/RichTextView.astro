@@ -1,0 +1,17 @@
+---
+/**
+ * RichTextView: Markdown shown for reading, the same text a RichTextEditor writes. It shows what was
+ * written and nothing more: paragraphs, lists, bold, italic and safe links; HTML stays text, and no
+ * script or picture from another site gets in. On raised paper by default; plain sits in what holds it.
+ */
+import { markdownHtml } from '@feitio/vanilla/text/source';
+
+interface Props {
+  /** The text, as Markdown. */
+  value: string;
+  /** plain: no paper of its own, for text inside a block or a message. */
+  variant?: 'plain';
+}
+const { value, variant } = Astro.props;
+---
+<div class="feitio-rich-text feitio-rich-text-view" data-variant={variant} set:html={markdownHtml(value)} />

@@ -1,0 +1,35 @@
+---
+/**
+ * ReorderableChecklist: check what shows and put it in order, like the columns of a table. Each row
+ * has a handle, a button: drag it, or press Space and move the row with the arrows (Space again puts
+ * it down, Esc undoes the move); every move is said ("Palavras, 2 de 3"). While dragging, the row
+ * follows the hand with no transition and a dashed gap shows where it lands. Changes say so in a
+ * feitio-reorder-change event, with the order and what is checked.
+ */
+import { fillWords, REORDER_WORDS, type ReorderWords } from '@feitio/vanilla/reorder/source';
+import Icon from './Icon.astro';
+
+type Item = { id: string; text: string; checked?: boolean };
+interface Props {
+  id: string;
+  /** The list's name, for screen readers ("Colunas da tabela"). */
+  label: string;
+  /** Every item, in the current order. */
+  items: Item[];
+  /** The form field's name: each checkbox carries its item's id. */
+  name?: string;
+  words?: Partial<ReorderWords>;
+  sprite?: string;
+}
+const { id, label, items, name, words, sprite } = Astro.props;
+const said = { ...REORDER_WORDS, ...words };
+---
+<div class="feitio-reorder" id={id} data-grabbed={said.grabbed} data-moved={said.moved} data-dropped={said.dropped} data-cancelled={said.cancelled}><ul aria-label={label}>{items.map((item) => <li data-id={item.id}><button type="button" class="handle" aria-describedby={`${id}-help`}><Icon name="menu" sprite={sprite} /><span class="feitio-visually-hidden">{fillWords(said.handle, { item: item.text })}</span></button><label class="feitio-choice"><input type="checkbox" name={name} value={item.id} checked={item.checked} />{item.text}</label></li>)}</ul><p class="feitio-visually-hidden" id={`${id}-help`}>{said.help}</p><p class="feitio-visually-hidden" role="status"></p></div>
+<script>
+  import { reorders } from '@feitio/vanilla/reorder/source';
+  const page = window as Window & { feitioReorders?: boolean };
+  if (!page.feitioReorders) {
+    page.feitioReorders = true;
+    reorders(window);
+  }
+</script>

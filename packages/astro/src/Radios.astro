@@ -1,17 +1,100 @@
 ---
-/** Radios: one choice among a few, all in view, in a Fieldset whose legend is the question. */
-interface Props {
+/**
+ * Radios: one choice among a few, all in view, in a Fieldset whose legend is the question.
+ *
+ * With appearance "card", each option is a card, for things that need reading before the pick (a
+ * text, an art): an option is then { value, label, description?, meta?, tags?, text?, more?,
+ * disabled?, followUp? }. The card's header is the label, so a tap on it picks, and the arrows move the
+ * pick as in any radio group; the picked card is lifted paper. tags warn about the option with their
+ * words, above its text; more opens the whole text without changing the pick; a disabled card keeps
+ * its place, dashed, and a tag says why. followUp is the card's next question (Radios of its own),
+ * shown on the picked card only. Cards stack, go side by side (inline), or are rows (row): the option
+ * at reading width on the left, its follow-up on the right, shown as a list with a button that picks
+ * the card while it is not picked.
+ */
+import Details from './Details.astro';
+import Tag from './Tag.astro';
+
+type FollowUp = {
   legend: string;
   name: string;
   options: string[];
   value?: string;
+  /** In a row, the button that picks the card ("Escolher o texto B"). */
+  pickLabel?: string;
+};
+type Card = {
+  value: string;
+  label: string;
+  description?: string;
+  /** A short fact on the right of the header, like "192 palavras". */
+  meta?: string;
+  tags?: { text: string; status?: 'ok' | 'warn' | 'error'; variant?: 'plain' }[];
+  /** The text to read; a blank line starts a new paragraph. */
+  text?: string;
+  /** The whole text, opened by its summary ("Ler o texto todo"). */
+  more?: { summary: string; text: string };
   disabled?: boolean;
-  /** "inline" puts short options side by side. */
-  layout?: 'stack' | 'inline';
+  followUp?: FollowUp;
+};
+interface Props {
+  legend: string;
+  name: string;
+  options: (string | Card)[];
+  value?: string;
+  disabled?: boolean;
+  /** "inline" puts short options (or cards) side by side; "row" lays cards as rows. */
+  layout?: 'stack' | 'inline' | 'row';
+  /** card: each option is a card to read before picking. */
+  appearance?: 'card';
+  sprite?: string;
 }
-const { legend, name, options, value, disabled, layout = 'stack' } = Astro.props;
+const {
+  legend,
+  name,
+  options,
+  value,
+  disabled,
+  layout = 'stack',
+  appearance,
+  sprite,
+} = Astro.props;
+const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+const cards = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o)) as Card[];
 ---
-<fieldset class="feitio-fieldset" disabled={disabled}>
-  <legend class="feitio-label">{legend}</legend>
-  <div class="feitio-choices" data-layout={layout === 'inline' ? 'inline' : undefined}>{options.map((o) => <label class="feitio-choice"><input type="radio" name={name} value={o} checked={o === value} />{o}</label>)}</div>
-</fieldset>
+{
+  appearance === 'card' ? (
+    <fieldset class="feitio-fieldset" disabled={disabled}>
+      <legend class="feitio-label">{legend}</legend>
+      <div class="feitio-choices" data-appearance="card" data-layout={layout === 'stack' ? undefined : layout}>
+        {cards.map((o) => (
+          <div class="feitio-choice-card">
+            <label class="head"><input type="radio" name={name} value={o.value} checked={o.value === value} disabled={o.disabled} /><span><span class="name">{o.label}</span>{o.description && <span class="description">{o.description}</span>}</span>{o.meta && <span class="meta">{o.meta}</span>}</label>
+            {(o.tags?.length || o.text || o.more) && (
+              <div class="body">
+                {o.tags?.length ? <span class="tags">{o.tags.map((t) => <Tag status={t.status} variant={t.variant} size="small" sprite={sprite}>{t.text}</Tag>)}</span> : null}
+                {o.text && <div class="text">{paragraphs(o.text).map((p) => <p>{p}</p>)}</div>}
+                {o.more && <Details summary={o.more.summary} sprite={sprite}><div class="text">{paragraphs(o.more.text).map((p) => <p>{p}</p>)}</div></Details>}
+              </div>
+            )}
+            {o.followUp && (
+              <div class="follow">
+                <Astro.self legend={o.followUp.legend} name={o.followUp.name} options={o.followUp.options} value={o.followUp.value} />
+                {layout === 'row' && <div class="preview"><p class="feitio-label">{o.followUp.legend}</p><ol>{o.followUp.options.map((t) => <li>{t}</li>)}</ol>{o.followUp.pickLabel && !o.disabled && <button type="button" class="feitio-button" data-size="small" data-pick>{o.followUp.pickLabel}</button>}</div>}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  ) : (
+    <fieldset class="feitio-fieldset" disabled={disabled}>
+      <legend class="feitio-label">{legend}</legend>
+      <div class="feitio-choices" data-layout={layout === 'inline' ? 'inline' : undefined}>{cards.map((o) => <label class="feitio-choice"><input type="radio" name={name} value={o.value} checked={o.value === value} />{o.label}</label>)}</div>
+    </fieldset>
+  )
+}

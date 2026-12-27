@@ -131,4 +131,52 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     minimum: 4.5,
     why: "the words of a DataTable's selection bar, on ink",
   },
+  {
+    foreground: 'text',
+    background: 'error-surface',
+    minimum: 4.5,
+    why: 'a removed line in a DiffView',
+  },
+  {
+    foreground: 'text-soft',
+    background: 'error-surface',
+    minimum: 4.5,
+    why: 'a removed line’s number in a DiffView',
+  },
+  {
+    foreground: 'text',
+    background: 'ok-surface',
+    minimum: 4.5,
+    why: 'an added line in a DiffView',
+  },
+  {
+    foreground: 'text-soft',
+    background: 'ok-surface',
+    minimum: 4.5,
+    why: 'an added line’s number in a DiffView',
+  },
+  {
+    foreground: 'text-soft',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a hint or a record on lifted paper (ChatComposer, ProposalCard)',
+  },
+  {
+    foreground: 'accent-strong',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a link on lifted paper (RichTextEditor, ProposalCard)',
+  },
+  {
+    foreground: 'text-soft',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a StatCard label and the size of an attachment, on the top paper',
+  },
+  {
+    foreground: 'ok',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a StatCard change for the better, on the top paper',
+  },
 ];

@@ -23,8 +23,14 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast and DataTable bring their JavaScript (from
+  FilterField, FileInput, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast, DataTable,
+  Combobox, MultiSelector, CheckboxTree, ReorderableChecklist, ReorderableTiles, Calendar, DateInput,
+  DateRangeInput, NumberInput, OtpField, the Radios cards and the copy Button bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
+- **Dates, numbers and codes say what changed.** DateInput's `onChange` gets `YYYY-MM-DD` (empty
+  while what is typed is not a date it takes), DateRangeInput's `{ from, to }`, Calendar's `onPick`
+  the day, NumberInput's the number (or `null`) when the person leaves it, and OtpField's
+  `onComplete` the whole code.
 - **Kanban from state.** Pass each column's `KanbanCard`s in `cards`; `onMove` gets
   `{ id, from, to, index }` (move the card in your state) and `onCreate` gets the column and the text.
 - **ScheduleCalendar moves itself.** Earlier, Later, Back to today and the view switch move it;
@@ -37,6 +43,8 @@ export function Saved() {
 - **Selection from a DataTable.** `onSelectionChange` gets `{ keys, all }` on every change, `all`
   meaning every row of the list, not only the page.
 - **Feedback from state.** A StatusOverlay follows its `state` and `label` props.
+- **Files from the input.** A FileInput's `onSelect` gets the files that passed its checks; an
+  AttachmentList's `onRemove`, `onStop` and `onRetry` get the file's id.
 - **Icons** come from `/feitio/icons/sprite.svg` (copy `@feitio/core/icons/sprite.svg` there), or
   from wherever `<FeitioProvider sprite="...">` says.
 - **Controls are uncontrolled**: `value`, `checked` and `on` are where they start; `onChange` tells

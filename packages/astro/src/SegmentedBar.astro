@@ -1,0 +1,22 @@
+---
+/**
+ * SegmentedBar: one whole split in parts, each with its name, number and share. Up to five parts;
+ * past that, the fifth on become "Outros" (otherLabel). The legend carries the numbers, so color is
+ * never the only key; the bar is for the eye (aria-hidden), drawn in SVG rects sized by their
+ * attributes (no inline style, for a strict CSP).
+ */
+import { barWidth, type SegmentPart, segmentShares } from '@feitio/vanilla/status/source';
+
+interface Props {
+  /** What the whole is: "Posts por etapa". */
+  label: string;
+  parts: SegmentPart[];
+  /** The name of the parts past the fifth, added up. */
+  otherLabel?: string;
+  /** The title only for screen readers, when the section around it says it. */
+  hideLabel?: boolean;
+}
+const { label, parts, otherLabel = 'Outros', hideLabel = false } = Astro.props;
+const shares = segmentShares(parts, otherLabel);
+---
+<figure class="feitio-segmented-bar"><figcaption class:list={[{ 'feitio-visually-hidden': hideLabel }]}>{label}</figcaption><span class="rail"><svg aria-hidden="true" focusable="false">{shares.filter((part) => part.share > 0).map((part) => <rect x={barWidth(part.start)} width={barWidth(part.share)} height="100%" data-tone={part.tone} />)}</svg></span><ul class="legend">{shares.map((part) => <li><span class="key" data-tone={part.tone}></span>{part.label} <span class="number">{part.valueText ?? String(part.value)} · {part.percent}%</span></li>)}</ul></figure>

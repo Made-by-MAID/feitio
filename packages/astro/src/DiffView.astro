@@ -1,0 +1,63 @@
+---
+/**
+ * DiffView: what changed between two versions of a text, line by line: what left in wine with "−",
+ * what came in moss with "+", and the unchanged lines far from a change folded (a click unfolds them;
+ * no script needed). Screen readers hear "removed" and "added" before each changed line. The versions
+ * are always stacked, never side by side, so a phone reads it as well as a wide screen.
+ */
+import { diffLines, foldLines } from '@feitio/vanilla/text/source';
+
+interface Words {
+  /** Heard before a removed line. */
+  removed?: string;
+  /** Heard before an added line. */
+  added?: string;
+  /** A fold's words; {n} is how many lines it holds. */
+  fold?: string;
+  /** Said instead when the two texts are the same. */
+  same?: string;
+}
+interface Props {
+  /** The text before: the version in use. */
+  before: string;
+  /** The text after: the new version. */
+  after: string;
+  /** The comparison's name, for screen readers ("Changes to the post"). */
+  label: string;
+  /** How many unchanged lines stay in sight around each change. */
+  context?: number;
+  words?: Words;
+}
+const { before, after, label, context = 1, words = {} } = Astro.props;
+const w = {
+  removed: 'Removida',
+  added: 'Acrescentada',
+  fold: '{n} linhas sem mudança',
+  same: 'Os dois textos são iguais.',
+  ...words,
+};
+const lines = diffLines(before, after);
+const same = lines.every((line) => line.kind === 'same');
+const parts = foldLines(lines, context);
+const signs = { added: '+', removed: '−', same: '' };
+---
+{
+  same ? (
+    <p class="feitio-diff-same">{w.same}</p>
+  ) : (
+    <div class="feitio-diff" role="group" aria-label={label}>
+      {parts.map((part) =>
+        part.kind === 'fold' ? (
+          <details class="fold">
+            <summary>{w.fold.replace('{n}', String(part.lines.length))}</summary>
+            {part.lines.map((line) => (
+              <div class="line" data-kind={line.kind}><span class="n" aria-hidden="true">{line.after ?? line.before}</span><span class="sign" aria-hidden="true">{signs[line.kind]}</span><span class="t">{line.text}</span></div>
+            ))}
+          </details>
+        ) : (
+          <div class="line" data-kind={part.kind}><span class="n" aria-hidden="true">{part.after ?? part.before}</span><span class="sign" aria-hidden="true">{signs[part.kind]}</span>{part.kind === 'removed' ? <del class="t"><span class="feitio-visually-hidden">{w.removed}: </span>{part.text}</del> : part.kind === 'added' ? <ins class="t"><span class="feitio-visually-hidden">{w.added}: </span>{part.text}</ins> : <span class="t">{part.text}</span>}</div>
+        ),
+      )}
+    </div>
+  )
+}

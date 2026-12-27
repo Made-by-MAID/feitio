@@ -2243,6 +2243,33 @@
   color: var(--feitio-color-text-soft);
   font-size: 0.85rem;
 }
+.pv .in.on {
+  justify-content: space-between;
+  color: var(--feitio-color-text);
+  font-variant-numeric: tabular-nums;
+}
+.pv .in.num {
+  justify-content: flex-end;
+  inline-size: 6rem;
+}
+.pv .otp {
+  display: flex;
+  gap: 0.25rem;
+}
+.pv .otp i {
+  display: grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.7rem;
+  font-style: normal;
+  font-weight: var(--feitio-font-weight-heavy);
+  background: var(--feitio-color-surface-top);
+  border: var(--feitio-border-width) solid var(--feitio-color-text);
+  border-radius: var(--feitio-radius);
+}
+.pv .otp i.on {
+  outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+}
 .pv .stack {
   display: grid;
   gap: 0.2rem;
@@ -2392,4 +2419,47 @@
 }
 .pv .soft {
   color: var(--feitio-color-text-soft);
+}
+
+/* The conversation demos (ChatThread, ChatComposer, ProposalCard): the thread's frame, and a fixed
+   height where new messages arrive, so it scrolls. */
+.demo-chat {
+  inline-size: 100%;
+}
+.demo-chat .feitio-chat-thread {
+  border: var(--feitio-border-width) dashed var(--feitio-color-line);
+  border-radius: var(--feitio-radius);
+}
+.demo-chat[data-tall] .feitio-chat-thread {
+  block-size: 26rem;
+}
+
+/* The FileInput demo: the input, and the list its accepted files join. */
+.files-demo {
+  display: grid;
+  gap: var(--feitio-space-3);
+  inline-size: 100%;
+}
+/* Thumbnail sizes side by side, each with its caption under it. */
+.thumb-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--feitio-space-4);
+}
+.thumb-sizes figure {
+  display: grid;
+  justify-items: start;
+  gap: var(--feitio-space-2);
+  margin: 0;
+}
+.thumb-sizes figcaption {
+  font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+  color: var(--feitio-color-text-soft);
+}
+/* An example as wide as its box: bars, lists and cards take the width they are given; bars stack. */
+.wide-demo {
+  display: grid;
+  gap: var(--feitio-space-3);
+  inline-size: 100%;
 }

@@ -1,0 +1,40 @@
+---
+/**
+ * CheckboxTree: grouped choices. A group's checkbox checks or clears all of it; partly on, it shows a
+ * dash (mixed) and says how many. Groups open and close; a closed group still says its count.
+ * Each item is a checkbox of its own, named `name` with its value, for a form.
+ */
+import { fillWords, TREE_WORDS, type TreeWords } from '@feitio/vanilla/tree/source';
+import Icon from './Icon.astro';
+
+type Item = { value: string; text: string };
+type Group = { id: string; text: string; items: Item[]; open?: boolean };
+interface Props {
+  id: string;
+  /** The whole set's name (the legend, for screen readers). */
+  label: string;
+  groups: Group[];
+  /** The values checked, of every group. */
+  value?: string[];
+  /** The form field's name, for every item. */
+  name?: string;
+  words?: Partial<TreeWords>;
+  disabled?: boolean;
+  sprite?: string;
+}
+const { id, label, groups, value = [], name, words, disabled, sprite } = Astro.props;
+const said = { ...TREE_WORDS, ...words };
+const rendered = groups.map((g) => {
+  const n = g.items.filter((i) => value.includes(i.value)).length;
+  return { ...g, n, key: `${id}-${g.id}` };
+});
+---
+<fieldset class="feitio-tree" id={id} data-count={said.count} disabled={disabled}><legend class="feitio-visually-hidden">{label}</legend>{rendered.map((g) => <div class="group"><div class="head"><label class="feitio-choice"><input type="checkbox" data-group="" aria-controls={`${g.key}-items`} aria-describedby={`${g.key}-count`} checked={g.n > 0 && g.n === g.items.length} data-mixed={g.n > 0 && g.n < g.items.length ? '' : undefined} /><strong>{g.text}</strong></label><span class="count" id={`${g.key}-count`}>{fillWords(said.count, { n: g.n, total: g.items.length })}</span><button type="button" class="toggle" aria-expanded={g.open ? 'true' : 'false'} aria-controls={`${g.key}-items`}><Icon name="chevron-right" sprite={sprite} /><span class="feitio-visually-hidden">{fillWords(said.toggle, { group: g.text })}</span></button></div><div class="items" id={`${g.key}-items`} role="group" aria-label={g.text} hidden={!g.open}>{g.items.map((i) => <label class="feitio-choice"><input type="checkbox" name={name} value={i.value} checked={value.includes(i.value)} />{i.text}</label>)}</div></div>)}</fieldset>
+<script>
+  import { trees } from '@feitio/vanilla/tree/source';
+  const page = window as Window & { feitioTrees?: boolean };
+  if (!page.feitioTrees) {
+    page.feitioTrees = true;
+    trees(window);
+  }
+</script>
