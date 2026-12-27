@@ -7,11 +7,13 @@
  * RichTextEditor's onChange, the MarkdownEditor's onChange, the NetworkGraph's onPick, the ChatComposer's onSend, a ProposalCard's onAccept, and the
  * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist),
  * the dates, the number, the code, the cards, the copy button, the FileInput's checks, the InfoTip,
- * the Tree and a Heatmap's cell.
+ * the Tree and a Heatmap's cell. Then a page React rendered on the server and never hydrates, with
+ * only the vanilla behaviors: a closed Tree folder, and one inside it, open and show their rows.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { renderToString } from 'react-dom/server';
+import { Tree } from '../src/Tree.tsx';
 import { App } from './app.tsx';
 
 const core = join(import.meta.dir, '..', '..', 'core');
@@ -21,6 +23,38 @@ const built = await Bun.build({
 });
 if (!built.success) throw new Error(built.logs.join('\n'));
 const script = await built.outputs[0]?.text();
+const vanillaBuilt = await Bun.build({
+  entrypoints: [join(import.meta.dir, 'vanilla-client.ts')],
+  target: 'browser',
+});
+if (!vanillaBuilt.success) throw new Error(vanillaBuilt.logs.join('\n'));
+const vanillaScript = await vanillaBuilt.outputs[0]?.text();
+const staticHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Feitio, server only</title>
+<link rel="stylesheet" href="/feitio/css/feitio.css"></head>
+<body>${renderToString(
+  <Tree
+    id="ssr"
+    label="Memory"
+    nodes={[
+      {
+        id: 'career',
+        name: 'career/',
+        children: [
+          {
+            id: 'linkedin',
+            name: 'linkedin/',
+            children: [
+              { id: 'posts', name: 'posts.md', href: '#posts' },
+              { id: 'old', name: 'old/', children: [{ id: 'first', name: 'first.md' }] },
+            ],
+          },
+          { id: 'cv', name: 'cv.md' },
+        ],
+      },
+      { id: 'readme', name: 'README.md' },
+    ]}
+  />,
+)}<script type="module" src="/vanilla.js"></script></body></html>`;
 const html = `<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Feitio React</title>
 <link rel="stylesheet" href="/feitio/css/feitio.css"></head>
 <body><div id="app">${renderToString(<App />)}</div><script type="module" src="/client.js"></script></body></html>`;
@@ -32,6 +66,10 @@ const server = Bun.serve({
     if (path === '/') return new Response(html, { headers: { 'content-type': 'text/html' } });
     // No icon: the browser asks for one anyway, and a 404 would read as a failure.
     if (path === '/favicon.ico') return new Response(null, { status: 204 });
+    if (path === '/static')
+      return new Response(staticHtml, { headers: { 'content-type': 'text/html' } });
+    if (path === '/vanilla.js')
+      return new Response(vanillaScript, { headers: { 'content-type': 'text/javascript' } });
     if (path === '/client.js')
       return new Response(script, { headers: { 'content-type': 'text/javascript' } });
     const file = Bun.file(join(core, path.replace(/^\/feitio\//, '')));
@@ -453,6 +491,15 @@ check(
     'done',
   'Tree: closing a folder keeps the focus on it',
 );
+// Tree, hydrated: a folder whose items the server kept in a template opens with React's rows only.
+await page.click('#mem [data-id="career"]');
+await page.waitForTimeout(100);
+check(
+  (await page.locator('#mem [data-id="cv"]').count()) === 1 &&
+    (await page.locator('#mem [data-id="career"] + [role="group"] > template').count()) === 0,
+  'Tree, hydrated: an opened folder draws its items once',
+);
+
 await page.click('#tree-filter');
 await page.waitForTimeout(100);
 check(
@@ -468,6 +515,58 @@ check(
 await page.click('#hm button[data-action="see"]');
 await page.waitForTimeout(100);
 check((await page.textContent('#cell')) === '6', 'Heatmap: onCell');
+
+// Tree, rendered on the server and never hydrated: the vanilla behavior brings a closed folder's
+// rows in from its template, with a click and with the keyboard, a nested folder included.
+const ssr = await context.newPage();
+ssr.on('pageerror', (error) => problems.push(`server-only page: ${error.message}`));
+await ssr.goto(`http://localhost:${server.port}/static`);
+await ssr.waitForTimeout(200);
+async function inSight(): Promise<string> {
+  return (
+    await ssr
+      .locator('#ssr [role="treeitem"]:visible')
+      .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.id))
+  ).join(' ');
+}
+check(
+  (await inSight()) === 'career readme',
+  `Tree, server only: closed at first (${await inSight()})`,
+);
+await ssr.click('#ssr [data-id="career"]');
+await ssr.waitForTimeout(100);
+check(
+  (await inSight()) === 'career linkedin cv readme',
+  `Tree, server only: a click opens a closed folder (${await inSight()})`,
+);
+await ssr.focus('#ssr [data-id="linkedin"]');
+await ssr.keyboard.press('ArrowRight');
+await ssr.waitForTimeout(100);
+check(
+  (await inSight()) === 'career linkedin posts old cv readme',
+  `Tree, server only: → opens a nested folder (${await inSight()})`,
+);
+await ssr.keyboard.press('ArrowDown');
+await ssr.keyboard.press('ArrowDown');
+await ssr.keyboard.press('Enter');
+await ssr.waitForTimeout(100);
+check(
+  (await inSight()) === 'career linkedin posts old first cv readme',
+  `Tree, server only: Enter opens a folder inside it (${await inSight()})`,
+);
+await ssr.keyboard.press('ArrowLeft');
+await ssr.waitForTimeout(100);
+check(
+  (await inSight()) === 'career linkedin posts old cv readme' &&
+    (await ssr.getAttribute('#ssr [data-id="old"]', 'aria-expanded')) === 'false',
+  'Tree, server only: ← closes it again',
+);
+await ssr.keyboard.press('ArrowRight');
+await ssr.waitForTimeout(100);
+check(
+  (await ssr.locator('#ssr [data-id="first"]').count()) === 1,
+  'Tree, server only: opening it again does not draw its rows twice',
+);
 
 await browser.close();
 server.stop();

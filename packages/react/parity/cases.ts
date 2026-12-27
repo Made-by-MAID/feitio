@@ -2250,6 +2250,34 @@ export const cases: ParityCase[] = [
     },
   },
   {
+    id: 'tree-closed',
+    component: 'Tree',
+    props: {
+      id: 'mem4',
+      label: 'Memory',
+      nodes: [
+        {
+          id: 'career',
+          name: 'career/',
+          count: 4,
+          children: [
+            {
+              id: 'linkedin',
+              name: 'linkedin/',
+              children: [
+                { id: 'posts', name: 'posts.md', href: '/n/posts' },
+                { id: 'old', name: 'old/', children: [{ id: 'first', name: 'first.md' }] },
+              ],
+            },
+            { id: 'cv', name: 'cv.md', href: '/n/cv' },
+            { id: 'empty', name: 'empty/', children: [], empty: 'Nothing here.' },
+          ],
+        },
+        { id: 'readme', name: 'README.md' },
+      ],
+    },
+  },
+  {
     id: 'tree-none',
     component: 'Tree',
     props: {
