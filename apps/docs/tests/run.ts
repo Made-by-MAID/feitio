@@ -1542,6 +1542,242 @@ for (const [width, name] of [
   await page.close();
 }
 
+// Choosing from many. Combobox: typing filters (at most eight, the match in heavy type, how many more),
+// the arrows and Enter pick, Esc keeps what was there; the filter look; an asynchronous search; axe with
+// the list open. MultiSelector: tags in a row, Backspace, the limit. CheckboxTree: a group checks all,
+// mixed in between. The reorderable lists by keyboard (each move said) and by dragging. Select's filter look.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'combobox');
+  await page.goto(`${origin}/en/components/combobox/`);
+  const field = page.locator('#ex-cb-fonte');
+  await field.fill('hacker');
+  const shown = () =>
+    page.locator('#ex-cb-fonte-list [role="option"]:not([hidden])').allTextContents();
+  check(
+    (await shown()).join('|') ===
+      'Hacker News · front page|Hacker News · Show HN|The Hacker Bulletin',
+    `combobox: typing shows ${(await shown()).join('|')}`,
+  );
+  check(
+    (await page.locator('#ex-cb-fonte-list mark').first().textContent()) === 'Hacker',
+    'combobox: the matching part is not in a mark',
+  );
+  // At the top, as a page is checked: BackToTop (out of the landmarks, on purpose) waits below.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  await axe(page, 'combobox open');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  check(
+    (await field.inputValue()) === 'Hacker News · Show HN',
+    `combobox: Enter picked "${await field.inputValue()}"`,
+  );
+  check(
+    (await field.getAttribute('aria-expanded')) === 'false',
+    'combobox: Enter did not close it',
+  );
+  await field.fill('lobsterz');
+  check(
+    (await page.locator('.feitio-combobox:has(#ex-cb-fonte) .note').textContent()) ===
+      'Nothing called “lobsterz”. Check the spelling.',
+    'combobox: nothing matching is not said',
+  );
+  await page.keyboard.press('Escape');
+  check(
+    (await field.inputValue()) === 'Hacker News · Show HN',
+    'combobox: Esc did not keep what was there',
+  );
+  await field.fill('');
+  await page.keyboard.press('ArrowDown');
+  check((await shown()).length === 8, `combobox: ${(await shown()).length} shown, not 8 at most`);
+  check(
+    (
+      (await page.locator('.feitio-combobox:has(#ex-cb-fonte) .note').textContent()) ?? ''
+    ).startsWith('4 more'),
+    'combobox: how many more match is not said',
+  );
+  await page.keyboard.press('Escape');
+  // The filter look: "All" is a value; a filter that is on shows the ink line.
+  const filter = page.locator('.feitio-combobox:has(#ex-cb-filtro)');
+  const line = () => filter.locator('.box').evaluate((b) => getComputedStyle(b).borderTopColor);
+  const on = await line();
+  await page.click('#ex-cb-filtro');
+  await page.click('#ex-cb-filtro-0');
+  check(
+    (await page.inputValue('#ex-cb-filtro')) === 'All',
+    'combobox filter: All did not become the value',
+  );
+  check((await line()) !== on, 'combobox filter: All keeps the ink line of a filter that is on');
+  // Searching on the server: it says so, then the page's answer shows.
+  await page.locator('#ex-cb-post').fill('mac');
+  check(
+    (await page.locator('.feitio-combobox:has(#ex-cb-post) .note').textContent()) === 'Searching…',
+    'combobox async: it does not say it is searching',
+  );
+  await page.waitForTimeout(1300);
+  check(
+    (await page.locator('#ex-cb-post-list [role="option"]:not([hidden])').count()) === 2,
+    'combobox async: the answer did not show',
+  );
+  await page.close();
+  // On a phone, the open filter list stays inside the screen.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await phone.goto(`${origin}/en/components/combobox/`);
+  await phone.click('#ex-cb-filtro');
+  check(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'combobox phone: the open list scrolls the page sideways',
+  );
+  await phone.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'multiselector');
+  await page.goto(`${origin}/en/components/multiselector/`);
+  const tags = () =>
+    page.locator('.feitio-combobox:has(#ex-ms-tags) .picks > li').allTextContents();
+  await page.locator('#ex-ms-tags').fill('soft');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  check(
+    (await tags()).join('|') === '#testing|#tdd|#softwareengineering|#softskills',
+    `multiselector: two picks in a row gave ${(await tags()).join('|')}`,
+  );
+  check(
+    (await page.getAttribute('#ex-ms-tags', 'aria-expanded')) === 'true',
+    'multiselector: the list closed after a pick',
+  );
+  // At the top, as a page is checked: BackToTop (out of the landmarks, on purpose) waits below.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  await axe(page, 'multiselector open');
+  await page.keyboard.press('Backspace');
+  check((await tags()).length === 3, 'multiselector: Backspace did not remove the last tag');
+  await page.click('.feitio-combobox:has(#ex-ms-tags) .picks button[aria-label="Remove #tdd"]');
+  check(!(await tags()).includes('#tdd'), 'multiselector: the tag’s button did not remove it');
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-ms-tags',
+    'multiselector: after a removal the focus is not in the field',
+  );
+  check(
+    (await page.locator('.feitio-combobox:has(#ex-ms-limite) .limit').textContent()) ===
+      '3 of 3: remove one to add another.',
+    'multiselector: the full one does not say so',
+  );
+  await page.click('#ex-ms-limite');
+  check(
+    (await page.getAttribute('#ex-ms-limite', 'aria-expanded')) === 'false',
+    'multiselector: the full one opened its list',
+  );
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'checkboxtree');
+  await page.goto(`${origin}/en/components/checkboxtree/`);
+  const posts = page.locator('#ex-ct-perm .group').first();
+  const group = posts.locator('input[data-group]');
+  check(
+    await group.evaluate((i) => (i as HTMLInputElement).indeterminate),
+    'checkboxtree: partly on is not mixed',
+  );
+  await group.check();
+  check(
+    (await posts.locator('.items input:checked').count()) === 3 &&
+      (await posts.locator('.count').textContent()) === '3 of 3',
+    'checkboxtree: the group did not check all of it',
+  );
+  await posts.locator('.items input').first().uncheck();
+  check(
+    await group.evaluate((i) => (i as HTMLInputElement).indeterminate),
+    'checkboxtree: one item off did not make it mixed',
+  );
+  const closed = page.locator('#ex-ct-perm .group').nth(1);
+  check(await closed.locator('.items').isHidden(), 'checkboxtree: the closed group shows');
+  await closed.locator('.toggle').click();
+  check(await closed.locator('.items').isVisible(), 'checkboxtree: the button did not open it');
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'reorderablechecklist');
+  await page.goto(`${origin}/en/components/reorderablechecklist/`);
+  const order = () =>
+    page
+      .locator('#ex-rc-colunas li[data-id]')
+      .evaluateAll((l) => l.map((li) => (li as HTMLElement).dataset.id).join('|'));
+  const status = page.locator('#ex-rc-colunas [role="status"]');
+  await page.focus('#ex-rc-colunas li[data-id="palavras"] .handle');
+  await page.keyboard.press('Space');
+  check(
+    (await status.textContent()) === 'Words picked up, 3 of 4.',
+    `reorder: picking up said "${await status.textContent()}"`,
+  );
+  await page.keyboard.press('ArrowUp');
+  check((await order()) === 'post|palavras|etapa|data', `reorder: ArrowUp gave ${await order()}`);
+  check(
+    (await status.textContent()) === 'Words, 2 of 4',
+    `reorder: the move said "${await status.textContent()}"`,
+  );
+  check(
+    (await page.evaluate(() => document.activeElement?.closest('li')?.dataset.id)) === 'palavras',
+    'reorder: the handle lost the focus',
+  );
+  await page.keyboard.press('Escape');
+  check((await order()) === 'post|etapa|palavras|data', 'reorder: Esc did not take it back');
+  // Dragging: the row follows the pointer, and letting go moves it.
+  const handle = await page.locator('#ex-rc-colunas li[data-id="post"] .handle').boundingBox();
+  if (handle) {
+    await page.mouse.move(handle.x + 10, handle.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(handle.x + 12, handle.y + 60, { steps: 4 });
+    await page.mouse.move(handle.x + 12, handle.y + 140, { steps: 4 });
+    check(
+      (await page.locator('#ex-rc-colunas li.gap').count()) === 1,
+      'reorder: no gap shows where the row lands',
+    );
+    await page.mouse.up();
+  }
+  check((await order()) === 'etapa|palavras|post|data', `reorder: the drag gave ${await order()}`);
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'reorderabletiles');
+  await page.goto(`${origin}/en/components/reorderabletiles/`);
+  const month = page.locator('#ex-rt-filtros li[data-id="mes"]');
+  await month.locator('.toggle').click();
+  check(
+    (await month.getAttribute('data-hidden')) === '' &&
+      (await month.locator('.word').textContent()) === 'Show',
+    'tiles: Hide did not hide it',
+  );
+  await page.focus('#ex-rt-filtros li[data-id="mes"] .handle');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowLeft');
+  const order = await page
+    .locator('#ex-rt-filtros li[data-id]')
+    .evaluateAll((l) => l.map((li) => (li as HTMLElement).dataset.id).join('|'));
+  check(order === 'mes|etapa|fonte', `tiles: ArrowLeft gave ${order}`);
+  await page.close();
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'select filter');
+  await page.goto(`${origin}/en/components/select/`);
+  const stage = page.locator('.feitio-select[data-look="filter"]:has(#ex-sel-etapa)');
+  const line = () => stage.evaluate((b) => getComputedStyle(b).borderTopColor);
+  const on = await line();
+  await page.selectOption('#ex-sel-etapa', '');
+  check((await line()) !== on, 'select filter: All keeps the ink line of a filter that is on');
+  check(
+    (await stage.locator('label').textContent()) === 'Stage:',
+    'select filter: no name before the value',
+  );
+  await page.close();
+}
+
 // For agents: every page has its Markdown, every language its llms.txt and llms-full.txt, and the root llms.txt lists them.
 {
   const root = await readFile(join(dist, 'llms.txt'), 'utf8').catch(() => '');

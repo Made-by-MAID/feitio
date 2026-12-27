@@ -1,0 +1,32 @@
+---
+/**
+ * ReorderableTiles: the filters of a list, as tiles, edited in place: drag one to reorder, hide the
+ * ones not used. A hidden tile stays, dashed, so it can come back. The handle moves by keyboard as in
+ * ReorderableChecklist (Space, the arrows, Space or Esc), and every move is said. Changes say so in a
+ * feitio-reorder-change event; Save, beside it, is the page's.
+ */
+import { fillWords, REORDER_WORDS, type ReorderWords } from '@feitio/vanilla/reorder/source';
+import Icon from './Icon.astro';
+
+type Tile = { id: string; text: string; hidden?: boolean };
+interface Props {
+  id: string;
+  /** The set's name, for screen readers ("Filtros da lista"). */
+  label: string;
+  /** Every tile, in the current order, hidden ones too. */
+  items: Tile[];
+  words?: Partial<ReorderWords>;
+  sprite?: string;
+}
+const { id, label, items, words, sprite } = Astro.props;
+const said = { ...REORDER_WORDS, ...words };
+---
+<div class="feitio-reorder" id={id} data-layout="tiles" data-grabbed={said.grabbed} data-moved={said.moved} data-dropped={said.dropped} data-cancelled={said.cancelled} data-hide={said.hide} data-show={said.show}><ul aria-label={label}>{items.map((item) => <li data-id={item.id} data-hidden={item.hidden ? '' : undefined}><button type="button" class="handle" aria-describedby={`${id}-help`}><Icon name="menu" sprite={sprite} /><span class="feitio-visually-hidden">{fillWords(said.handle, { item: item.text })}</span></button><span class="name">{item.text}</span><button type="button" class="feitio-button toggle" data-size="small"><span class="word">{item.hidden ? said.show : said.hide}</span><span class="feitio-visually-hidden">{` ${item.text}`}</span></button></li>)}</ul><p class="feitio-visually-hidden" id={`${id}-help`}>{said.help}</p><p class="feitio-visually-hidden" role="status"></p></div>
+<script>
+  import { reorders } from '@feitio/vanilla/reorder/source';
+  const page = window as Window & { feitioReorders?: boolean };
+  if (!page.feitioReorders) {
+    page.feitioReorders = true;
+    reorders(window);
+  }
+</script>

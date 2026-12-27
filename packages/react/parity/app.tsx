@@ -1,10 +1,14 @@
 import { type ReactElement, useRef, useState } from 'react';
 import {
   Button,
+  CheckboxTree,
+  Combobox,
   Dialog,
   FilterField,
   Menu,
+  MultiSelector,
   Notice,
+  ReorderableChecklist,
   ScheduleCalendar,
   SegmentedControl,
   StatusOverlay,
@@ -19,6 +23,10 @@ export function App(): ReactElement {
   const [view, setView] = useState('Lista');
   const [state, setState] = useState<'ok' | undefined>(undefined);
   const [moved, setMoved] = useState('');
+  const [source, setSource] = useState('');
+  const [tags, setTags] = useState(['#tdd']);
+  const [perms, setPerms] = useState<string[]>([]);
+  const [columns, setColumns] = useState('');
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   return (
@@ -64,6 +72,54 @@ export function App(): ReactElement {
         <li data-search="banana">Banana</li>
         <li data-search="manga">Manga</li>
       </ul>
+      <Combobox
+        id="source"
+        label="Fonte"
+        options={['Hacker News', 'Lobsters', 'Tecnoblog']}
+        onChange={(value) => setSource(value)}
+      />
+      <p id="source-value">{source}</p>
+      <Combobox
+        id="find"
+        label="Post"
+        options={[]}
+        onSearch={(query) => [{ value: 'p1', text: `Post sobre ${query}` }]}
+      />
+      <MultiSelector
+        id="tags"
+        label="Hashtags"
+        options={['#tdd', '#testing', '#homelab']}
+        value={tags}
+        onChange={setTags}
+      />
+      <p id="tags-value">{tags.join(' ')}</p>
+      <CheckboxTree
+        id="perms"
+        label="Permissões"
+        groups={[
+          {
+            id: 'posts',
+            text: 'Posts',
+            open: true,
+            items: [
+              { value: 'ler', text: 'Ler' },
+              { value: 'aprovar', text: 'Aprovar' },
+            ],
+          },
+        ]}
+        onChange={setPerms}
+      />
+      <p id="perms-value">{perms.join(' ')}</p>
+      <ReorderableChecklist
+        id="cols"
+        label="Colunas"
+        items={[
+          { id: 'post', text: 'Post', checked: true },
+          { id: 'etapa', text: 'Etapa' },
+        ]}
+        onChange={(change) => setColumns(change.order.join(' '))}
+      />
+      <p id="cols-value">{columns}</p>
       <StatusOverlay state={state} label={state ? 'Salvo' : ''}>
         <Button id="save" onClick={() => setState('ok')}>
           Salvar

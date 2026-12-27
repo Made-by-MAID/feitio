@@ -1014,6 +1014,409 @@
     background: var(--feitio-color-text);
   }
 
+  /* Select, filter look: the filter's name and its value in one box ("Etapa: Todos"), for the filter
+     row above a list. "All" is a value; a filter that is on shows the ink line, one that is off the
+     soft one. The open list says how many each option has (data-n), where the browser lets the page
+     draw it. */
+  .feitio-select[data-look="filter"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+    inline-size: auto;
+    max-inline-size: 100%;
+    padding-inline-start: var(--feitio-space-3);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-select[data-look="filter"]:has(option:checked:not([value=""])) {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-select[data-look="filter"]:has(select:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-select[data-look="filter"] label {
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .feitio-select[data-look="filter"] select,
+  .feitio-select[data-look="filter"] select:has(option[value=""]:checked) {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 0;
+    min-block-size: calc(var(--feitio-control-min-size) - var(--feitio-border-width) * 2);
+    align-items: center;
+    padding: 0 calc(var(--feitio-space-3) + var(--feitio-space-2) + 1.1em) 0 0;
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  .feitio-select[data-look="filter"] > .feitio-icon {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+  .feitio-select[data-look="filter"] option {
+    display: flex;
+    align-items: center;
+    gap: var(--feitio-space-4);
+  }
+  .feitio-select option[data-n]::after {
+    content: attr(data-n);
+    margin-inline-start: auto;
+    font-weight: var(--feitio-font-weight-regular);
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* Combobox and MultiSelector: a field to type in and, under it, a list of lifted paper with the
+     matching part of each option in heavy type. A MultiSelector's picks are tags inside the field. */
+  .feitio-combobox {
+    position: relative;
+    display: grid;
+    gap: var(--feitio-space-1);
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    font-family: var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+  }
+  .feitio-combobox .box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-1) var(--feitio-space-2);
+    min-block-size: var(--feitio-control-min-size);
+    padding: var(--feitio-space-1) var(--feitio-space-3);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    cursor: text;
+  }
+  .feitio-combobox .box:hover {
+    border-color: var(--feitio-color-accent-strong);
+  }
+  .feitio-combobox .box:has(input:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-combobox .box:has(input[aria-invalid="true"]) {
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-combobox .box:has(input:disabled) {
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface-raised);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .feitio-combobox .box > .feitio-icon {
+    flex: none;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+  .feitio-combobox input[role="combobox"] {
+    flex: 1 1 6rem;
+    min-inline-size: 0;
+    min-block-size: var(--feitio-control-min-size-small);
+    margin: 0;
+    padding: 0;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    color: inherit;
+    text-overflow: ellipsis;
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+  .feitio-combobox input[role="combobox"]::placeholder {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-combobox input[role="combobox"]:disabled {
+    cursor: not-allowed;
+  }
+  /* The filter look: the filter's name and its value in one box, the ink line when it is on. */
+  .feitio-combobox[data-look="filter"] {
+    display: inline-grid;
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
+  .feitio-combobox[data-look="filter"] .box {
+    flex-wrap: nowrap;
+    gap: var(--feitio-space-1);
+    font-weight: var(--feitio-font-weight-bold);
+    border-color: var(--feitio-color-line);
+    cursor: pointer;
+  }
+  .feitio-combobox[data-look="filter"]:has([data-chosen]:not([data-value=""])) .box {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-combobox[data-look="filter"] label {
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .feitio-combobox[data-look="filter"] input[role="combobox"] {
+    flex: 0 1 auto;
+    field-sizing: content;
+    min-inline-size: 4ch;
+    max-inline-size: 16rem;
+    cursor: pointer;
+  }
+  .feitio-combobox[data-look="filter"] input[role="combobox"]:focus {
+    cursor: text;
+  }
+  /* The list: lifted paper under the field, placed when it opens, as wide as the field at least. */
+  .feitio-combobox .pop {
+    position: absolute;
+    inset-block-start: calc(100% + var(--feitio-space-1));
+    inset-inline-start: 0;
+    z-index: 30;
+    min-inline-size: 100%;
+    max-inline-size: calc(100vw - var(--feitio-space-4));
+    padding: var(--feitio-space-1);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    animation: feitio-place var(--feitio-duration-place) var(--feitio-easing-place);
+  }
+  .feitio-combobox[data-look="filter"] .pop {
+    inline-size: max-content;
+  }
+  /* Too close to the window's end to open rightward: it opens from the field's end. */
+  .feitio-combobox .pop[data-align="end"] {
+    inset-inline: auto 0;
+  }
+  /* A block, not a flex box: the words around the mark keep their spaces. */
+  .feitio-combobox [role="option"] {
+    display: block;
+    align-content: center;
+    min-block-size: var(--feitio-control-min-size);
+    padding: 0 var(--feitio-space-3);
+    overflow-wrap: anywhere;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-combobox [role="option"][aria-selected="true"] {
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-combobox [role="option"][data-chosen] {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-combobox [role="option"] mark {
+    color: inherit;
+    font-weight: var(--feitio-font-weight-heavy);
+    background: transparent;
+  }
+  .feitio-combobox .note {
+    margin: 0;
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-combobox .note:empty {
+    display: none;
+  }
+  /* The picks: a tag each, with its own remove button. */
+  .feitio-combobox .picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-combobox .picks:empty {
+    display: none;
+  }
+  .feitio-combobox .picks > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+    padding-inline-start: var(--feitio-space-2);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-combobox .picks button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-combobox .picks button:hover {
+    background: var(--feitio-color-surface);
+  }
+  .feitio-combobox .picks button:disabled {
+    cursor: not-allowed;
+  }
+  .feitio-combobox .picks .feitio-icon {
+    inline-size: 0.9em;
+    block-size: 0.9em;
+  }
+  .feitio-combobox .limit {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-combobox .limit:empty {
+    display: none;
+  }
+
+  /* CheckboxTree: a group's checkbox over its items, with its count; partly on, the dash. The button
+     beside it opens and closes the group. */
+  .feitio-tree {
+    display: grid;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-tree .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-tree .count {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-tree .toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--feitio-control-min-size-small);
+    block-size: var(--feitio-control-min-size-small);
+    padding: 0;
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-tree .toggle:hover {
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-tree .toggle .feitio-icon {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+  }
+  .feitio-tree .toggle[aria-expanded="true"] .feitio-icon {
+    rotate: 90deg;
+  }
+  .feitio-tree .items {
+    display: grid;
+    gap: var(--feitio-space-1);
+    padding-inline-start: calc(1.15rem + var(--feitio-space-2));
+  }
+
+  /* ReorderableChecklist and ReorderableTiles: items with a handle. The item in the hand lifts and
+     leans; while dragging it follows the pointer directly and a dashed gap shows where it lands. */
+  .feitio-reorder > ul {
+    position: relative;
+    display: grid;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-reorder li {
+    display: flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    min-block-size: var(--feitio-control-min-size);
+    padding: 0 var(--feitio-space-3) 0 var(--feitio-space-1);
+    font-family: var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-reorder li[data-held],
+  .feitio-reorder li[data-lifted] {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+    rotate: -1deg;
+  }
+  .feitio-reorder li[data-lifted] {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+  }
+  .feitio-reorder li.gap {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--feitio-color-text-soft);
+  }
+  .feitio-reorder .handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--feitio-control-min-size-small);
+    block-size: var(--feitio-control-min-size-small);
+    padding: 0;
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: var(--feitio-radius);
+    cursor: grab;
+    touch-action: none;
+  }
+  .feitio-reorder .handle:hover {
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-reorder .handle .feitio-icon {
+    inline-size: 1.2em;
+    block-size: 1.2em;
+  }
+  .feitio-reorder li > .feitio-choice {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .feitio-reorder[data-dragging],
+  .feitio-reorder[data-dragging] * {
+    cursor: grabbing;
+    user-select: none;
+  }
+  /* Tiles: a row that wraps, each tile with its name and its hide button; a hidden tile stays, dashed. */
+  .feitio-reorder[data-layout="tiles"] > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-reorder[data-layout="tiles"] li {
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: 10rem;
+    padding: var(--feitio-space-2) var(--feitio-space-3) var(--feitio-space-3);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-reorder[data-layout="tiles"] .handle {
+    margin-inline-start: calc(var(--feitio-space-2) * -1);
+  }
+  .feitio-reorder[data-layout="tiles"] .name {
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    overflow-wrap: anywhere;
+  }
+  .feitio-reorder[data-layout="tiles"] li[data-hidden] {
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--feitio-color-line);
+  }
+
   /* Skeleton: the shape of what is coming, while it loads. Soft bones of ink on the paper, lit by a slow
        wave; still when less motion is asked (the base CSS turns animations off). */
   /* Lines and blocks take the width they are given, beside a circle too (they have none of their own);
