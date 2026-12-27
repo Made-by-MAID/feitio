@@ -6,5 +6,6 @@ export { forms } from './forms/index.ts';
 export { kanbans } from './kanban/index.ts';
 export { menus } from './menu/index.ts';
 export { notices } from './notice/index.ts';
+export { schedules } from './schedule/index.ts';
 export { scrolls } from './scroll/index.ts';
 export { status } from './status/index.ts';

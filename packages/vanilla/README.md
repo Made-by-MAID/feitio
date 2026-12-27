@@ -9,7 +9,17 @@ npm install @feitio/core @feitio/vanilla
 ```
 
 ```js
-import { anchors, dialogs, forms, kanbans, menus, notices, scrolls, settle } from '@feitio/vanilla';
+import {
+  anchors,
+  dialogs,
+  forms,
+  kanbans,
+  menus,
+  notices,
+  schedules,
+  scrolls,
+  settle,
+} from '@feitio/vanilla';
 
 const notice = notices(window); // close buttons, and timed notices that pause under the pointer
 notice.show(document.getElementById('saved'));
@@ -18,12 +28,13 @@ forms(window); // Switch, SegmentedControl, TimeInput, FilterField
 dialogs(window); // openers, typed confirmation, reset on close
 scrolls(window); // ScrollFade and BackToTop
 kanbans(window); // Kanban: tabs, dragging, the move button, the new card; feitio-kanban-move and -create
+schedules(window); // ScheduleCalendar: Earlier, Later, Back to today and the view send feitio-schedule-navigate
 anchors(window); // Anchor: smooth scroll to a section, the hash, the focus; marks the section in view
 settle(window); // with <html data-feitio-arriving>: no transitions until the page has loaded and painted
 ```
 
 Each behavior also has its own entry point (`@feitio/vanilla/notice`, `/menu`, `/forms`,
-`/status`, `/scroll`, `/dialog`, `/kanban`, `/anchor`, `/arrival`). The markup comes from Feitio's components
+`/schedule`, `/status`, `/scroll`, `/dialog`, `/kanban`, `/anchor`, `/arrival`). The markup comes from Feitio's components
 ([`@feitio/astro`](https://www.npmjs.com/package/@feitio/astro), or the HTML in the docs), and the
 styles from [`@feitio/core`](https://www.npmjs.com/package/@feitio/core).
 

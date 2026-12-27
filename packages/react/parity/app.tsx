@@ -5,6 +5,7 @@ import {
   FilterField,
   Menu,
   Notice,
+  ScheduleCalendar,
   SegmentedControl,
   StatusOverlay,
   Switch,
@@ -17,6 +18,7 @@ import {
 export function App(): ReactElement {
   const [view, setView] = useState('Lista');
   const [state, setState] = useState<'ok' | undefined>(undefined);
+  const [moved, setMoved] = useState('');
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   return (
@@ -67,6 +69,19 @@ export function App(): ReactElement {
           Salvar
         </Button>
       </StatusOverlay>
+      <ScheduleCalendar
+        id="agenda"
+        label="Agenda"
+        today="2026-12-16"
+        kinds={[{ id: 'new', label: 'Novo', tone: 'ok' }]}
+        slots={[{ weekday: 3, time: '12:00' }]}
+        items={[{ date: '2026-12-16', time: '12:00', title: 'O teste primeiro', kind: 'new' }]}
+        onNavigate={(detail) => {
+          setMoved(`${detail.go} ${detail.date}`);
+          return undefined;
+        }}
+      />
+      <p id="moved">{moved}</p>
     </main>
   );
 }

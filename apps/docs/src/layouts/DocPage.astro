@@ -221,6 +221,7 @@ const GH =
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { notices } from '@feitio/vanilla/notice/source';
+  import { schedules } from '@feitio/vanilla/schedule/source';
   import { scrolls } from '@feitio/vanilla/scroll/source';
   const page = window as Window & { feitioNotice?: ReturnType<typeof notices> };
   page.feitioNotice ??= notices(window);
@@ -267,6 +268,21 @@ const GH =
     const move = card.querySelector('.move');
     move?.setAttribute('aria-label', `${(move.getAttribute('aria-label') ?? '').split(':')[0]}: ${text}`);
     element.insertBefore(card, element.querySelector(':scope > .add'));
+  });
+  // The ScheduleCalendar demo: the docs stand in for the page and draw the range it asks for, from the
+  // ranges rendered beforehand; the focus stays on the control that moved it.
+  schedules(window);
+  document.addEventListener('feitio-schedule-navigate', (event) => {
+    const calendar = event.target as HTMLElement;
+    const demo = calendar.closest<HTMLElement>('[data-demo-schedule]');
+    const { view, date, go } = (event as CustomEvent<{ view: string; date: string; go: string }>).detail;
+    const template = demo?.querySelector<HTMLTemplateElement>(`template[data-view="${view}"][data-date="${date}"]`);
+    if (!template) return;
+    const next = template.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+    if (!next) return;
+    calendar.replaceWith(next);
+    const focus = go === 'view' ? next.querySelector<HTMLElement>('.feitio-segmented [aria-pressed="true"]') : next.querySelector<HTMLElement>(`[data-go="${go === 'today' ? 'later' : go}"]`);
+    focus?.focus();
   });
   for (const b of document.querySelectorAll<HTMLElement>('[data-notice-show]')) {
     b.addEventListener('click', () => {

@@ -50,6 +50,24 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     why: 'the main button and the focus ring',
   },
   { foreground: 'ok', background: 'ok-surface', minimum: 4.5, why: 'a success notice' },
+  {
+    foreground: 'text',
+    background: 'ok-surface',
+    minimum: 4.5,
+    why: 'a kind on the ok ground, in a ScheduleCalendar',
+  },
+  {
+    foreground: 'text',
+    background: 'warn-surface',
+    minimum: 4.5,
+    why: 'a kind on the warn ground, in a ScheduleCalendar',
+  },
+  {
+    foreground: 'text-soft',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a time, a note or a done item on lifted paper',
+  },
   { foreground: 'warn', background: 'warn-surface', minimum: 4.5, why: 'a warning notice' },
   { foreground: 'error', background: 'error-surface', minimum: 4.5, why: 'an error notice' },
   {

@@ -7,13 +7,15 @@ import Masonry from '@feitio/astro/Masonry.astro';
 import Menu from '@feitio/astro/Menu.astro';
 import Nav from '@feitio/astro/Nav.astro';
 import Page from '@feitio/astro/Page.astro';
+import ScheduleCalendar from '@feitio/astro/ScheduleCalendar.astro';
 import Skeleton from '@feitio/astro/Skeleton.astro';
 import Stack from '@feitio/astro/Stack.astro';
 import Tag from '@feitio/astro/Tag.astro';
 import Textarea from '@feitio/astro/Textarea.astro';
-import type { Locale } from '../i18n/ui.ts';
+import { anchorOf, dayLabel, navigate } from '@feitio/vanilla/schedule/source';
+import { HTML_LANG, type Locale } from '../i18n/ui.ts';
 import { renderHtml } from '../lib/render.ts';
-import { w } from './components/types.ts';
+import { type Words, w } from './components/types.ts';
 
 /**
  * The live examples a page's drafts mark with @@RENDER:key@@, rendered by the component itself at
@@ -301,6 +303,198 @@ export async function anchorDemo(lang: Locale, sprite: string): Promise<string> 
   return `<div class="anchor-demo"><div class="anchor-demo-box" tabindex="0" role="region" aria-label="${label}">${box}</div>${anchor}</div>`;
 }
 
+/** The ScheduleCalendar examples' today: a Wednesday, fixed so the pages build the same every time. */
+export const SCHEDULE_TODAY = '2026-12-16';
+
+/** A week of posts: two times on each weekday, the best first; weekends have none. */
+export function scheduleSetting(lang: Locale): Record<string, unknown> {
+  const locale = HTML_LANG[lang];
+  const kind = (id: string, words: Words, tone?: string) => ({ id, label: words[lang], tone });
+  const was = w('era', 'was', 'era', 'était', 'war')[lang];
+  const item = (date: string, time: string, title: Words, kindId: string, note?: string) => ({
+    date,
+    time,
+    title: title[lang],
+    kind: kindId,
+    note,
+  });
+  return {
+    label: w('Posts', 'Posts', 'Publicaciones', 'Publications', 'Beiträge')[lang],
+    today: SCHEDULE_TODAY,
+    locale,
+    emptyText: w(
+      'Sem posts',
+      'No posts',
+      'Sin publicaciones',
+      'Pas de publication',
+      'Keine Beiträge',
+    )[lang],
+    labels: {
+      show: w('Mostrar', 'Show', 'Mostrar', 'Afficher', 'Zeigen')[lang],
+      weeks: w('Duas semanas', 'Two weeks', 'Dos semanas', 'Deux semaines', 'Zwei Wochen')[lang],
+      month: w('Mês', 'Month', 'Mes', 'Mois', 'Monat')[lang],
+      earlier: w('Antes', 'Earlier', 'Antes', 'Avant', 'Früher')[lang],
+      later: w('Depois', 'Later', 'Después', 'Après', 'Später')[lang],
+      today: w(
+        'Voltar para hoje',
+        'Back to today',
+        'Volver a hoy',
+        'Revenir à aujourd’hui',
+        'Zurück zu heute',
+      )[lang],
+    },
+    kinds: [
+      kind('new', w('Novo', 'New', 'Nuevo', 'Nouveau', 'Neu'), 'ok'),
+      kind('scheduled', w('Agendado', 'Scheduled', 'Programado', 'Planifié', 'Geplant')),
+      kind('moves', w('Mudanças', 'Moves', 'Cambios', 'Changements', 'Änderungen'), 'warn'),
+      kind(
+        'published',
+        w('Publicado', 'Published', 'Publicado', 'Publié', 'Veröffentlicht'),
+        'faded',
+      ),
+    ],
+    slots: [
+      { weekday: 1, time: '13:00' },
+      { weekday: 1, time: '11:00' },
+      { weekday: 2, time: '11:00' },
+      { weekday: 2, time: '16:00' },
+      { weekday: 3, time: '12:00' },
+      { weekday: 3, time: '16:00' },
+      { weekday: 4, time: '16:00' },
+      { weekday: 4, time: '12:00' },
+      { weekday: 5, time: '14:00' },
+      { weekday: 5, time: '11:00' },
+    ],
+    items: [
+      item(
+        '2026-12-07',
+        '13:00',
+        w(
+          'O que parei de automatizar',
+          'What I stopped automating',
+          'Lo que dejé de automatizar',
+          'Ce que j’ai cessé d’automatiser',
+          'Was ich nicht mehr automatisiere',
+        ),
+        'published',
+      ),
+      item(
+        '2026-12-10',
+        '16:00',
+        w(
+          'Três noites, um Mac mini',
+          'Three evenings, one Mac mini',
+          'Tres noches, un Mac mini',
+          'Trois soirées, un Mac mini',
+          'Drei Abende, ein Mac mini',
+        ),
+        'published',
+      ),
+      item(
+        '2026-12-14',
+        '13:00',
+        w(
+          'Ninguém lê o README',
+          'Nobody reads the README',
+          'Nadie lee el README',
+          'Personne ne lit le README',
+          'Niemand liest das README',
+        ),
+        'published',
+      ),
+      item(
+        '2026-12-16',
+        '12:00',
+        w(
+          'Por que escrevo o teste primeiro',
+          'Why I write the test first',
+          'Por qué escribo la prueba primero',
+          'Pourquoi j’écris le test d’abord',
+          'Warum ich den Test zuerst schreibe',
+        ),
+        'new',
+      ),
+      item(
+        '2026-12-17',
+        '16:00',
+        w(
+          'A cerca que precisei construir',
+          'The fence I had to build',
+          'La cerca que tuve que construir',
+          'La clôture que j’ai dû bâtir',
+          'Der Zaun, den ich bauen musste',
+        ),
+        'scheduled',
+      ),
+      item(
+        '2026-12-18',
+        '14:00',
+        w(
+          'Noites tediosas',
+          'Boring nights',
+          'Noches aburridas',
+          'Nuits ennuyeuses',
+          'Langweilige Nächte',
+        ),
+        'moves',
+        `${was} ${dayLabel('2026-12-22', locale)}, 11:00`,
+      ),
+      item(
+        '2026-12-22',
+        '16:00',
+        w(
+          'Feitio, dezesseis rascunhos depois',
+          'Feitio, sixteen drafts later',
+          'Feitio, dieciséis borradores después',
+          'Feitio, seize brouillons plus tard',
+          'Feitio, sechzehn Entwürfe später',
+        ),
+        'new',
+      ),
+      item(
+        '2027-01-05',
+        '11:00',
+        w(
+          'O ano das ferramentas pequenas',
+          'The year of small tools',
+          'El año de las herramientas pequeñas',
+          'L’année des petits outils',
+          'Das Jahr der kleinen Werkzeuge',
+        ),
+        'scheduled',
+      ),
+    ],
+  };
+}
+
+/**
+ * A ScheduleCalendar that moves: the docs stand in for the page, which draws the range the calendar
+ * asks for. The ranges around today are rendered beforehand, each in a template (DocPage swaps them in).
+ */
+export async function scheduleDemo(
+  lang: Locale,
+  sprite: string,
+  id: string,
+  view: 'weeks' | 'month',
+): Promise<string> {
+  const props = { ...scheduleSetting(lang), id, sprite };
+  const live = await renderHtml(ScheduleCalendar, { ...props, view, date: SCHEDULE_TODAY });
+  let templates = '';
+  for (const v of ['weeks', 'month'] as const) {
+    const home = anchorOf(v, SCHEDULE_TODAY);
+    const anchors = [
+      navigate(v, navigate(v, home, SCHEDULE_TODAY, 'earlier'), SCHEDULE_TODAY, 'earlier'),
+      navigate(v, home, SCHEDULE_TODAY, 'earlier'),
+      home,
+      navigate(v, home, SCHEDULE_TODAY, 'later'),
+      navigate(v, navigate(v, home, SCHEDULE_TODAY, 'later'), SCHEDULE_TODAY, 'later'),
+    ];
+    for (const date of anchors)
+      templates += `<template data-view="${v}" data-date="${date}">${await renderHtml(ScheduleCalendar, { ...props, view: v, date })}</template>`;
+  }
+  return `<div data-demo-schedule>${live}${templates}</div>`;
+}
+
 export async function liveExamples(
   slug: string,
   lang: Locale,
@@ -584,6 +778,11 @@ export async function liveExamples(
       'heatmap-weeks': await renderHtml(Heatmap, { id: 'ex-hm-weeks', ...weeksSetting(lang) }),
       'heatmap-hours': await renderHtml(Heatmap, { id: 'ex-hm-hours', ...hoursSetting(lang) }),
       'heatmap-count': await renderHtml(Heatmap, { id: 'ex-hm-count', ...countSetting(lang) }),
+    };
+  if (slug === 'schedulecalendar')
+    return {
+      'schedule-weeks': await scheduleDemo(lang, sprite, 'ex-schedule-weeks', 'weeks'),
+      'schedule-month': await scheduleDemo(lang, sprite, 'ex-schedule-month', 'month'),
     };
   return {};
 }

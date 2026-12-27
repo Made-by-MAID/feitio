@@ -2,7 +2,8 @@
  * The React port in a real browser: the page is rendered on the server, hydrated (with no mismatch),
  * and each behavior the hooks wire is driven as a person would: the Menu with the keyboard, the
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
- * typed word, the FilterField, the Textarea's counter and a StatusOverlay driven by state.
+ * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state and a
+ * ScheduleCalendar moving through time.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -25,6 +26,8 @@ const server = Bun.serve({
   async fetch(request) {
     const path = new URL(request.url).pathname;
     if (path === '/') return new Response(html, { headers: { 'content-type': 'text/html' } });
+    // No icon: the browser asks for one anyway, and a 404 would read as a failure.
+    if (path === '/favicon.ico') return new Response(null, { status: 204 });
     if (path === '/client.js')
       return new Response(script, { headers: { 'content-type': 'text/javascript' } });
     const file = Bun.file(join(core, path.replace(/^\/feitio\//, '')));
@@ -143,6 +146,36 @@ check(
   'StatusOverlay: state',
 );
 check((await page.textContent('.feitio-status .label')) === 'Salvo', 'StatusOverlay: label');
+
+// ScheduleCalendar: moves itself through time and between views, and tells onNavigate first.
+const range = async () => (await page.textContent('#agenda .range')) ?? '';
+const home = await range();
+await page.click('#agenda [data-go="later"]');
+await page.waitForTimeout(150);
+check((await page.textContent('#moved')) === 'later 2026-12-27', 'ScheduleCalendar: onNavigate');
+check((await range()) !== home, 'ScheduleCalendar: Later moves the range');
+check(
+  (await page.locator('#agenda [data-go="today"]').count()) === 1,
+  'ScheduleCalendar: Back to today away from today',
+);
+await page.click('#agenda [data-go="today"]');
+await page.waitForTimeout(150);
+check((await range()) === home, 'ScheduleCalendar: Back to today comes home');
+check(
+  (await page.evaluate(() => document.activeElement?.getAttribute('data-go'))) === 'later',
+  'ScheduleCalendar: the focus goes to Later',
+);
+await page.click('#agenda .feitio-segmented button:nth-child(2)');
+await page.waitForTimeout(150);
+check(
+  (await page.locator('#agenda table.month td[aria-current="date"] .chip').count()) === 1,
+  'ScheduleCalendar: the month, with today and its item',
+);
+check(
+  (await page.getAttribute('#agenda .feitio-segmented button:nth-child(2)', 'aria-pressed')) ===
+    'true',
+  'ScheduleCalendar: the switch shows the month',
+);
 
 await browser.close();
 server.stop();

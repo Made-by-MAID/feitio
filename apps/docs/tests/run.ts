@@ -1392,6 +1392,131 @@ for (const lang of ['pt', 'en', 'es', 'fr', 'de']) {
   await page.close();
 }
 
+// ScheduleCalendar: two weeks from Sunday with every day, the slots and the posts in them; the month
+// as a table; Earlier, Later, Back to today and the switch move it (the docs draw the ranges), and
+// the focus stays on the control. On a phone the days stack and nothing scrolls sideways.
+for (const [width, name] of [
+  [1440, 'wide'],
+  [390, 'phone'],
+] as const) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  await page.goto(`${origin}/en/components/schedulecalendar/`);
+  const at = `schedulecalendar ${name}`;
+  const weeks = '#ex-schedule-weeks';
+  const range = async () => (await page.textContent(`${weeks} .range`)) ?? '';
+  check(
+    (await page.getByRole('group', { name: 'Posts' }).count()) >= 2,
+    `${at}: the calendars have no name`,
+  );
+  check((await page.locator(`${weeks} .week`).count()) === 2, `${at}: not two weeks`);
+  check(
+    (await page.locator(`${weeks} .week .head > span`).allTextContents()).slice(0, 7).join(' ') ===
+      'Sun Mon Tue Wed Thu Fri Sat',
+    `${at}: the week does not run Sunday to Saturday`,
+  );
+  check((await range()) === 'Dec 13 – Dec 26', `${at}: the range is ${await range()}`);
+  const today = page.locator(`${weeks} .day[aria-current="date"]`);
+  check(
+    (await today.locator('time').getAttribute('datetime')) === '2026-12-16',
+    `${at}: today is not marked`,
+  );
+  check(
+    (await today.locator('.row[data-slot]').first().textContent())?.includes(
+      'Why I write the test first',
+    ) === true,
+    `${at}: the post does not sit in its slot`,
+  );
+  check(
+    (await today.locator('.item .feitio-tag[data-variant="plain"] svg').count()) === 0 &&
+      (await today.locator('.item .feitio-tag[data-variant="plain"]').textContent()) === 'New',
+    `${at}: the kind is not a plain Tag`,
+  );
+  check(
+    (await page.locator(`${weeks} .day[data-weekend] .empty`).first().textContent()) === 'No posts',
+    `${at}: a weekend does not say No posts`,
+  );
+  check(
+    (await page.locator(`${weeks} [data-go="today"]`).count()) === 0,
+    `${at}: Back to today shows at today`,
+  );
+  if (name === 'wide') {
+    const boxes = await page
+      .locator(`${weeks} .week`)
+      .first()
+      .locator(':scope > .day')
+      .evaluateAll((days) => days.map((d) => Math.round(d.getBoundingClientRect().width)));
+    check(
+      (boxes[0] ?? 0) < (boxes[1] ?? 0) && (boxes[6] ?? 0) < (boxes[5] ?? 0),
+      `${at}: the weekends are not narrower (${boxes.join(', ')})`,
+    );
+  } else {
+    const lefts = await page
+      .locator(`${weeks} .week`)
+      .first()
+      .locator(':scope > .day')
+      .evaluateAll(
+        (days) => new Set(days.map((d) => Math.round(d.getBoundingClientRect().left))).size,
+      );
+    check(lefts === 1, `${at}: the days do not stack on a phone`);
+  }
+  // The steps: Later, then Back to today, with the focus kept.
+  await page.click(`${weeks} [data-go="later"]`);
+  check((await range()) === 'Dec 27 – Jan 9', `${at}: Later went to ${await range()}`);
+  check(
+    (await page.evaluate(() => document.activeElement?.getAttribute('data-go'))) === 'later',
+    `${at}: the focus left Later`,
+  );
+  await page.click(`${weeks} [data-go="today"]`);
+  check((await range()) === 'Dec 13 – Dec 26', `${at}: Back to today went to ${await range()}`);
+  await page.click(`${weeks} .feitio-segmented button:nth-child(2)`);
+  check(
+    (await page.locator(`${weeks} table.month caption`).textContent()) === 'December 2026',
+    `${at}: the switch did not show the month`,
+  );
+  // The month: a table, Sunday first; the other months' days soft; today ringed; one line a post.
+  const month = '#ex-schedule-month';
+  check(
+    (await page.locator(`${month} thead th`).allTextContents()).join(' ') ===
+      'Sun Mon Tue Wed Thu Fri Sat',
+    `${at}: the month's head does not run Sunday to Saturday`,
+  );
+  check(
+    (await page.locator(`${month} td[data-out]`).count()) === 4,
+    `${at}: the days of the other months are not marked`,
+  );
+  check(
+    (await page.locator(`${month} td[aria-current="date"] time`).getAttribute('datetime')) ===
+      '2026-12-16',
+    `${at}: today is not ringed in the month`,
+  );
+  const lines = await page.locator(`${month} .chip`).evaluateAll((chips) =>
+    chips.map((c) => {
+      const box = c.getBoundingClientRect();
+      const cell = c.closest('td')?.getBoundingClientRect();
+      const height = Number.parseFloat(getComputedStyle(c).lineHeight);
+      return box.height < height * 2 && !!cell && box.right <= cell.right + 1;
+    }),
+  );
+  check(
+    lines.length > 0 && lines.every(Boolean),
+    `${at}: a chip in the month takes more than one line or leaves its day`,
+  );
+  check(
+    (await page.locator(`${month} .chip`).first().getAttribute('title'))?.includes(', ') === true,
+    `${at}: a chip does not say its kind`,
+  );
+  await page.click(`${month} [data-go="earlier"]`);
+  check(
+    (await page.locator(`${month} [data-go="today"]`).count()) === 1,
+    `${at}: away from today, Back to today does not appear`,
+  );
+  check(
+    (await page.locator('.feitio-schedule[style], .feitio-schedule [style]').count()) === 0,
+    `${at}: an inline style in the rendered HTML`,
+  );
+  await page.close();
+}
+
 // Masonry: columns on a wide screen, one on a phone; no block split between columns; no inline style.
 for (const [width, name] of [
   [1440, 'wide'],
