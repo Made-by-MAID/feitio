@@ -1,0 +1,24 @@
+---
+/**
+ * Timestamp: a moment as a person reads it, relative up to a day (now, 3 minutos atrás, hoje 09:12,
+ * ontem 21:14), then the date; the year only when it is not this year; in São Paulo's time. The exact
+ * moment is the title (on hover) and, for relative words, follows them for screen readers.
+ */
+import { timestampText } from '@feitio/vanilla/time/source';
+
+interface Props {
+  /** The instant (a Date or ISO text), or a day ("2026-12-17"), which stays that day in any zone. */
+  value: Date | string;
+  /** The now it is read against; the moment of rendering by default. */
+  now?: Date | string;
+  /** The language of the words (Intl): Portuguese by default. */
+  lang?: string;
+  timeZone?: string;
+}
+const { value, now, lang, timeZone } = Astro.props;
+const stamp = timestampText(value, now === undefined ? new Date() : new Date(now), {
+  lang,
+  timeZone,
+});
+---
+<time class="feitio-timestamp" datetime={stamp.datetime || undefined} title={stamp.exact || undefined}>{stamp.text}{stamp.relative && <span class="feitio-visually-hidden"> ({stamp.exact})</span>}</time>

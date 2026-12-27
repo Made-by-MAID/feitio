@@ -89,6 +89,97 @@ const nav = [
 
 export const cases: ParityCase[] = [
   {
+    id: 'activity-list',
+    component: 'ActivityList',
+    props: {
+      label: 'Atividade do post',
+      now: '2026-12-27T15:00:00Z',
+      items: [
+        {
+          who: 'MAID',
+          what: 'escreveu a rodada 1 dos textos',
+          at: '2026-12-27T05:14:00Z',
+          avatar: { variant: 'ink' },
+        },
+        {
+          who: 'Você',
+          what: 'aprovou a ideia',
+          at: '2026-12-11T21:40:00Z',
+          avatar: { name: 'Henrique Artur' },
+          detail: 'Com a nota: “boa, mas mais curta”.',
+        },
+        {
+          who: 'A rotina da noite',
+          what: 'achou a ideia no Hacker News',
+          at: '2026-12-11T07:00:00Z',
+          avatar: { variant: 'system' },
+        },
+      ],
+    },
+  },
+  {
+    id: 'activity-list-empty',
+    component: 'ActivityList',
+    props: { label: 'Atividade', items: [], empty: 'Nothing happened here yet.' },
+  },
+  {
+    id: 'attachment-list',
+    component: 'AttachmentList',
+    props: {
+      label: 'Anexos do post',
+      items: [
+        {
+          id: 'a1',
+          name: 'art-round-2-a.png',
+          src: '/feitio/illustrations/empty-basket.svg',
+          state: 'uploading',
+          progress: 64,
+          meta: 'Enviando · 64% · 1,3 de 2,1 MB',
+        },
+        {
+          id: 'a2',
+          name: 'linkedin.png',
+          src: '/feitio/illustrations/empty-basket.svg',
+          href: '#linkedin',
+          meta: '1080 × 1350 · 1,8 MB',
+        },
+        {
+          id: 'a3',
+          name: 'research.pdf',
+          state: 'error',
+          error: 'Não enviado: a conexão caiu.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'attachment-list-readonly',
+    component: 'AttachmentList',
+    props: {
+      label: 'Files',
+      readonly: true,
+      removeLabel: 'Remove',
+      items: [{ id: 'b1', name: 'notes.docx', meta: '84 KB', state: 'uploading' }],
+    },
+  },
+  { id: 'avatar', component: 'Avatar', props: { name: 'Henrique Artur' } },
+  {
+    id: 'avatar-photo',
+    component: 'Avatar',
+    props: {
+      name: 'MAID',
+      src: '/maid-avatar.png',
+      size: 'large',
+      variant: 'ink',
+      decorative: true,
+    },
+  },
+  {
+    id: 'avatar-system',
+    component: 'Avatar',
+    props: { name: 'A rotina da noite', size: 'small', variant: 'system', decorative: true },
+  },
+  {
     id: 'anchor',
     component: 'Anchor',
     props: {
@@ -229,6 +320,61 @@ export const cases: ParityCase[] = [
   },
   { id: 'divider', component: 'Divider', props: {} },
   {
+    id: 'file-input',
+    component: 'FileInput',
+    props: { id: 'fi1' },
+  },
+  {
+    id: 'file-input-all',
+    component: 'FileInput',
+    props: {
+      id: 'fi2',
+      label: 'Drop a picture here',
+      hint: 'PNG, JPG or WebP, up to 10 MB',
+      button: 'Choose a file',
+      dropLabel: 'Drop to add',
+      accept: '.png,.jpg,image/webp',
+      multiple: true,
+      maxSize: 10485760,
+      name: 'pictures',
+      disabled: true,
+      types: 'PNG, JPG or WebP',
+      typeError: '“{name}” was not added: use {types}.',
+      sizeError: '“{name}” was not added: it is over {size}.',
+      lang: 'en',
+    },
+  },
+  {
+    id: 'file-preview',
+    component: 'FilePreview',
+    props: {
+      src: '/maid-avatar.png',
+      name: 'linkedin.png',
+      alt: 'MAID, drawn in ink',
+      caption: '1080 × 1350',
+    },
+  },
+  {
+    id: 'file-preview-pdf',
+    component: 'FilePreview',
+    props: { src: '/research.pdf', name: 'research.pdf' },
+  },
+  {
+    id: 'file-preview-other',
+    component: 'FilePreview',
+    props: { src: '/notes.docx', name: 'notes.docx', size: '84 KB' },
+  },
+  {
+    id: 'file-preview-other-labels',
+    component: 'FilePreview',
+    props: {
+      src: '/notes.docx',
+      name: 'notes.docx',
+      noPreviewLabel: 'cannot be shown here',
+      downloadLabel: 'Download',
+    },
+  },
+  {
     id: 'page-dashboard',
     component: 'Page',
     props: { layout: 'dashboard', title: 'MAID', lede: 'Production on macOS' },
@@ -278,6 +424,63 @@ export const cases: ParityCase[] = [
     component: 'Page',
     props: { layout: 'board', title: 'Posts' },
     slots: { default: 'Board' },
+  },
+  {
+    id: 'progress',
+    component: 'ProgressBar',
+    props: { label: '3 de 5 textos escritos', value: 3, max: 5 },
+  },
+  {
+    id: 'progress-tone',
+    component: 'ProgressBar',
+    props: { label: 'Disco', value: 85, tone: 'warn', size: 'small', valueText: '85%' },
+  },
+  { id: 'progress-unknown', component: 'ProgressBar', props: { label: 'Fazendo a arte…' } },
+  {
+    id: 'progress-hidden',
+    component: 'ProgressBar',
+    props: { label: 'Enviando', value: 40, tone: 'error', hideLabel: true },
+  },
+  {
+    id: 'progress-value',
+    component: 'ProgressBar',
+    props: { label: 'Hacker News', value: 0.81, max: 1, variant: 'value', valueText: '0,81' },
+  },
+  {
+    id: 'progress-value-count',
+    component: 'ProgressBar',
+    props: { label: 'Reddit', value: 12, max: 18, variant: 'value', hideLabel: true },
+  },
+  {
+    id: 'segmented-bar',
+    component: 'SegmentedBar',
+    props: {
+      label: 'Posts por etapa',
+      parts: [
+        { label: 'Ideias', value: 4, tone: 'soft' },
+        { label: 'Rascunho', value: 2, tone: 'warn' },
+        { label: 'Arte', value: 1, tone: 'accent' },
+        { label: 'Agendado', value: 3, tone: 'ink' },
+        { label: 'Publicado', value: 18, tone: 'ok', valueText: '18 posts' },
+      ],
+    },
+  },
+  {
+    id: 'segmented-bar-other',
+    component: 'SegmentedBar',
+    props: {
+      label: 'Sources',
+      hideLabel: true,
+      otherLabel: 'Other',
+      parts: [
+        { label: 'A', value: 5, tone: 'ink' },
+        { label: 'B', value: 0, tone: 'soft' },
+        { label: 'C', value: 3, tone: 'ok' },
+        { label: 'D', value: 2, tone: 'warn' },
+        { label: 'E', value: 1, tone: 'error' },
+        { label: 'F', value: 1, tone: 'accent' },
+      ],
+    },
   },
   { id: 'skeleton', component: 'Skeleton', props: {} },
   {
@@ -868,7 +1071,83 @@ export const cases: ParityCase[] = [
   },
   { id: 'stack', component: 'Stack', props: {}, slots: { default: 'x' } },
   { id: 'stack-props', component: 'Stack', props: { gap: 7, align: 'center', as: 'ol' } },
+  {
+    id: 'stat-card',
+    component: 'StatCard',
+    props: {
+      label: 'Posts este mês',
+      value: 6,
+      change: '2 a mais que novembro',
+      trend: 'better',
+    },
+  },
+  {
+    id: 'stat-card-goal',
+    component: 'StatCard',
+    props: {
+      label: 'Posts este mês',
+      value: '6',
+      of: 'de 8',
+      goal: { value: 6, max: 8 },
+      href: '#posts',
+    },
+  },
+  {
+    id: 'stat-card-goal-label',
+    component: 'StatCard',
+    props: {
+      label: 'Posts',
+      value: '6',
+      change: '1 fewer',
+      trend: 'worse',
+      goal: { value: 6, max: 8, label: '6 of 8 posts' },
+    },
+  },
+  {
+    id: 'stat-card-loading',
+    component: 'StatCard',
+    props: { label: 'Posts este mês', loading: true, href: '#posts', loadingLabel: 'Loading…' },
+  },
   { id: 'status', component: 'StatusOverlay', props: {}, slots: { default: 'Conteúdo' } },
+  {
+    id: 'status-dot',
+    component: 'StatusDot',
+    props: { tone: 'ok', pulse: true },
+    slots: { default: 'Rodando' },
+  },
+  {
+    id: 'status-dot-off',
+    component: 'StatusDot',
+    props: { tone: 'off' },
+    slots: { default: 'Off' },
+  },
+  {
+    id: 'stepper',
+    component: 'Stepper',
+    props: {
+      label: 'Etapas do post',
+      steps: [
+        { label: 'Ideia', state: 'done', detail: 'Feito' },
+        { label: 'Texto', state: 'done', detail: 'Feito' },
+        { label: 'Arte', state: 'current', detail: 'Esperando você' },
+        { label: 'Agenda', state: 'upcoming', detail: 'Não começou' },
+      ],
+    },
+  },
+  {
+    id: 'stepper-down',
+    component: 'Stepper',
+    props: {
+      label: 'Publishing',
+      orientation: 'down',
+      stateLabels: { done: 'done', error: 'failed', upcoming: 'to do' },
+      steps: [
+        { label: 'Scheduled', state: 'done', detail: 'Thu 17 Dec, 09:00' },
+        { label: 'Publishing failed', state: 'error', detail: 'LinkedIn did not answer.' },
+        { label: 'Published', state: 'upcoming' },
+      ],
+    },
+  },
   {
     id: 'status-loading',
     component: 'StatusOverlay',
@@ -986,6 +1265,27 @@ export const cases: ParityCase[] = [
     component: 'Textarea',
     props: { id: 'ta4', limit: 10, invalid: true, overLabel: 'too many' },
   },
+  {
+    id: 'thumbnail',
+    component: 'Thumbnail',
+    props: { name: 'linkedin.png', src: '/maid-avatar.png', alt: 'MAID, drawn in ink' },
+  },
+  { id: 'thumbnail-type', component: 'Thumbnail', props: { name: 'research.pdf', size: 'large' } },
+  {
+    id: 'thumbnail-link',
+    component: 'Thumbnail',
+    props: { name: 'research.pdf', href: '/research.pdf', size: 'small' },
+  },
+  {
+    id: 'thumbnail-opens',
+    component: 'Thumbnail',
+    props: { name: 'linkedin.png', src: '/maid-avatar.png', opens: 'preview' },
+  },
+  {
+    id: 'thumbnail-decorative',
+    component: 'Thumbnail',
+    props: { name: 'scan', type: 'application/pdf', decorative: true },
+  },
   { id: 'time', component: 'TimeInput', props: {} },
   {
     id: 'time-12',
@@ -1001,6 +1301,16 @@ export const cases: ParityCase[] = [
       invalid: true,
       disabled: true,
     },
+  },
+  {
+    id: 'timestamp',
+    component: 'Timestamp',
+    props: { value: '2026-12-27T14:57:00Z', now: '2026-12-27T15:00:00Z' },
+  },
+  {
+    id: 'timestamp-date',
+    component: 'Timestamp',
+    props: { value: '2025-12-18', now: '2026-12-27T15:00:00Z', lang: 'en', timeZone: 'UTC' },
   },
   {
     id: 'visually-hidden',

@@ -1090,6 +1090,207 @@
     block-size: var(--feitio-space-7);
   }
 
+  /* Files: FileInput, AttachmentList, Thumbnail and FilePreview. */
+  /* FileInput: an area with a dashed line, its words and the button (a label for the real input, which
+     keeps the focus: the ring shows on the button). Files dragged over it turn the line solid. */
+  .feitio-file-input {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-file-input .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-4) var(--feitio-space-3);
+    font-family: var(--feitio-font-ui);
+    text-align: center;
+    border: calc(var(--feitio-border-width) * 2) dashed var(--feitio-color-text-soft);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-file-input .hint {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-file-input .over {
+    display: none;
+  }
+  .feitio-file-input[data-over] .drop {
+    border-style: solid;
+    border-color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-file-input[data-over] .over {
+    display: block;
+  }
+  .feitio-file-input[data-over] .title,
+  .feitio-file-input[data-over] .drop > label {
+    display: none;
+  }
+  .feitio-file-input input:focus-visible + label {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-file-input input:disabled + label {
+    cursor: not-allowed;
+    box-shadow: none;
+    translate: none;
+    border-style: dashed;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-file-input .refused {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-file-input .refused:empty {
+    display: none;
+  }
+
+  /* Thumbnail: the picture cropped to its box, never stretched, or the file's type on raised paper.
+     small is a square; medium and large take the 4:5 of a post. */
+  .feitio-thumbnail {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: calc(var(--feitio-space-5) * 2);
+    block-size: calc(var(--feitio-space-5) * 2.5);
+    padding: 0;
+    overflow: hidden;
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+    text-decoration: none;
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-thumbnail[data-size="small"] {
+    inline-size: var(--feitio-space-5);
+    block-size: var(--feitio-space-5);
+  }
+  .feitio-thumbnail[data-size="large"] {
+    inline-size: calc(var(--feitio-space-5) * 4);
+    block-size: calc(var(--feitio-space-5) * 5);
+  }
+  .feitio-thumbnail img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  a.feitio-thumbnail,
+  button.feitio-thumbnail {
+    cursor: pointer;
+  }
+  a.feitio-thumbnail:hover,
+  button.feitio-thumbnail:hover {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+    translate: -2px -2px;
+  }
+  a.feitio-thumbnail:focus-visible,
+  button.feitio-thumbnail:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+
+  /* AttachmentList: one row per file on the top paper: its Thumbnail, its name and state in words, one
+     button. A failed one says why in wine. */
+  .feitio-attachments {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--feitio-font-ui);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-attachments > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--feitio-space-3);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-attachments > li:last-child {
+    border-block-end: 0;
+  }
+  .feitio-attachments .feitio-thumbnail {
+    inline-size: calc(var(--feitio-space-4) * 2);
+    block-size: calc(var(--feitio-space-4) * 2);
+  }
+  .feitio-attachments .file {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+  }
+  .feitio-attachments .name {
+    font-weight: var(--feitio-font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+  .feitio-attachments .meta {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-attachments .meta[data-tone="error"] {
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-error);
+  }
+  .feitio-attachments .feitio-progress {
+    max-inline-size: var(--feitio-measure-column);
+  }
+
+  /* FilePreview: the file in the page: a picture whole (never cropped), a PDF in the browser's reader,
+     or, for anything else, the words that it cannot be shown and the download. */
+  .feitio-file-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    align-items: flex-start;
+    margin: 0;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-file-preview img,
+  .feitio-file-preview iframe {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: calc(var(--feitio-space-7) * 5);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-file-preview img {
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
+  }
+  .feitio-file-preview iframe {
+    inline-size: 100%;
+    block-size: calc(var(--feitio-space-7) * 5);
+  }
+  .feitio-file-preview figcaption {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-file-preview[data-kind="other"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+    align-items: center;
+    justify-content: center;
+    min-block-size: calc(var(--feitio-space-7) * 2.5);
+    padding: var(--feitio-space-5) var(--feitio-space-3);
+    text-align: center;
+    border: var(--feitio-border-width) dashed var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+
   /* ErrorSummary, EmptyState and StatusOverlay (the feedback in the container itself: loading, done, error). */
   .feitio-status-host {
     position: relative;
@@ -1519,6 +1720,401 @@
     margin: 0;
     accent-color: var(--feitio-color-text);
     vertical-align: middle;
+  }
+
+  /* Status and numbers: StatCard, ProgressBar, SegmentedBar, Stepper, StatusDot, Avatar, Timestamp and
+     ActivityList. The bars are SVG rects sized by their attributes, so a strict CSP draws them too. */
+  /* ProgressBar: the words, then the bar: a soft track with the ink (or a status) filling it. */
+  .feitio-progress {
+    display: flex;
+    inline-size: 100%;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+  }
+  .feitio-progress .rail,
+  .feitio-segmented-bar .rail {
+    display: block;
+    overflow: hidden;
+    background: var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-progress .rail {
+    block-size: var(--feitio-space-2);
+  }
+  .feitio-progress[data-size="small"] .rail {
+    block-size: calc(var(--feitio-space-1) * 1.5);
+  }
+  .feitio-progress svg,
+  .feitio-segmented-bar svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .feitio-progress rect {
+    fill: var(--feitio-color-text);
+  }
+  .feitio-progress[data-tone="ok"] rect {
+    fill: var(--feitio-color-ok);
+  }
+  .feitio-progress[data-tone="warn"] rect {
+    fill: var(--feitio-color-warn);
+  }
+  .feitio-progress[data-tone="error"] rect {
+    fill: var(--feitio-color-error);
+  }
+  /* Unknown: a short piece goes back and forth; with less motion asked it stands still, a third in. */
+  .feitio-progress[data-state="unknown"] svg {
+    translate: 30% 0;
+    animation: feitio-progress-roam calc(var(--feitio-duration-change) * 4)
+      var(--feitio-easing-change) infinite alternate;
+  }
+  /* A value: the name, the bar and the number in a row; in a list, the bars line up. */
+  .feitio-progress[data-variant="value"] {
+    display: grid;
+    grid-template-columns: minmax(0, var(--feitio-measure-column-narrow)) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--feitio-space-3);
+  }
+  .feitio-progress[data-variant="value"]:not(:has(.label)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .feitio-progress .number {
+    min-inline-size: 3em;
+    font-weight: var(--feitio-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* SegmentedBar: the parts side by side in one bar, then the legend with each name, number and share. */
+  .feitio-segmented-bar {
+    display: flex;
+    inline-size: 100%;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+  }
+  .feitio-segmented-bar figcaption {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-segmented-bar .rail {
+    block-size: var(--feitio-space-4);
+  }
+  .feitio-segmented-bar .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2) var(--feitio-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-segmented-bar .key {
+    display: inline-block;
+    inline-size: 0.65em;
+    block-size: 0.65em;
+    margin-inline-end: var(--feitio-space-1);
+  }
+  .feitio-segmented-bar .number {
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-segmented-bar [data-tone="ink"] {
+    fill: var(--feitio-color-text);
+    background: var(--feitio-color-text);
+  }
+  .feitio-segmented-bar [data-tone="soft"] {
+    fill: var(--feitio-color-text-soft);
+    background: var(--feitio-color-text-soft);
+  }
+  .feitio-segmented-bar [data-tone="accent"] {
+    fill: var(--feitio-color-accent);
+    background: var(--feitio-color-accent);
+  }
+  .feitio-segmented-bar [data-tone="ok"] {
+    fill: var(--feitio-color-ok);
+    background: var(--feitio-color-ok);
+  }
+  .feitio-segmented-bar [data-tone="warn"] {
+    fill: var(--feitio-color-warn);
+    background: var(--feitio-color-warn);
+  }
+  .feitio-segmented-bar [data-tone="error"] {
+    fill: var(--feitio-color-error);
+    background: var(--feitio-color-error);
+  }
+  .feitio-segmented-bar [data-tone="other"] {
+    fill: color-mix(in oklch, var(--feitio-color-text) 30%, var(--feitio-color-surface));
+    background: color-mix(in oklch, var(--feitio-color-text) 30%, var(--feitio-color-surface));
+  }
+
+  /* StatCard: the number big and in figures that line up, its label above, the change under it. As a
+     link it is paper that lifts under the pointer. */
+  .feitio-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-3) var(--feitio-space-4);
+    font-family: var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    text-decoration: none;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  a.feitio-stat:hover {
+    border-color: var(--feitio-color-text);
+    box-shadow: var(--feitio-shadow-lift);
+    translate: -2px -2px;
+  }
+  a.feitio-stat:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-stat .label,
+  .feitio-stat .of {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-stat .value {
+    font-size: var(--feitio-font-size-h1);
+    font-weight: var(--feitio-font-weight-heavy);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-stat .change {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-bold);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-stat .change[data-trend="better"] {
+    color: var(--feitio-color-ok);
+  }
+  .feitio-stat .change[data-trend="worse"] {
+    color: var(--feitio-color-error);
+  }
+  /* Loading: the label's, the number's and the change's bones. */
+  .feitio-stat[data-state="loading"] .bone:nth-child(1 of .bone) {
+    inline-size: 60%;
+  }
+  .feitio-stat[data-state="loading"] .bone:nth-child(2 of .bone) {
+    inline-size: 30%;
+    block-size: var(--feitio-font-size-h1);
+  }
+  .feitio-stat[data-state="loading"] .bone:nth-child(3 of .bone) {
+    inline-size: 70%;
+  }
+
+  /* Stepper: a mark per step (a check when done, the number to come, ! when it failed), the name and
+     the detail. The current one has the orange ring. Across, a line runs to the next step. */
+  .feitio-stepper {
+    display: flex;
+    inline-size: 100%;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-stepper > li {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+    padding-block-start: calc(var(--feitio-space-3) * 1.75 + var(--feitio-space-2));
+    padding-inline-end: var(--feitio-space-2);
+  }
+  .feitio-stepper > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--feitio-space-3) * 0.875 - var(--feitio-border-width));
+    inset-inline: calc(var(--feitio-space-3) * 1.75 + var(--feitio-space-1)) var(--feitio-space-1);
+    block-size: calc(var(--feitio-border-width) * 2);
+    background: var(--feitio-color-line);
+  }
+  .feitio-stepper .mark {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: calc(var(--feitio-space-3) * 1.75);
+    block-size: calc(var(--feitio-space-3) * 1.75);
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface);
+    border: calc(var(--feitio-border-width) * 2) solid var(--feitio-color-text);
+    border-radius: 50%;
+  }
+  .feitio-stepper .mark .feitio-icon {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  .feitio-stepper [data-state="done"] .mark {
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+  }
+  .feitio-stepper [data-state="current"] .mark {
+    border-color: var(--feitio-color-accent);
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-border-width) * 2);
+  }
+  .feitio-stepper [data-state="upcoming"] .mark {
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-stepper [data-state="error"] .mark {
+    color: var(--feitio-color-error);
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-stepper .text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-stepper .name {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-stepper .detail {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  /* Down: a timeline, each mark beside its name and detail. */
+  .feitio-stepper[data-orientation="down"] {
+    flex-direction: column;
+    gap: var(--feitio-space-3);
+  }
+  .feitio-stepper[data-orientation="down"] > li {
+    flex-direction: row;
+    gap: var(--feitio-space-3);
+    padding: 0;
+  }
+  .feitio-stepper[data-orientation="down"] > li::before {
+    display: none;
+  }
+  .feitio-stepper[data-orientation="down"] .mark {
+    position: static;
+    flex: none;
+  }
+  .feitio-stepper[data-orientation="down"] [data-state="error"] .name {
+    color: var(--feitio-color-error);
+  }
+
+  /* StatusDot: a live state, the dot and its word. Off is an empty ring; pulse breathes slowly. */
+  .feitio-status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    font-family: var(--feitio-font-ui);
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-status-dot .lamp {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.55em;
+    block-size: 0.55em;
+    border-radius: 50%;
+  }
+  .feitio-status-dot[data-tone="ok"] .lamp {
+    background: var(--feitio-color-ok);
+  }
+  .feitio-status-dot[data-tone="warn"] .lamp {
+    background: var(--feitio-color-warn);
+  }
+  .feitio-status-dot[data-tone="error"] .lamp {
+    background: var(--feitio-color-error);
+  }
+  .feitio-status-dot[data-tone="off"] .lamp {
+    border: calc(var(--feitio-border-width) * 2) solid var(--feitio-color-text-soft);
+  }
+  .feitio-status-dot[data-pulse] .lamp {
+    animation: feitio-dot-breathe calc(var(--feitio-duration-change) * 7)
+      var(--feitio-easing-change) infinite;
+  }
+
+  /* Avatar: a round seal with the initials, the photo over them when there is one. */
+  .feitio-avatar {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--feitio-space-5);
+    block-size: var(--feitio-space-5);
+    overflow: hidden;
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    line-height: 1;
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: 50%;
+  }
+  .feitio-avatar[data-size="small"] {
+    inline-size: calc(var(--feitio-space-3) * 1.75);
+    block-size: calc(var(--feitio-space-3) * 1.75);
+    font-size: calc(var(--feitio-font-size-small) * 0.75);
+  }
+  .feitio-avatar[data-size="large"] {
+    inline-size: calc(var(--feitio-space-6) * 0.875);
+    block-size: calc(var(--feitio-space-6) * 0.875);
+    font-size: var(--feitio-font-size-body);
+  }
+  .feitio-avatar[data-variant="ink"] {
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+  }
+  .feitio-avatar[data-variant="system"] {
+    border-style: dashed;
+  }
+  .feitio-avatar img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* Timestamp: the words of a moment stay together. */
+  .feitio-timestamp {
+    white-space: nowrap;
+  }
+
+  /* ActivityList: a line per event, the avatar, who in bold, what, and when in soft ink. */
+  .feitio-activity {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-activity > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--feitio-space-3);
+    padding-block: var(--feitio-space-2);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-activity > li:last-child {
+    border-block-end: 0;
+  }
+  .feitio-activity .event > p {
+    margin: 0;
+  }
+  .feitio-activity .when,
+  .feitio-activity-empty {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-activity-empty {
+    margin: 0;
+    font-family: var(--feitio-font-ui);
   }
 
   /* Navigation: AppShell, Drawer, Nav, Breadcrumbs, Details, ScrollFade, BackToTop, Anchor and Footer. */
@@ -3431,6 +4027,21 @@
     padding-block: 0;
     margin-block: 0;
     border-width: 0;
+  }
+}
+
+@keyframes feitio-progress-roam {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 75% 0;
+  }
+}
+
+@keyframes feitio-dot-breathe {
+  50% {
+    opacity: 0.4;
   }
 }
 

@@ -1,0 +1,34 @@
+---
+/**
+ * ProgressBar: how much of something is done, always with the words that say it (the label, which is
+ * also the bar's name for a screen reader). Without a value it is unknown: a short ink piece goes back
+ * and forth, and stands still when less motion is asked (the words say it is working). variant
+ * "value" draws a number instead of progress (a similarity, a count against the largest), with the
+ * number beside it, for a list of bars: role meter, not progressbar. The fill is an SVG rect sized by
+ * its attribute, so a strict CSP (no inline styles) draws it too.
+ */
+import { barShare, barWidth } from '@feitio/vanilla/status/source';
+
+interface Props {
+  /** The words of the bar: "3 de 5 textos escritos", "Fazendo a arte…", "Hacker News". */
+  label: string;
+  /** How much is done (or the number drawn); none: unknown, still going. */
+  value?: number;
+  /** The whole, 100 by default (1 for a similarity, the largest count for a list). */
+  max?: number;
+  /** The value as a person reads it ("0,81", "60%"): the number beside a value bar, and what a screen reader hears. */
+  valueText?: string;
+  /** value: a number drawn as a bar, with the number beside it. */
+  variant?: 'value';
+  /** Ink by default; a status when the bar says one. */
+  tone?: 'ok' | 'warn' | 'error';
+  size?: 'small';
+  /** The words only for screen readers, when the text beside the bar already says them. */
+  hideLabel?: boolean;
+}
+const { label, value, max = 100, valueText, variant, tone, size, hideLabel = false } = Astro.props;
+const known = value !== undefined;
+const measured = variant === 'value' ? (value ?? 0) : value;
+const width = measured === undefined ? '25%' : barWidth(barShare(measured, max));
+---
+<div class="feitio-progress" role={variant === 'value' ? 'meter' : 'progressbar'} aria-label={label} aria-valuemin={measured === undefined ? undefined : 0} aria-valuemax={measured === undefined ? undefined : max} aria-valuenow={measured} aria-valuetext={known ? valueText : undefined} data-variant={variant} data-tone={tone} data-size={size} data-state={measured === undefined ? 'unknown' : undefined}>{!hideLabel && <span class="label">{label}</span>}<span class="rail"><svg class="fill" aria-hidden="true" focusable="false"><rect height="100%" width={width} /></svg></span>{variant === 'value' && <span class="number">{valueText ?? String(measured)}</span>}</div>

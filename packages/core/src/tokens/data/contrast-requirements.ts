@@ -82,4 +82,16 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     minimum: 4.5,
     why: 'a danger item in a menu, on lifted paper',
   },
+  {
+    foreground: 'text-soft',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a StatCard label and the size of an attachment, on the top paper',
+  },
+  {
+    foreground: 'ok',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'a StatCard change for the better, on the top paper',
+  },
 ];

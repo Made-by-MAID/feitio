@@ -2,6 +2,7 @@ import { type ReactElement, useRef, useState } from 'react';
 import {
   Button,
   Dialog,
+  FileInput,
   FilterField,
   Menu,
   Notice,
@@ -19,6 +20,7 @@ export function App(): ReactElement {
   const [view, setView] = useState('Lista');
   const [state, setState] = useState<'ok' | undefined>(undefined);
   const [moved, setMoved] = useState('');
+  const [chosen, setChosen] = useState<string[]>([]);
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   return (
@@ -64,6 +66,14 @@ export function App(): ReactElement {
         <li data-search="banana">Banana</li>
         <li data-search="manga">Manga</li>
       </ul>
+      <FileInput
+        id="pictures"
+        accept=".png,.jpg"
+        multiple
+        maxSize={1024}
+        onSelect={(files) => setChosen(files.map((file) => file.name))}
+      />
+      <p id="chosen">{chosen.join(', ')}</p>
       <StatusOverlay state={state} label={state ? 'Salvo' : ''}>
         <Button id="save" onClick={() => setState('ok')}>
           Salvar

@@ -1,0 +1,49 @@
+---
+/**
+ * StatCard: one number that matters, with what it is compared to. The change is in words with its
+ * unit ("2 a mais que novembro"), in moss or wine only when better or worse is clear (trend). With a
+ * goal, "de 8" beside the number and a ProgressBar under it. With href the whole card is a link (there
+ * is a page behind the number). Loading, the bones of a Skeleton and its words for screen readers.
+ */
+import ProgressBar from './ProgressBar.astro';
+import Skeleton from './Skeleton.astro';
+
+interface Props {
+  /** What the number counts: "Posts este mês". */
+  label: string;
+  /** The number, already written as it is read (no invented decimals). */
+  value?: string | number;
+  /** What the number is out of, beside it: "de 8". */
+  of?: string;
+  /** The change, in words with its unit: "2 a mais que novembro". */
+  change?: string;
+  /** Whether the change is clearly better or worse: moss or wine. Without it, the change is ink. */
+  trend?: 'better' | 'worse';
+  /** A goal: the bar under the number (value of max), named by its label or the card's words. */
+  goal?: { value: number; max: number; label?: string };
+  /** The page behind the number: the whole card becomes the link. */
+  href?: string;
+  loading?: boolean;
+  /** What a screen reader hears while it loads. */
+  loadingLabel?: string;
+}
+const {
+  label,
+  value,
+  of,
+  change,
+  trend,
+  goal,
+  href,
+  loading = false,
+  loadingLabel = 'Carregando…',
+} = Astro.props;
+const Tag = href && !loading ? 'a' : 'div';
+---
+{
+  loading ? (
+    <div class="feitio-stat" data-state="loading"><Skeleton lines={3} label={loadingLabel} /></div>
+  ) : (
+    <Tag class="feitio-stat" href={Tag === 'a' ? href : undefined}><span class="label">{label}</span><span class="value">{value}{of && <span class="of"> {of}</span>}</span>{change && <span class="change" data-trend={trend}>{change}</span>}{goal && <ProgressBar label={goal.label ?? [label, value, of].filter((part) => part !== undefined && part !== '').join(' ')} value={goal.value} max={goal.max} hideLabel />}</Tag>
+  )
+}

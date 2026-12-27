@@ -2,8 +2,8 @@
  * The React port in a real browser: the page is rendered on the server, hydrated (with no mismatch),
  * and each behavior the hooks wire is driven as a person would: the Menu with the keyboard, the
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
- * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state and a
- * ScheduleCalendar moving through time.
+ * typed word, the FilterField, the Textarea's counter, the FileInput's checks, a StatusOverlay
+ * driven by state and a ScheduleCalendar moving through time.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -138,6 +138,21 @@ check(
   'Textarea: invalid past the limit',
 );
 check((await page.inputValue('#post')) === 'Hello, world', 'Textarea: the text was cut');
+
+// FileInput: the good file reaches onSelect; the others say their name and why.
+await page.setInputFiles('#pictures', [
+  { name: 'art.png', mimeType: 'image/png', buffer: Buffer.from('png') },
+  { name: 'banner.gif', mimeType: 'image/gif', buffer: Buffer.from('gif') },
+  { name: 'huge.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(4096) },
+]);
+await page.waitForTimeout(100);
+check((await page.textContent('#chosen')) === 'art.png', 'FileInput: onSelect gets the good file');
+check(
+  (await page.locator('.feitio-file-input .refused .feitio-error-message').allTextContents()).join(
+    ' | ',
+  ) === '“banner.gif” não entrou: use PNG, JPG. | “huge.jpg” não entrou: passa de 1 KB.',
+  `FileInput: the refusals say "${(await page.locator('.feitio-file-input .refused').textContent()) ?? ''}"`,
+);
 
 // StatusOverlay: driven by React state.
 await page.click('#save');

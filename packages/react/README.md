@@ -23,7 +23,7 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell, Kanban and ScheduleCalendar bring their JavaScript (from
+  FilterField, FileInput, ScrollFade, BackToTop, AppShell, Kanban and ScheduleCalendar bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
 - **Kanban from state.** Pass each column's `KanbanCard`s in `cards`; `onMove` gets
   `{ id, from, to, index }` (move the card in your state) and `onCreate` gets the column and the text.
@@ -32,6 +32,8 @@ export function Saved() {
 - **Notices from code.** `const { show, close } = useNotices()`, then `show(element)` with the
   element a Notice's `ref` points to.
 - **Feedback from state.** A StatusOverlay follows its `state` and `label` props.
+- **Files from the input.** A FileInput's `onSelect` gets the files that passed its checks; an
+  AttachmentList's `onRemove`, `onStop` and `onRetry` get the file's id.
 - **Icons** come from `/feitio/icons/sprite.svg` (copy `@feitio/core/icons/sprite.svg` there), or
   from wherever `<FeitioProvider sprite="...">` says.
 - **Controls are uncontrolled**: `value`, `checked` and `on` are where they start; `onChange` tells

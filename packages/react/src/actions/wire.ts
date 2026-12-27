@@ -1,5 +1,6 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
+import { files } from '@feitio/vanilla/files/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
@@ -10,6 +11,11 @@ import { noticeApi } from './notices.ts';
 /** The form controls of the page: Switch words, SegmentedControl choice, AM/PM, FilterField. */
 export function wireForms(window: Window): void {
   forms(window);
+}
+
+/** The FileInputs of the page: dropping on the area, and the files checked one by one. */
+export function wireFiles(window: Window): void {
+  files(window);
 }
 
 /** The Dialogs of the page: openers, the typed confirmation, the reset on close. */

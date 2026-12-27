@@ -1,0 +1,13 @@
+---
+/**
+ * StatusDot: a live state (a service, a run), always with its word. ok, warn and error are filled;
+ * off is an empty ring. pulse: it breathes slowly while something runs, and not under reduced motion.
+ * A thing's stage is a Tag, not a dot.
+ */
+interface Props {
+  tone: 'ok' | 'warn' | 'error' | 'off';
+  pulse?: boolean;
+}
+const { tone, pulse = false } = Astro.props;
+---
+<span class="feitio-status-dot" data-tone={tone} data-pulse={pulse ? '' : undefined}><span class="lamp" aria-hidden="true"></span><slot /></span>

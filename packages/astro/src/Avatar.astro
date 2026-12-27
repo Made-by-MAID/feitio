@@ -1,0 +1,19 @@
+---
+/**
+ * Avatar: a person (or a routine) as a photo or initials. Next to the name it is decorative (hidden
+ * from screen readers); alone, it is an image named by the name. A photo that does not load leaves the
+ * initials under it. variant ink is MAID's dark seal; system is a routine, with a dashed line.
+ */
+import { initials } from '@feitio/vanilla/status/source';
+
+interface Props {
+  name: string;
+  src?: string;
+  size?: 'small' | 'large';
+  variant?: 'ink' | 'system';
+  /** The name is written beside it: the avatar says nothing to a screen reader. */
+  decorative?: boolean;
+}
+const { name, src, size, variant, decorative = false } = Astro.props;
+---
+<span class="feitio-avatar" data-size={size} data-variant={variant} role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : name} aria-hidden={decorative ? 'true' : undefined}><span class="initials">{variant === 'system' ? '·' : initials(name)}</span>{src && <img src={src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />}</span>
