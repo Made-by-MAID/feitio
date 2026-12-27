@@ -41,6 +41,11 @@ test('the components read no Feitio variable that the tokens or the base do not 
     '--toast-p',
     // Set by the page for a ToastStack under a taller header.
     '--feitio-toasts-top',
+    // A Tree row's depth, from its aria-level.
+    '--tree-level',
+    // An InfoTip bubble's point: its height, and where it sits (set by its behavior).
+    '--tip-gap',
+    '--tip-arrow',
   ]);
   const unknown = [...usedVariables(components)].filter((name) => !declared.has(name));
   expect(unknown).toEqual([]);

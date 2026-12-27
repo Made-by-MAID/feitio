@@ -25,7 +25,7 @@ export function Saved() {
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
   FilterField, FileInput, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast, DataTable,
   Combobox, MultiSelector, CheckboxTree, ReorderableChecklist, ReorderableTiles, Calendar, DateInput,
-  DateRangeInput, NumberInput, OtpField, the Radios cards and the copy Button bring their JavaScript (from
+  DateRangeInput, NumberInput, OtpField, the Radios cards, the copy Button, Tree and InfoTip bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
 - **Dates, numbers and codes say what changed.** DateInput's `onChange` gets `YYYY-MM-DD` (empty
   while what is typed is not a date it takes), DateRangeInput's `{ from, to }`, Calendar's `onPick`
@@ -42,6 +42,9 @@ export function Saved() {
   `useToasts().show(element)`.
 - **Selection from a DataTable.** `onSelectionChange` gets `{ keys, all }` on every change, `all`
   meaning every row of the list, not only the page.
+- **A Tree from state.** It draws a closed folder's items only when it opens; `onToggle` gets the
+  folder's id and whether it opened, `onSelect` an item that is not a link. A new `filter` or `current`
+  starts the folders over.
 - **Feedback from state.** A StatusOverlay follows its `state` and `label` props.
 - **Files from the input.** A FileInput's `onSelect` gets the files that passed its checks; an
   AttachmentList's `onRemove`, `onStop` and `onRetry` get the file's id.

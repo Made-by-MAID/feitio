@@ -6,7 +6,8 @@
  * ScheduleCalendar moving through time, a DataTable's selection, Toasts from state, the
  * RichTextEditor's onChange, the ChatComposer's onSend, a ProposalCard's onAccept, and the
  * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist),
- * the dates, the number, the code, the cards, the copy button and the FileInput's checks.
+ * the dates, the number, the code, the cards, the copy button, the FileInput's checks, the InfoTip,
+ * the Tree and a Heatmap's cell.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -378,6 +379,72 @@ check(
   (await page.textContent('#cols [role="status"]')) === 'Etapa, 1 de 2',
   'ReorderableChecklist: the move is said',
 );
+
+// InfoTip: the keyboard's focus opens it at once, Esc closes it and the focus stays; the pointer
+// resting opens it after a moment; only one open at a time.
+await page.focus('[aria-describedby="tip-a"]');
+await page.waitForTimeout(50);
+check(await page.isVisible('#tip-a'), 'InfoTip: the focus does not open it');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
+check(!(await page.isVisible('#tip-a')), 'InfoTip: Esc does not close it');
+check(
+  (await page.evaluate(() => document.activeElement?.getAttribute('aria-describedby'))) === 'tip-a',
+  'InfoTip: Esc moved the focus',
+);
+await page.hover('[aria-describedby="tip-b"]');
+await page.waitForTimeout(500);
+check(await page.isVisible('#tip-b'), 'InfoTip: the pointer resting does not open it');
+check(!(await page.isVisible('#tip-a')), 'InfoTip: two open at once');
+await page.mouse.move(0, 0);
+await page.waitForTimeout(1500);
+check(
+  !(await page.isVisible('#tip-b')),
+  'InfoTip: it does not close a second after the pointer leaves',
+);
+
+// Tree: the arrows open a closed folder (React draws its items), Enter picks an item (onSelect),
+// and a new filter draws only what matches.
+await page.focus('#mem [data-id="fluxo"]');
+await page.keyboard.press('ArrowUp');
+await page.keyboard.press('ArrowRight');
+await page.waitForTimeout(100);
+check((await page.textContent('#opened')) === 'done true', 'Tree: onToggle');
+check(
+  (await page.locator('#mem [data-id="old"]').count()) === 1,
+  'Tree: the open folder draws its items',
+);
+await page.keyboard.press('ArrowDown');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(100);
+check((await page.textContent('#picked')) === 'old', 'Tree: onSelect');
+await page.keyboard.press('ArrowLeft');
+await page.keyboard.press('ArrowLeft');
+await page.waitForTimeout(100);
+check(
+  (await page.locator('#mem [data-id="old"]').count()) === 0,
+  'Tree: a closed folder draws nothing',
+);
+check(
+  (await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.id)) ===
+    'done',
+  'Tree: closing a folder keeps the focus on it',
+);
+await page.click('#tree-filter');
+await page.waitForTimeout(100);
+check(
+  (
+    await page
+      .locator('#mem [role="treeitem"]')
+      .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset.id))
+  ).join(' ') === 'career cv',
+  'Tree: the filter draws only what matches',
+);
+
+// Heatmap: a cell that is a button tells onCell.
+await page.click('#hm button[data-action="see"]');
+await page.waitForTimeout(100);
+check((await page.textContent('#cell')) === '6', 'Heatmap: onCell');
 
 await browser.close();
 server.stop();

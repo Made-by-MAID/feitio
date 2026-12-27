@@ -225,6 +225,7 @@ const GH =
   import { dialogs } from '@feitio/vanilla/dialog/source';
   import { files, fileSize } from '@feitio/vanilla/files/source';
   import { forms } from '@feitio/vanilla/forms/source';
+  import { infoTips } from '@feitio/vanilla/infotip/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { menus } from '@feitio/vanilla/menu/source';
   import { notices } from '@feitio/vanilla/notice/source';
@@ -235,6 +236,7 @@ const GH =
   import { richTexts } from '@feitio/vanilla/text/source';
   import { toasts } from '@feitio/vanilla/toast/source';
   import { trees } from '@feitio/vanilla/tree/source';
+  import { treeViews } from '@feitio/vanilla/treeview/source';
   const page = window as Window & {
     feitioNotice?: ReturnType<typeof notices>;
     feitioToast?: ReturnType<typeof toasts>;
@@ -295,6 +297,9 @@ const GH =
   comboboxes(window);
   trees(window);
   reorders(window);
+  // The memory's components: Tree and InfoTip.
+  treeViews(window);
+  infoTips(window);
   // A playground that swaps its HTML says so; the new components in it get wired too.
   document.addEventListener('feitio-rendered', (event) => {
     const target = event.target as HTMLElement;
@@ -306,6 +311,8 @@ const GH =
     comboboxes(window, target);
     trees(window, target);
     reorders(window, target);
+    treeViews(window, target);
+    infoTips(window, target);
   });
   // The docs' stand-in for a server: an asynchronous Combobox in a demo finds posts after a second.
   const posts = ['Giving my agent a Mac mini of its own', 'The fence moved from the VM to my desk', 'Mac mini, a month later', 'Why I write tests first', 'A design system made by hand'];

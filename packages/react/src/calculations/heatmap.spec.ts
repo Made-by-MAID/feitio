@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { labelSpans, squareOf } from './heatmap.ts';
+import { labelSpans, squareOf, valueText } from './heatmap.ts';
 
 test('a label spans its column and the unlabelled ones after it', () => {
   expect(labelSpans(['Sep', undefined, undefined, 'Oct', ''])).toEqual([
@@ -45,4 +45,12 @@ test('a square with an unknown level is empty and says only its title', () => {
 
 test('a missing square is empty and says nothing', () => {
   expect(squareOf(undefined, levels)).toEqual({ tone: 'empty', text: '' });
+});
+
+test('a written square shows its value and says its level after it', () => {
+  expect(valueText({ level: 'up', title: 'tasks → tasks', value: 117 }, levels)).toEqual({
+    value: '117',
+    hidden: ', All answered',
+  });
+  expect(valueText({ level: 'gone', title: 'x' }, levels)).toEqual({ value: '', hidden: '' });
 });

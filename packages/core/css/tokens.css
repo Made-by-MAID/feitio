@@ -66,6 +66,12 @@
     --feitio-color-warn-surface: oklch(92% 0.06 90);
     --feitio-color-error: oklch(45% 0.15 15);
     --feitio-color-error-surface: oklch(91% 0.04 15);
+    --feitio-color-group-1: oklch(50% 0.1 135);
+    --feitio-color-group-2: oklch(53% 0.14 45);
+    --feitio-color-group-3: oklch(47% 0.13 0);
+    --feitio-color-group-4: oklch(50% 0.08 250);
+    --feitio-color-group-5: oklch(55% 0.11 85);
+    --feitio-color-group-6: oklch(50% 0.1 310);
   }
 
   :root:not([data-theme])[data-mode="dark"],
@@ -86,6 +92,12 @@
     --feitio-color-warn-surface: oklch(32% 0.05 85);
     --feitio-color-error: oklch(76% 0.12 15);
     --feitio-color-error-surface: oklch(31% 0.06 15);
+    --feitio-color-group-1: oklch(76% 0.1 135);
+    --feitio-color-group-2: oklch(75% 0.12 50);
+    --feitio-color-group-3: oklch(74% 0.11 5);
+    --feitio-color-group-4: oklch(76% 0.08 250);
+    --feitio-color-group-5: oklch(80% 0.11 88);
+    --feitio-color-group-6: oklch(75% 0.09 310);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -107,6 +119,12 @@
       --feitio-color-warn-surface: oklch(32% 0.05 85);
       --feitio-color-error: oklch(76% 0.12 15);
       --feitio-color-error-surface: oklch(31% 0.06 15);
+      --feitio-color-group-1: oklch(76% 0.1 135);
+      --feitio-color-group-2: oklch(75% 0.12 50);
+      --feitio-color-group-3: oklch(74% 0.11 5);
+      --feitio-color-group-4: oklch(76% 0.08 250);
+      --feitio-color-group-5: oklch(80% 0.11 88);
+      --feitio-color-group-6: oklch(75% 0.09 310);
     }
   }
 }

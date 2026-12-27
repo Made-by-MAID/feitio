@@ -1,0 +1,50 @@
+---
+/**
+ * Tree: folders and files, one under the other; a folder opens to show what it holds. A real tree
+ * (role tree, treeitem, aria-level, aria-expanded) with one Tab stop: ↑ ↓ move, → opens or enters, ←
+ * closes or goes up, Enter opens a folder or picks an item, letters jump to a name. The folders that
+ * lead to the current item open, so it is in sight. A file with href is a link; one without is picked
+ * (feitio-treeview-activate). A closed folder's items wait in a template and come into the page the
+ * first time it opens. With a filter, only what matches stays, with the folders that lead to it, and
+ * the matching letters are marked; nothing matching says so.
+ */
+import {
+  fillWords,
+  openIds,
+  TREE_VIEW_WORDS,
+  type TreeNode,
+  type TreeViewNode,
+  type TreeViewWords,
+  tabStop,
+  treeView,
+} from '@feitio/vanilla/treeview/source';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  /** What the tree is, for screen readers ("Memory"). */
+  label: string;
+  nodes: TreeNode[];
+  /** The id of the item on screen: marked, and its folders open. */
+  current?: string;
+  /** Only what matches, marked, with the folders that lead to it. */
+  filter?: string;
+  words?: Partial<TreeViewWords>;
+  sprite?: string;
+  /** Inside: the rows of one folder (the tree draws itself for each). */
+  branch?: { rows: TreeViewNode[]; stop?: string; said: TreeViewWords };
+}
+const { id, label, nodes, current, filter, words, sprite, branch } = Astro.props;
+const said = branch?.said ?? { ...TREE_VIEW_WORDS, ...words };
+const view = branch ? branch.rows : treeView(nodes, { current, filter });
+const stop = branch ? branch.stop : tabStop(view, new Set(openIds(view)));
+---
+{branch ? view.map((v) => <li role="none">{v.folder ? <div role="treeitem" class="row" aria-level={v.level} aria-expanded={v.open ? 'true' : 'false'} aria-current={v.current ? 'true' : undefined} aria-describedby={v.children.length === 0 ? `${id}-${v.id}-empty` : undefined} tabindex={v.id === stop ? '0' : '-1'} data-id={v.id}><Icon name="chevron-right" sprite={sprite} /><span class="name" title={v.name}>{v.parts.map((p) => p.mark ? <mark>{p.text}</mark> : p.text)}</span><span class="count"><span aria-hidden="true">{v.count}</span><span class="feitio-visually-hidden">{fillWords(v.count === 1 ? said.item : said.items, { n: v.count ?? 0 })}</span></span></div> : v.href ? <a role="treeitem" class="row" href={v.href} aria-level={v.level} aria-current={v.current ? 'page' : undefined} tabindex={v.id === stop ? '0' : '-1'} data-id={v.id}><span class="name" title={v.name}>{v.parts.map((p) => p.mark ? <mark>{p.text}</mark> : p.text)}</span></a> : <div role="treeitem" class="row" aria-level={v.level} aria-current={v.current ? 'true' : undefined} tabindex={v.id === stop ? '0' : '-1'} data-id={v.id}><span class="name" title={v.name}>{v.parts.map((p) => p.mark ? <mark>{p.text}</mark> : p.text)}</span></div>}{v.folder && (v.children.length === 0 ? <ul role="group" hidden={!v.open}><li role="none" class="empty" id={`${id}-${v.id}-empty`}>{v.empty ?? said.empty}</li></ul> : v.open ? <ul role="group"><Astro.self id={id} label={label} nodes={nodes} sprite={sprite} branch={{ rows: v.children, stop, said }} /></ul> : <ul role="group" hidden><template><Astro.self id={id} label={label} nodes={nodes} sprite={sprite} branch={{ rows: v.children, stop, said }} /></template></ul>)}</li>) : <div class="feitio-treeview" id={id}>{view.length ? <ul role="tree" aria-label={label}><Astro.self id={id} label={label} nodes={nodes} sprite={sprite} branch={{ rows: view, stop, said }} /></ul> : <p class="none">{fillWords(said.none, { query: (filter ?? '').trim() })}</p>}</div>}
+<script>
+  import { treeViews } from '@feitio/vanilla/treeview/source';
+  const page = window as Window & { feitioTreeViews?: boolean };
+  if (!page.feitioTreeViews) {
+    page.feitioTreeViews = true;
+    treeViews(window);
+  }
+</script>

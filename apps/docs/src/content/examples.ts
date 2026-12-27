@@ -18,6 +18,7 @@ import { renderHtml } from '../lib/render.ts';
 import { type Words, w } from './components/types.ts';
 import { CHOOSING_PAGES, choosingExamples } from './examples-choosing.ts';
 import { filesStatusExamples } from './examples-files-status.ts';
+import { memoryExamples } from './examples-memory.ts';
 import { textChatExamples } from './examples-text-chat.ts';
 import { headersTablesExamples } from './headers-tables.ts';
 
@@ -33,13 +34,14 @@ type Level = {
   label: string;
   tone: 'ok' | 'warn' | 'error' | 'empty' | 'low' | 'mid' | 'high';
 };
-type Cell = { level: string; title: string };
+type Cell = { level: string; title: string; value?: number; href?: string };
 export type HeatmapSetting = {
   caption: string;
   rows: Axis;
   columns: Axis;
-  cells: Cell[][];
+  cells: (Cell | undefined)[][];
   levels: Level[];
+  values?: boolean;
 };
 
 const DAY = 86_400_000;
@@ -197,6 +199,59 @@ export function countSetting(lang: Locale): HeatmapSetting {
         id: '3',
         tone: 'high',
         label: w('6 ou mais', '6 or more', '6 o más', '6 ou plus', '6 oder mehr')[lang],
+      },
+    ],
+  };
+}
+
+/** Links between the memory's folders, written in the cells: a matrix to read (Heatmap values). */
+export function valuesSetting(lang: Locale): HeatmapSetting {
+  const folders = ['tasks', 'career', 'people', 'skills'];
+  const counts = [
+    [117, 6, 0, 0],
+    [0, 176, 1, 9],
+    [0, 24, 0, 0],
+    [0, 0, 0, 1],
+  ];
+  const links = w('links', 'links', 'enlaces', 'liens', 'Links')[lang];
+  return {
+    caption: w(
+      'Links entre as pastas da memória: de cada linha para cada coluna',
+      'Links between the memory’s folders: from each row to each column',
+      'Enlaces entre las carpetas de la memoria: de cada fila a cada columna',
+      'Liens entre les dossiers de la mémoire : de chaque ligne vers chaque colonne',
+      'Links zwischen den Ordnern des Gedächtnisses: von jeder Zeile zu jeder Spalte',
+    )[lang],
+    rows: folders,
+    columns: folders,
+    values: true,
+    cells: counts.map((row, r) =>
+      row.map((n, c) =>
+        n === 0
+          ? undefined
+          : {
+              level: n >= 100 ? 'high' : n >= 20 ? 'mid' : 'low',
+              title: `${folders[r]} → ${folders[c]}: ${n} ${links}`,
+              value: n,
+              href: `#links-${folders[r]}-${folders[c]}`,
+            },
+      ),
+    ),
+    levels: [
+      {
+        id: 'low',
+        tone: 'low',
+        label: w('Poucos', 'A few', 'Pocos', 'Quelques-uns', 'Wenige')[lang],
+      },
+      {
+        id: 'mid',
+        tone: 'mid',
+        label: w('Vários', 'Several', 'Varios', 'Plusieurs', 'Mehrere')[lang],
+      },
+      {
+        id: 'high',
+        tone: 'high',
+        label: w('Mais de 100', 'Over 100', 'Más de 100', 'Plus de 100', 'Über 100')[lang],
       },
     ],
   };
@@ -506,6 +561,8 @@ export async function liveExamples(
 ): Promise<Record<string, string>> {
   const headersTables = await headersTablesExamples(slug, lang, sprite);
   if (headersTables) return headersTables;
+  const memory = await memoryExamples(slug, lang, sprite);
+  if (memory) return memory;
   const textChat = await textChatExamples(slug, lang);
   if (textChat) return textChat;
   if (CHOOSING_PAGES.includes(slug)) return choosingExamples(slug, lang, sprite);
@@ -593,7 +650,25 @@ export async function liveExamples(
     ];
     let tags = '';
     for (const kind of kinds) tags += await renderHtml(Tag, { variant: 'plain' }, kind[lang]);
-    return { 'tag-plain': await renderHtml(Inline, { gap: 2 }, tags) };
+    const notes = [
+      { dot: 1, text: 'posts/rules.md' },
+      { dot: 2, text: 'tasks/README.md' },
+      { dot: 3, text: 'people/ana.md' },
+      { dot: 4, text: 'skills/tdd.md' },
+      { dot: 5, text: 'career/cv.md' },
+      { dot: 6, text: 'inbox/idea.md' },
+    ];
+    let dots = '';
+    let links = '';
+    for (const note of notes) {
+      dots += await renderHtml(Tag, { dot: note.dot }, note.text);
+      links += await renderHtml(Tag, { dot: note.dot, href: `#${note.text}` }, note.text);
+    }
+    return {
+      'tag-plain': await renderHtml(Inline, { gap: 2 }, tags),
+      'tag-dot': await renderHtml(Inline, { gap: 2 }, dots),
+      'tag-dot-link': await renderHtml(Inline, { gap: 2 }, links),
+    };
   }
   if (slug === 'textarea')
     return {
@@ -789,6 +864,7 @@ export async function liveExamples(
       'heatmap-weeks': await renderHtml(Heatmap, { id: 'ex-hm-weeks', ...weeksSetting(lang) }),
       'heatmap-hours': await renderHtml(Heatmap, { id: 'ex-hm-hours', ...hoursSetting(lang) }),
       'heatmap-count': await renderHtml(Heatmap, { id: 'ex-hm-count', ...countSetting(lang) }),
+      'heatmap-values': await renderHtml(Heatmap, { id: 'ex-hm-values', ...valuesSetting(lang) }),
     };
   if (slug === 'schedulecalendar')
     return {

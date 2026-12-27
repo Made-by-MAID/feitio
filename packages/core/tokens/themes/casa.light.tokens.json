@@ -56,6 +56,30 @@
       "$value": { "colorSpace": "oklch", "components": [0.45, 0.15, 15] },
       "$description": "It failed: wine, never the orange."
     },
-    "error-surface": { "$value": { "colorSpace": "oklch", "components": [0.91, 0.04, 15] } }
+    "error-surface": { "$value": { "colorSpace": "oklch", "components": [0.91, 0.04, 15] } },
+    "group-1": {
+      "$value": { "colorSpace": "oklch", "components": [0.5, 0.1, 135] },
+      "$description": "A group's colour (moss): the dot of a Tag, never alone."
+    },
+    "group-2": {
+      "$value": { "colorSpace": "oklch", "components": [0.53, 0.14, 45] },
+      "$description": "A group's colour (rust)."
+    },
+    "group-3": {
+      "$value": { "colorSpace": "oklch", "components": [0.47, 0.13, 0] },
+      "$description": "A group's colour (wine)."
+    },
+    "group-4": {
+      "$value": { "colorSpace": "oklch", "components": [0.5, 0.08, 250] },
+      "$description": "A group's colour (slate blue)."
+    },
+    "group-5": {
+      "$value": { "colorSpace": "oklch", "components": [0.55, 0.11, 85] },
+      "$description": "A group's colour (ochre)."
+    },
+    "group-6": {
+      "$value": { "colorSpace": "oklch", "components": [0.5, 0.1, 310] },
+      "$description": "A group's colour (plum)."
+    }
   }
 }

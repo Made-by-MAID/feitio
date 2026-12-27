@@ -56,6 +56,12 @@ export const tokens = {
   'color.warn-surface': 'var(--feitio-color-warn-surface)',
   'color.error': 'var(--feitio-color-error)',
   'color.error-surface': 'var(--feitio-color-error-surface)',
+  'color.group-1': 'var(--feitio-color-group-1)',
+  'color.group-2': 'var(--feitio-color-group-2)',
+  'color.group-3': 'var(--feitio-color-group-3)',
+  'color.group-4': 'var(--feitio-color-group-4)',
+  'color.group-5': 'var(--feitio-color-group-5)',
+  'color.group-6': 'var(--feitio-color-group-6)',
 } as const;
 
 export type TokenName = keyof typeof tokens;

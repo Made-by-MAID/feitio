@@ -55,6 +55,7 @@ import Text from '@feitio/astro/Text.astro';
 import Textarea from '@feitio/astro/Textarea.astro';
 import TextInput from '@feitio/astro/TextInput.astro';
 import TimeInput from '@feitio/astro/TimeInput.astro';
+import Tree from '@feitio/astro/Tree.astro';
 import VisuallyHidden from '@feitio/astro/VisuallyHidden.astro';
 import type { Control } from '../components/Playground.astro';
 import type { Locale } from '../i18n/ui.ts';
@@ -67,8 +68,10 @@ import {
   orderBoxes,
   SCHEDULE_TODAY,
   scheduleSetting,
+  valuesSetting,
   weeksSetting,
 } from './examples.ts';
+import { memoryLabel, memoryTree, treeWords } from './examples-memory.ts';
 import { headersTablesPlayground } from './headers-tables.ts';
 import { datesPlayground } from './playgrounds-dates.ts';
 import { filesStatusPlayground } from './playgrounds-files-status.ts';
@@ -432,7 +435,7 @@ export async function playgroundFor(
   }
   if (slug === 'tag') {
     const keys = [
-      ['', 'ok', 'warn', 'error', 'plain'],
+      ['', 'ok', 'warn', 'error', 'plain', 'dot'],
       ['', 'small'],
     ];
     return {
@@ -460,6 +463,16 @@ export async function playgroundFor(
                 'Schlicht (Art)',
               ),
             },
+            {
+              value: 'dot',
+              label: words(
+                'Ponto (grupo)',
+                'Dot (a group)',
+                'Punto (grupo)',
+                'Point (groupe)',
+                'Punkt (Gruppe)',
+              ),
+            },
           ],
         },
         {
@@ -476,7 +489,9 @@ export async function playgroundFor(
           Tag,
           st === 'plain'
             ? { variant: 'plain', size: z || undefined, sprite }
-            : { status: st || undefined, size: z || undefined, sprite },
+            : st === 'dot'
+              ? { dot: 2, size: z || undefined, sprite }
+              : { status: st || undefined, size: z || undefined, sprite },
           PH,
         ),
       ),
@@ -1351,8 +1366,41 @@ export async function playgroundFor(
       ),
     };
   }
+  if (slug === 'tree') {
+    const filters = ['', 'linkedin', 'md', 'zzz'];
+    return {
+      placeholder: '',
+      text: '',
+      controls: [
+        {
+          name: 'filter',
+          label: words('Filtro', 'Filter', 'Filtro', 'Filtre', 'Filter'),
+          options: filters.map((f) => ({
+            value: f,
+            label: f ? `“${f}”` : words('Nenhum', 'None', 'Ninguno', 'Aucun', 'Keiner'),
+          })),
+        },
+      ],
+      combos: await combos([filters], ([f]) =>
+        renderHtml(Tree, {
+          id: 'pg-tree',
+          label: memoryLabel(lang),
+          nodes: memoryTree(lang),
+          current: 'fluxo',
+          filter: f || undefined,
+          words: treeWords(lang),
+          sprite,
+        }),
+      ),
+    };
+  }
   if (slug === 'heatmap') {
-    const settings = { weeks: weeksSetting, hours: hoursSetting, count: countSetting };
+    const settings = {
+      weeks: weeksSetting,
+      hours: hoursSetting,
+      count: countSetting,
+      values: valuesSetting,
+    };
     return {
       placeholder: '',
       text: '',
@@ -1385,10 +1433,14 @@ export async function playgroundFor(
               value: 'count',
               label: words('Contagem', 'Count', 'Recuento', 'Comptage', 'Anzahl'),
             },
+            {
+              value: 'values',
+              label: words('Valores', 'Values', 'Valores', 'Valeurs', 'Werte'),
+            },
           ],
         },
       ],
-      combos: await combos([['weeks', 'hours', 'count']], ([k]) =>
+      combos: await combos([['weeks', 'hours', 'count', 'values']], ([k]) =>
         renderHtml(Heatmap, { id: 'pg-hm', ...settings[k as keyof typeof settings](lang) }),
       ),
     };

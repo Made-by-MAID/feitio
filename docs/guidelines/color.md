@@ -15,6 +15,7 @@ Every theme fills the same **roles**. Components never know a color, only a role
 | `line`                | Hairlines and dividers                           |
 | `shadow`              | The hard shadow of lifted paper                  |
 | `ok`, `warn`, `error` | Status ink, each with a `-surface` to sit on     |
+| `group-1` … `group-6` | A group's colour (a Tag's dot): never alone      |
 
 ## The house theme
 
@@ -35,6 +36,12 @@ With no `data-mode`, a page follows the system. `data-mode="light"` or `"dark"` 
 Earthy, from the same family as the cream: **moss green** (it worked), **mustard** (attention),
 **wine** (it failed). The wine is pulled away from the orange so an error never looks like the main
 action. Color never speaks alone: a status always comes with an icon and a word.
+
+## Group colors
+
+Six fixed colors for groups (a note's folder in a memory): moss, rust, wine, slate blue, ochre and
+plum, each readable at 3 to 1 on the page and on lifted paper. They mark a group as decoration only:
+the group's name is always written beside its color.
 
 ## Themes for outside work
 
