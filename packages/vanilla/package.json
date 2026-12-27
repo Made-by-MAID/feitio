@@ -1,7 +1,7 @@
 {
   "name": "@feitio/vanilla",
   "version": "0.8.0",
-  "description": "Feitio's component behaviors in plain JavaScript, for any HTML: Notice, Menu, Dialog, form controls, scroll, status, Kanban, Anchor and ScheduleCalendar.",
+  "description": "Feitio's component behaviors in plain JavaScript, for any HTML: Notice, Menu, Dialog, form controls, scroll, status, Kanban, Anchor, ScheduleCalendar, TabList, Toast and DataTable.",
   "keywords": [
     "feitio",
     "design-system",
@@ -84,11 +84,26 @@
       "types": "./dist/types/anchor/index.d.ts",
       "default": "./dist/anchor.js"
     },
-    "./anchor/source": "./src/anchor/index.ts"
+    "./anchor/source": "./src/anchor/index.ts",
+    "./data-table": {
+      "types": "./dist/types/data-table/index.d.ts",
+      "default": "./dist/data-table.js"
+    },
+    "./data-table/source": "./src/data-table/index.ts",
+    "./tabs": {
+      "types": "./dist/types/tabs/index.d.ts",
+      "default": "./dist/tabs.js"
+    },
+    "./tabs/source": "./src/tabs/index.ts",
+    "./toast": {
+      "types": "./dist/types/toast/index.d.ts",
+      "default": "./dist/toast.js"
+    },
+    "./toast/source": "./src/toast/index.ts"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/notice/index.ts src/menu/index.ts src/forms/index.ts src/schedule/index.ts src/status/index.ts src/scroll/index.ts src/dialog/index.ts src/kanban/index.ts src/anchor/index.ts src/arrival/index.ts --outdir dist --format esm --entry-naming [dir]/[name].[ext] --root src && bun run rename && tsc -p tsconfig.build.json && bun scripts/fix-declarations.ts",
-    "rename": "mv dist/index.js dist/feitio.js && for m in notice menu forms schedule status scroll dialog kanban anchor arrival; do mv dist/$m/index.js dist/$m.js && rmdir dist/$m; done"
+    "build": "rm -rf dist && bun build src/index.ts src/notice/index.ts src/menu/index.ts src/forms/index.ts src/schedule/index.ts src/status/index.ts src/scroll/index.ts src/dialog/index.ts src/kanban/index.ts src/anchor/index.ts src/arrival/index.ts src/data-table/index.ts src/tabs/index.ts src/toast/index.ts --outdir dist --format esm --entry-naming [dir]/[name].[ext] --root src && bun run rename && tsc -p tsconfig.build.json && bun scripts/fix-declarations.ts",
+    "rename": "mv dist/index.js dist/feitio.js && for m in notice menu forms schedule status scroll dialog kanban anchor arrival data-table tabs toast; do mv dist/$m/index.js dist/$m.js && rmdir dist/$m; done"
   },
   "dependencies": {
     "@feitio/core": "workspace:*"

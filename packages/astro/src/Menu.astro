@@ -5,7 +5,8 @@
  * and opens with the popover API: Esc and a click outside close it, the arrows move through it.
  * Each item: { text, href?, current?, lang?, icon?, danger? }; with href it is a link, without it a
  * button. Words stay on one line: the list grows to fit them. A danger item (delete, sign out) is in
- * the error color and goes last; a line sets it apart from the items before it.
+ * the error color and goes last; a line sets it apart from the items before it. With icon, the button
+ * shows only that icon (the "more" of a table row) and the label becomes its name.
  */
 import Icon from './Icon.astro';
 
@@ -31,12 +32,17 @@ interface Props {
   items: Item[];
   id: string;
   size?: 'small';
+  /**
+   * An icon's name, alone on the button in place of the words and the chevron (a table row's "more"):
+   * the label is then the button's name ("More for Pinned versions"), and hint is not used.
+   */
+  icon?: string;
   sprite?: string;
 }
-const { label, hint, items, id, size, sprite } = Astro.props;
+const { label, hint, items, id, size, icon, sprite } = Astro.props;
 ---
 <span class="feitio-menu">
-  <button type="button" class="feitio-button" data-size={size} popovertarget={`${id}-list`} aria-haspopup="true" aria-expanded="false">{label}{hint && <span class="feitio-visually-hidden">{hint}</span>}<Icon name="chevron-down" sprite={sprite} /></button>
+  {icon ? <button type="button" class="feitio-button" data-size={size} data-icon-only="" aria-label={label} popovertarget={`${id}-list`} aria-haspopup="true" aria-expanded="false"><Icon name={icon} sprite={sprite} /></button> : <button type="button" class="feitio-button" data-size={size} popovertarget={`${id}-list`} aria-haspopup="true" aria-expanded="false">{label}{hint && <span class="feitio-visually-hidden">{hint}</span>}<Icon name="chevron-down" sprite={sprite} /></button>}
   <ul class="feitio-menu-list" id={`${id}-list`} popover>
     {
       items.map((item) =>

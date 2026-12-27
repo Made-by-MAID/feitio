@@ -1,0 +1,118 @@
+---
+/**
+ * DataTable: many things of one kind, built on Table (the same lines, and a card per row on a phone).
+ * The header and the columns never move: loading, empty and failed all show inside the table. Each
+ * row's name (its first cell) is a real link to its page, and the row never opens on a click
+ * elsewhere; what does not fit a column goes in the row's menu (···), and a row with none has no
+ * button. Above it, the filters (the filters slot); between them and the table, the views on the left
+ * (views) and what the list adds up to on the right (summary); below it, Pagination (the default slot).
+ *
+ * With selectable, a box on each row and one in the header for the page: while something is selected,
+ * the selection bar takes the filters' place, says how many and of what, carries the batch actions
+ * (the actions slot) and, once the whole page is selected, offers every row of the list. Each action
+ * acts on all of them; one that destroys asks first in a Dialog with the number. Selecting is for the
+ * table only: the cards on a phone have no boxes. The behavior comes from @feitio/vanilla; the table
+ * says what is selected with feitio-selection ({ keys, all }).
+ */
+import Menu from './Menu.astro';
+import Skeleton from './Skeleton.astro';
+
+type MenuItem = { text: string; href?: string; icon?: string; danger?: boolean };
+interface Props {
+  id: string;
+  /** The table's title, shown above it; it names the scrolling region. */
+  caption?: string;
+  /** The table's name for a screen reader when it has no caption (the first column's by default). */
+  label?: string;
+  columns: { label: string; align?: 'end' }[];
+  /**
+   * Each row: its key (the value its box carries), its name (for the box and the menu's words), one
+   * cell per column as HTML (the first one the link to its page), and its menu's items, if any.
+   */
+  rows: { key: string; name: string; cells: string[]; menu?: MenuItem[] }[];
+  /**
+   * ready (the rows); loading (the same columns, in skeleton); empty (it never had anything: what it is
+   * for and how to start); filtered (empty because of the filters: clear them); failed (what happened,
+   * try again, the filters kept). Every state but ready and loading says message, with the next slot
+   * for its one button (start, clear the filters, try again).
+   */
+  state?: 'ready' | 'loading' | 'empty' | 'filtered' | 'failed';
+  message?: { title: string; text?: string };
+  /** How many skeleton rows while it loads. */
+  loadingRows?: number;
+  loadingLabel?: string;
+  /** The rows have a menu (···) in a last column, kept in every state so the columns never move. */
+  menus?: boolean;
+  /** "{name}": the menu button's name, the row's name in it. */
+  menuLabel?: string;
+  /** The menus column's name, for a screen reader. */
+  menusLabel?: string;
+  /** Boxes to select rows, and the selection bar. */
+  selectable?: boolean;
+  /** How many rows the list has in all its pages, to offer them all once the page is selected. */
+  total?: number;
+  /** "{n}": how many and of what ("{n} posts selected"). */
+  selectedLabel?: string;
+  /** "{n}": the offer to select every row of the list ("Select all {n}"). */
+  selectAllLabel?: string;
+  selectPageLabel?: string;
+  /** "{name}": a row's box ("Select {name}"). */
+  selectRowLabel?: string;
+  clearLabel?: string;
+  /** The selection bar's name, for a screen reader. */
+  selectionLabel?: string;
+  sprite?: string;
+}
+const {
+  id,
+  caption,
+  label,
+  columns,
+  rows,
+  state = 'ready',
+  message,
+  loadingRows = 3,
+  loadingLabel = 'Carregando…',
+  menus = false,
+  menuLabel = 'Mais: {name}',
+  menusLabel = 'Ações',
+  selectable = false,
+  total,
+  selectedLabel = '{n} selecionados',
+  selectAllLabel = 'Selecionar todos os {n}',
+  selectPageLabel = 'Selecionar todos desta página',
+  selectRowLabel = 'Selecionar {name}',
+  clearLabel = 'Limpar a seleção',
+  selectionLabel = 'Seleção',
+  sprite,
+} = Astro.props;
+const cap = `${id}-cap`;
+const showRows = state === 'ready' && rows.length > 0;
+const span = columns.length + (selectable ? 1 : 0) + (menus ? 1 : 0);
+const named = (template: string, name: string) => template.replaceAll('{name}', name);
+const filters = Astro.slots.has('filters');
+const views = Astro.slots.has('views');
+const summary = Astro.slots.has('summary');
+const batch = Astro.slots.has('actions');
+const next = Astro.slots.has('next');
+---
+<div class="feitio-data-table" id={id} data-state={state} data-total={selectable && total !== undefined ? total : undefined}>
+  {filters && <div class="filters"><slot name="filters" /></div>}
+  {selectable && <div class="selection" role="group" aria-label={selectionLabel}><span class="count" aria-live="polite" data-label={selectedLabel}></span>{batch && <slot name="actions" />}{total !== undefined && <button type="button" class="feitio-button all" data-size="small" hidden>{selectAllLabel.replaceAll('{n}', String(total))}</button>}<button type="button" class="feitio-button clear" data-size="small">{clearLabel}</button></div>}
+  {(views || summary) && <div class="views">{views && <slot name="views" />}{summary && <p class="summary"><slot name="summary" /></p>}</div>}
+  <div class="feitio-table-frame">
+    <div class="feitio-table-scroll" tabindex="0" role="region" aria-labelledby={caption ? cap : undefined} aria-label={caption ? undefined : (label ?? columns[0]?.label)}>
+      <table class="feitio-table" aria-busy={state === 'loading' ? 'true' : undefined}>
+        {caption && <caption id={cap}>{caption}</caption>}
+        <thead><tr>{selectable && <th scope="col" class="select">{showRows ? <label><input type="checkbox" /><span class="feitio-visually-hidden">{selectPageLabel}</span></label> : <span class="feitio-visually-hidden">{selectPageLabel}</span>}</th>}{columns.map((c) => <th scope="col" data-align={c.align}>{c.label}</th>)}{menus && <th scope="col" class="menu"><span class="feitio-visually-hidden">{menusLabel}</span></th>}</tr></thead>
+        <tbody>{state === 'loading' ? Array.from({ length: loadingRows }, (_, r) => <tr class="loading">{selectable && <td class="select"></td>}{columns.map((c, i) => <td class={i === 0 ? 'title' : undefined} data-label={i === 0 ? undefined : c.label}><Skeleton lines={1} size="small" label={r === 0 && i === 0 ? loadingLabel : ''} /></td>)}{menus && <td class="menu"></td>}</tr>) : showRows ? rows.map((row) => <tr>{selectable && <td class="select"><input type="checkbox" value={row.key} aria-label={named(selectRowLabel, row.name)} /></td>}{row.cells.map((cell, i) => i === 0 ? <td class="title" set:html={cell} /> : <td data-align={columns[i]?.align} data-label={columns[i]?.label} set:html={cell} />)}{menus && <td class="menu">{row.menu && row.menu.length > 0 && <Menu id={`${id}-${row.key}`} label={named(menuLabel, row.name)} icon="more" size="small" items={row.menu} sprite={sprite} />}</td>}</tr>) : <tr class="message"><td class="state" colspan={span}><div class="what" role={state === 'failed' ? 'alert' : undefined}>{message && <strong>{message.title}</strong>}{message?.text && <p>{message.text}</p>}{next && <slot name="next" />}</div></td></tr>}</tbody>
+      </table>
+    </div>
+  </div>
+  <slot />
+</div>
+<script>
+  import { dataTables } from '@feitio/vanilla/data-table/source';
+  const page = window as Window & { feitioDataTables?: ReturnType<typeof dataTables> };
+  page.feitioDataTables ??= dataTables(window);
+</script>

@@ -28,30 +28,51 @@ export interface MenuProps {
   items: MenuItem[];
   id: string;
   size?: 'small';
+  /**
+   * An icon's name, alone on the button in place of the words and the chevron (a table row's "more"):
+   * the label is then the button's name ("More for Pinned versions"), and hint is not used.
+   */
+  icon?: string;
   sprite?: string;
 }
 
 /**
  * Menu: a button that opens a short list of links or actions, moved through with the arrows. Words stay
- * on one line; a danger item goes last, in the error color, after a line.
+ * on one line; a danger item goes last, in the error color, after a line. With icon, the button shows only
+ * that icon and the label is its name.
  */
-export function Menu({ label, hint, items, id, size, sprite }: MenuProps): ReactElement {
+export function Menu({ label, hint, items, id, size, icon, sprite }: MenuProps): ReactElement {
   const ref = useRef<HTMLSpanElement>(null);
   useElementBehavior(ref, 'menu', wireMenu);
   return (
     <span className="feitio-menu" ref={ref}>
-      <button
-        type="button"
-        className="feitio-button"
-        data-size={size}
-        popoverTarget={`${id}-list`}
-        aria-haspopup="true"
-        aria-expanded="false"
-      >
-        {label}
-        {hint && <span className="feitio-visually-hidden">{hint}</span>}
-        <Icon name="chevron-down" sprite={sprite} />
-      </button>
+      {icon ? (
+        <button
+          type="button"
+          className="feitio-button"
+          data-size={size}
+          data-icon-only=""
+          aria-label={label}
+          popoverTarget={`${id}-list`}
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          <Icon name={icon} sprite={sprite} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="feitio-button"
+          data-size={size}
+          popoverTarget={`${id}-list`}
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          {label}
+          {hint && <span className="feitio-visually-hidden">{hint}</span>}
+          <Icon name="chevron-down" sprite={sprite} />
+        </button>
+      )}
       <ul className="feitio-menu-list" id={`${id}-list`} popover="">
         {items.map((item) =>
           item.href ? (

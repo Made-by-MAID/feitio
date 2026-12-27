@@ -1,0 +1,35 @@
+---
+/**
+ * TabList: the parts of one thing side by side, each its own page. Only words: the current one in ink
+ * with a thick hand-drawn stroke under it, on a hairline; a pointer over another darkens it and draws a
+ * thin stroke in the line's color, never cutting the hairline. Each tab is a link (aria-current="page"
+ * on the current one): the back button works and a tab can be shared. No arrow keys and nothing
+ * disabled: a part that does not exist yet keeps its tab, and its page says what comes first. On a
+ * phone the row scrolls sideways, opens with the current tab in view and fades at the ends while there
+ * is more (the behavior from @feitio/vanilla).
+ */
+interface Props {
+  /** What the tabs are, for a screen reader ("Parts of this post"). */
+  label: string;
+  items: {
+    /** One or two words. */
+    text: string;
+    href: string;
+    current?: boolean;
+    /** A number, when it helps (texts in the round, events in the history). */
+    count?: number;
+    /** The count in words, for a screen reader ("3 texts"); the number alone by default. */
+    countLabel?: string;
+  }[];
+}
+const { label, items } = Astro.props;
+---
+<nav class="feitio-tabs" aria-label={label}><ul>{items.map((i) => <li><a href={i.href} aria-current={i.current ? 'page' : undefined}><span class="text">{i.text}</span>{i.count !== undefined && <span class="count"><span aria-hidden="true">{i.count}</span><span class="feitio-visually-hidden">{i.countLabel ?? String(i.count)}</span></span>}</a></li>)}</ul></nav>
+<script>
+  import { tabLists } from '@feitio/vanilla/tabs/source';
+  const page = window as Window & { feitioTabLists?: boolean };
+  if (!page.feitioTabLists) {
+    page.feitioTabLists = true;
+    tabLists(window);
+  }
+</script>

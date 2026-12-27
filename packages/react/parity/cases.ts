@@ -227,6 +227,79 @@ export const cases: ParityCase[] = [
       confirmWord: { word: 'APAGAR', label: 'Digite APAGAR' },
     },
   },
+  {
+    id: 'data-table',
+    component: 'DataTable',
+    props: {
+      id: 'dt',
+      label: 'Posts',
+      columns: [{ label: 'Post' }, { label: 'Stage' }, { label: 'Since', align: 'end' }],
+      rows: [
+        {
+          key: 'p1',
+          name: 'Why I test first',
+          cells: ['Why I test first', 'Scheduled', '11 Dec'],
+          menu: [{ text: 'Duplicate' }, { text: 'Discard', danger: true }],
+        },
+        { key: 'p2', name: 'Pinned versions', cells: ['Pinned versions', 'Art', '9 Dec'] },
+      ],
+      menus: true,
+      menuLabel: 'More for {name}',
+      selectable: true,
+      total: 48,
+      selectedLabel: '{n} posts selected',
+      selectAllLabel: 'Select all {n}',
+      selectPageLabel: 'Select all on this page',
+      selectRowLabel: 'Select {name}',
+      clearLabel: 'Clear selection',
+      sprite: '/s.svg',
+    },
+    slots: {
+      filters: 'Filters',
+      views: 'Table, Board',
+      summary: '48 posts',
+      actions: 'Discard',
+      default: 'Pages',
+    },
+  },
+  {
+    id: 'data-table-loading',
+    component: 'DataTable',
+    props: {
+      id: 'dt2',
+      caption: 'Posts',
+      columns: [{ label: 'Post' }, { label: 'Stage' }],
+      rows: [],
+      state: 'loading',
+      loadingRows: 2,
+      menus: true,
+      selectable: true,
+    },
+  },
+  {
+    id: 'data-table-empty',
+    component: 'DataTable',
+    props: {
+      id: 'dt3',
+      columns: [{ label: 'Post' }],
+      rows: [],
+      state: 'empty',
+      message: { title: 'No posts yet', text: 'Ideas land here every night.' },
+    },
+    slots: { next: 'Write the first idea' },
+  },
+  {
+    id: 'data-table-failed',
+    component: 'DataTable',
+    props: {
+      id: 'dt4',
+      columns: [{ label: 'Post' }, { label: 'Stage' }],
+      rows: [{ key: 'p1', name: 'A', cells: ['A', 'B'] }],
+      state: 'failed',
+      message: { title: 'The list did not load' },
+      selectable: true,
+    },
+  },
   { id: 'divider', component: 'Divider', props: {} },
   {
     id: 'page-dashboard',
@@ -278,6 +351,48 @@ export const cases: ParityCase[] = [
     component: 'Page',
     props: { layout: 'board', title: 'Posts' },
     slots: { default: 'Board' },
+  },
+  {
+    id: 'page-header',
+    component: 'PageHeader',
+    props: { title: 'Posts', lede: 'Every LinkedIn post, from the idea to published.' },
+    slots: { actions: 'New idea' },
+  },
+  {
+    id: 'page-header-detail',
+    component: 'PageHeader',
+    props: {
+      title: 'A Mac mini as a server',
+      trail: [{ text: 'Posts board', href: '/posts/' }],
+      trailLabel: 'You are here',
+      status: { text: 'Waiting for you', status: 'warn' },
+      facts: [
+        { icon: 'calendar', text: 'Written tonight, 02:14' },
+        { icon: 'task', text: 'Round 1 of texts' },
+      ],
+      level: 2,
+      sprite: '/s.svg',
+    },
+  },
+  {
+    id: 'page-header-back',
+    component: 'PageHeader',
+    props: {
+      title: 'Pinned versions',
+      back: { href: '/posts/', label: 'Posts' },
+      status: { text: 'Art in progress' },
+    },
+  },
+  {
+    id: 'page-status',
+    component: 'Page',
+    props: {
+      layout: 'detail',
+      title: 'A post',
+      status: { text: 'Scheduled', status: 'ok' },
+      facts: [{ icon: 'clock', text: '09:00' }],
+    },
+    slots: { default: 'The post', actions: 'See the idea' },
   },
   { id: 'skeleton', component: 'Skeleton', props: {} },
   {
@@ -742,6 +857,20 @@ export const cases: ParityCase[] = [
       ],
     },
   },
+  {
+    id: 'menu-icon',
+    component: 'Menu',
+    props: {
+      id: 'm3',
+      label: 'More for Pinned versions',
+      icon: 'more',
+      size: 'small',
+      items: [
+        { text: 'See the post', href: '#p' },
+        { text: 'Discard', danger: true },
+      ],
+    },
+  },
   { id: 'notice', component: 'Notice', props: { title: 'Atenção' } },
   {
     id: 'notice-text',
@@ -919,6 +1048,30 @@ export const cases: ParityCase[] = [
       compact: true,
     },
   },
+  {
+    id: 'tab-list',
+    component: 'TabList',
+    props: {
+      label: 'Parts of this post',
+      items: [
+        { text: 'Text', href: '#t', current: true },
+        { text: 'Art', href: '#a' },
+        { text: 'History', href: '#h' },
+      ],
+    },
+  },
+  {
+    id: 'tab-list-count',
+    component: 'TabList',
+    props: {
+      label: 'Parts',
+      items: [
+        { text: 'Text', href: '#t', count: 3, countLabel: '3 texts' },
+        { text: 'Art', href: '#a', current: true },
+        { text: 'History', href: '#h', count: 4 },
+      ],
+    },
+  },
   { id: 'tag', component: 'Tag', props: {}, slots: { default: 'Novo' } },
   {
     id: 'tag-ok',
@@ -1007,6 +1160,39 @@ export const cases: ParityCase[] = [
     component: 'VisuallyHidden',
     props: {},
     slots: { default: 'Só ouvido' },
+  },
+  {
+    id: 'toast',
+    component: 'Toast',
+    props: {
+      title: 'Drafts are ready',
+      link: { href: '#round', text: 'Open the round' },
+      closeLabel: 'Close the alert',
+    },
+    slots: { default: 'A Mac mini as a server · 3 texts · now' },
+  },
+  {
+    id: 'toast-ok',
+    component: 'Toast',
+    props: { status: 'ok', title: 'Post published', timeout: 5000, id: 't1', hidden: true },
+  },
+  {
+    id: 'toast-warn',
+    component: 'Toast',
+    props: { status: 'warn', title: 'The session ends in 2 days', timeout: 0, sprite: '/s.svg' },
+  },
+  {
+    id: 'toast-error',
+    component: 'Toast',
+    props: { status: 'error', title: 'The post was not published' },
+    slots: { default: 'LinkedIn did not answer' },
+  },
+  { id: 'toast-stack', component: 'ToastStack', props: {} },
+  {
+    id: 'toast-stack-label',
+    component: 'ToastStack',
+    props: { label: 'Alerts' },
+    slots: { default: 'Alerts' },
   },
   ...GLYPH_WORDS.flatMap(glyphCases),
 ];

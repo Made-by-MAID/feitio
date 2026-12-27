@@ -1,0 +1,51 @@
+---
+/**
+ * PageHeader: the top of a page: the way back (the trail to the list it came from, or one "← back"
+ * link), what this is (the title, its one status, a line about it), up to four facts and what can be
+ * done here. Page draws it as its header; alone, it tops a page that has its own frame.
+ *
+ * The title is the thing's name, up to 60 characters: two lines at most, balanced, never cut. One
+ * status, a Tag (a second state is a fact or a Notice). Facts: up to 4, an icon and a short value
+ * each. Actions (the slot): at most one primary, only where the page exists for it, up to two others,
+ * the rest in a "More actions" Menu; an action that cannot run now stays in sight, disabled, with the
+ * reason under it (an element with class="reason", tied by aria-describedby). On a phone it stacks:
+ * the trail, the title, the status, the facts, the actions in one wrapping row.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import Icon from './Icon.astro';
+import Tag from './Tag.astro';
+
+interface Props {
+  title: string;
+  /** One line about the page (a list page: what is in it). */
+  lede?: string;
+  /** The places above this page, the page itself being the current one. */
+  trail?: { text: string; href: string }[];
+  /** The name of the way back, for a screen reader (Breadcrumbs' own by default). */
+  trailLabel?: string;
+  /** One link back above the title ("← Agenda"), for a page one step deep; it takes the trail's place. */
+  back?: { href: string; label: string };
+  /** The thing's state, one Tag beside the title: its word and its status (none is information). */
+  status?: { text: string; status?: 'ok' | 'warn' | 'error' };
+  /** Up to 4 facts under the title, each an icon and a short value (32 characters). */
+  facts?: { icon: string; text: string }[];
+  /** The title's level: 1 at the top of a page (by default), 2 to 4 inside another one. */
+  level?: 1 | 2 | 3 | 4;
+  sprite?: string;
+}
+const {
+  title,
+  lede,
+  trail = [],
+  trailLabel,
+  back,
+  status,
+  facts = [],
+  level = 1,
+  sprite,
+} = Astro.props;
+const Title = `h${level}`;
+// Rendered first: a slot passed but empty (a Page with no actions) makes no actions box, as in React.
+const actions = Astro.slots.has('actions') ? (await Astro.slots.render('actions')).trim() : '';
+---
+<header class="feitio-page-header">{back ? <a class="back" href={back.href}><Icon name="arrow-left" sprite={sprite} /><span>{back.label}</span></a> : trail.length > 0 && <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />}<div class="head"><div class="what"><Title>{title}</Title>{status && <Tag status={status.status} sprite={sprite}>{status.text}</Tag>}{lede && <p class="lede">{lede}</p>}{facts.length > 0 && <ul class="facts">{facts.map((f) => <li><Icon name={f.icon} sprite={sprite} /><span>{f.text}</span></li>)}</ul>}</div>{actions && <div class="actions" set:html={actions} />}</div></header>

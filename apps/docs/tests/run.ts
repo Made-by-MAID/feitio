@@ -470,6 +470,184 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// TabList: the current tab in ink with its 3px stroke, links in the Tab order and no arrow keys; hover
+// draws a thinner stroke in the line's color, never cutting the hairline. On a phone the long row
+// scrolls sideways, opens with the current tab in view and shows its soft edge while there is more.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'tablist');
+  await page.goto(`${origin}/en/components/tablist/`);
+  const first = page.locator('.feitio-example .feitio-tabs').first();
+  const stroke = (await first.locator('a[aria-current="page"]').evaluate((a) => {
+    const after = getComputedStyle(a, '::after');
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--feitio-color-text)';
+    a.append(probe);
+    const ink = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      height: after.height,
+      ink: after.backgroundColor === ink,
+      color: getComputedStyle(a).color === ink,
+    };
+  })) as { height: string; ink: boolean; color: boolean };
+  check(
+    stroke.height === '3px' && stroke.ink && stroke.color,
+    `tablist: the current tab is not ink with a 3px stroke (${JSON.stringify(stroke)})`,
+  );
+  const other = first.locator('a:not([aria-current])').first();
+  await other.hover();
+  await page.waitForTimeout(500);
+  const hover = await other.evaluate((a) => getComputedStyle(a, '::after').height);
+  check(hover === '2px', `tablist: hover draws a ${hover} stroke`);
+  check((await first.getByRole('tab').count()) === 0, 'tablist: the tabs are not links');
+  await page.close();
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  watch(phone, 'tablist phone');
+  await phone.goto(`${origin}/en/components/tablist/`);
+  await settled(phone);
+  const many = phone.locator('.feitio-example:has(#ex-abas-celular) .feitio-tabs');
+  const row = (await many.evaluate((nav) => {
+    const ul = nav.querySelector('ul') as HTMLElement;
+    const current = nav.querySelector('a[aria-current="page"]') as HTMLElement;
+    const box = ul.getBoundingClientRect();
+    const tab = current.getBoundingClientRect();
+    return {
+      scrolls: ul.scrollWidth > ul.clientWidth,
+      inView: tab.left >= box.left - 1 && tab.right <= box.right + 1,
+      edge: nav.hasAttribute('data-more-start') || nav.hasAttribute('data-more-end'),
+    };
+  })) as { scrolls: boolean; inView: boolean; edge: boolean };
+  check(row.scrolls, 'tablist phone: the long row does not scroll sideways');
+  check(row.inView, 'tablist phone: the current tab is not in view');
+  check(row.edge, 'tablist phone: no soft edge while there is more');
+  await phone.close();
+}
+
+// Toast: each button brings its toast into the stack, the newest on top; a fourth pushes the oldest
+// out; the error is an alert with no timer and stays; the close button closes; the stack is a polite
+// status region.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'toast');
+  await page.goto(`${origin}/en/components/toast/`);
+  const stack = page.locator('.feitio-toasts');
+  check((await stack.getAttribute('role')) === 'status', 'toast: the stack is not a status region');
+  for (const n of [1, 2, 3, 4]) await page.click(`[data-toast-show="ex-toast-${n}"]`);
+  await page.waitForTimeout(700);
+  const seen = (await stack.evaluate((s) =>
+    [...s.querySelectorAll<HTMLElement>('.feitio-toast')]
+      .filter((t) => !t.hidden)
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+      .map((t) => t.id),
+  )) as string[];
+  check(
+    seen.join() === 'ex-toast-4,ex-toast-3,ex-toast-2',
+    `toast: in sight, from the top, ${seen.join()} instead of the newest three`,
+  );
+  const error = page.locator('#ex-toast-4');
+  check((await error.getAttribute('role')) === 'alert', 'toast: the error is not an alert');
+  check((await error.locator('.timer').count()) === 0, 'toast: the error has a timer');
+  const fixed = await stack.evaluate((s) => getComputedStyle(s).position);
+  check(fixed === 'fixed', `toast: the stack is ${fixed}, not fixed at the top right`);
+  await page.click('#ex-toast-4 .close');
+  await page.waitForTimeout(700);
+  check(await error.isHidden(), 'toast: the close button did not close the error');
+  await page.close();
+}
+
+// DataTable: checking a row brings the selection bar in place of the filters, says how many, and
+// half checks the header box; the whole page offers every row; clear takes the bar away and gives the
+// focus to the header box. On a phone, cards with no boxes. The failed table is an alert.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'datatable');
+  await page.goto(`${origin}/en/components/datatable/`);
+  const table = page.locator('#ex-dt-ready');
+  const filters = table.locator('> .filters');
+  const bar = table.locator('> .selection');
+  check(await filters.isVisible(), 'datatable: the filters do not show');
+  check(await bar.isHidden(), 'datatable: the selection bar shows with nothing selected');
+  await table.getByRole('checkbox', { name: 'Select Pinned versions' }).check();
+  check(await bar.isVisible(), 'datatable: no selection bar after checking a row');
+  check(await filters.isHidden(), 'datatable: the filters stay beside the selection bar');
+  check(
+    (await bar.locator('.count').textContent()) === '1 posts selected',
+    `datatable: the bar says "${await bar.locator('.count').textContent()}"`,
+  );
+  const header = table.getByRole('checkbox', { name: 'Select all on this page' });
+  check(
+    await header.evaluate((box) => (box as HTMLInputElement).indeterminate),
+    'datatable: the header box is not half checked',
+  );
+  await header.check();
+  await bar.getByRole('button', { name: 'Select all 48' }).click();
+  check(
+    (await bar.locator('.count').textContent()) === '48 posts selected',
+    'datatable: selecting all did not count the whole list',
+  );
+  await bar.getByRole('button', { name: 'Clear selection' }).click();
+  check(await bar.isHidden(), 'datatable: the bar stays after clearing');
+  check(
+    await header.evaluate((box) => document.activeElement === box),
+    'datatable: the focus did not go back to the header box',
+  );
+  check(
+    (await page.locator('#ex-dt-failed [role="alert"]').count()) === 1,
+    'datatable: the failure is not an alert',
+  );
+  const menu = table.getByRole('button', { name: 'More for Pinned versions' });
+  await menu.click();
+  await page.waitForTimeout(300);
+  check(
+    (await menu.getAttribute('aria-expanded')) === 'true',
+    'datatable: the row menu did not open',
+  );
+  await page.keyboard.press('Escape');
+  await page.close();
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  watch(phone, 'datatable phone');
+  await phone.goto(`${origin}/en/components/datatable/`);
+  const boxes = await phone
+    .locator('#ex-dt-ready td.select')
+    .first()
+    .evaluate((td) => getComputedStyle(td).display);
+  check(boxes === 'none', `datatable phone: the cards show their boxes (${boxes})`);
+  await phone.close();
+}
+
+// PageHeader: an action that cannot run now stays, disabled, its reason tied to it; on a phone the
+// actions go under the facts.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  watch(page, 'pageheader');
+  await page.goto(`${origin}/en/components/pageheader/`);
+  const button = page.locator('[aria-describedby="ex-ph-why"]');
+  check(await button.isDisabled(), 'pageheader: the unavailable action is not disabled');
+  check(
+    (await page.locator('#ex-ph-why').textContent())?.includes('approve') === true,
+    'pageheader: the reason is not written',
+  );
+  const order = (await page
+    .locator('.feitio-example .feitio-page-header')
+    .first()
+    .evaluate((h) => {
+      const top = (s: string) => (h.querySelector(s) as HTMLElement).getBoundingClientRect().top;
+      return [
+        top('.feitio-breadcrumbs'),
+        top('h3'),
+        top('.feitio-tag'),
+        top('.facts'),
+        top('.actions'),
+      ];
+    })) as number[];
+  check(
+    order.every((y, i) => i === 0 || y > (order[i - 1] ?? 0)),
+    `pageheader phone: not stacked trail, title, status, facts, actions (${order.join()})`,
+  );
+  await page.close();
+}
+
 // Textarea with a limit, on its page: the counter follows the typing and, past the limit, says how many
 // too many and marks the field invalid, without cutting the text. Tag: the plain one has no icon.
 {

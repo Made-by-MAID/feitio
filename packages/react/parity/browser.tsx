@@ -2,8 +2,8 @@
  * The React port in a real browser: the page is rendered on the server, hydrated (with no mismatch),
  * and each behavior the hooks wire is driven as a person would: the Menu with the keyboard, the
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
- * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state and a
- * ScheduleCalendar moving through time.
+ * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state, a
+ * ScheduleCalendar moving through time, a DataTable's selection and Toasts from state.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -176,6 +176,35 @@ check(
     'true',
   'ScheduleCalendar: the switch shows the month',
 );
+
+// DataTable: a row box brings the bar and reaches onSelectionChange; the page offers the whole list.
+await page.check('#posts td.select input[value="p2"]');
+await page.waitForTimeout(100);
+check((await page.textContent('#posts .selection .count')) === '1 posts', 'DataTable: the count');
+check((await page.textContent('#selected')) === 'p2', 'DataTable: onSelectionChange');
+await page.check('#posts th.select input');
+await page.click('#posts .selection .all');
+await page.waitForTimeout(100);
+check((await page.textContent('#selected')) === 'all', 'DataTable: select all');
+await page.click('#posts .selection .clear');
+await page.waitForTimeout(100);
+check(
+  (await page.textContent('#selected')) === 'none',
+  `DataTable: clear (${await page.textContent('#selected')})`,
+);
+
+// Toast from state: rendered in its stack it arrives; a fourth pushes the oldest out, and onClose
+// takes it out of the state.
+for (let n = 0; n < 4; n += 1) await page.click('#alert');
+await page.waitForTimeout(900);
+check(
+  (await page.locator('.feitio-toasts .feitio-toast').count()) === 3,
+  `Toast: ${await page.locator('.feitio-toasts .feitio-toast').count()} in the stack instead of 3`,
+);
+check((await page.locator('#toast-1').count()) === 0, 'Toast: the oldest stayed');
+await page.click('#toast-4 .close');
+await page.waitForTimeout(900);
+check((await page.locator('#toast-4').count()) === 0, 'Toast: onClose did not take it out');
 
 await browser.close();
 server.stop();
