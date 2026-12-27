@@ -1,0 +1,20 @@
+---
+/**
+ * ToastStack: where Toasts arrive, at the top right of the content, below the header: one per page,
+ * in place from the start, so a screen reader hears each one that comes in, politely (an error, at
+ * once, by its own role="alert"). Up to three in sight, the newest on top; a fourth pushes the oldest
+ * out. Without a toast in sight it takes no room and catches no click. --feitio-toasts-top sets how far
+ * from the top of the window it sits (under a taller header).
+ */
+interface Props {
+  /** The region's name, for a screen reader. */
+  label?: string;
+}
+const { label = 'Alertas' } = Astro.props;
+---
+<div class="feitio-toasts" role="status" aria-live="polite" aria-label={label}><slot /></div>
+<script>
+  import { toasts } from '@feitio/vanilla/toast/source';
+  const page = window as Window & { feitioToast?: ReturnType<typeof toasts> };
+  page.feitioToast ??= toasts(window);
+</script>

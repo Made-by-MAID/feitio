@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Breadcrumbs } from './Breadcrumbs.tsx';
-import { Icon } from './Icon.tsx';
+import { PageHeader } from './PageHeader.tsx';
 
 export interface PageProps {
   layout?: 'dashboard' | 'sections' | 'detail' | 'board';
@@ -14,6 +13,12 @@ export interface PageProps {
   trailLabel?: string;
   /** One link back above the title ("← Agenda"), for a page one step deep; it takes the trail's place. */
   back?: { href: string; label: string };
+  /** The thing's state, one Tag beside the title (PageHeader's). */
+  status?: { text: string; status?: 'ok' | 'warn' | 'error' };
+  /** Up to 4 facts under the title, each an icon and a short value (PageHeader's). */
+  facts?: { icon: string; text: string }[];
+  /** What can be done here, beside the title (PageHeader's actions). */
+  actions?: ReactNode;
   /** The name of the detail's summary, for a screen reader. */
   asideLabel?: string;
   sprite?: string;
@@ -29,7 +34,7 @@ export interface PageProps {
   children?: ReactNode;
 }
 
-/** Page: a page's frame inside an AppShell: its header, and its content in one of four layouts. */
+/** Page: a page's frame inside an AppShell: its header (a PageHeader), and its content in one of four layouts. */
 export function Page({
   layout = 'sections',
   width,
@@ -38,6 +43,9 @@ export function Page({
   trail = [],
   trailLabel,
   back,
+  status,
+  facts,
+  actions,
   asideLabel = 'Resumo',
   sprite,
   as: Tag = 'main',
@@ -45,7 +53,6 @@ export function Page({
   aside,
   children,
 }: PageProps): ReactElement {
-  const Title = Tag === 'main' ? 'h1' : (`h${level}` as const);
   // No summary: null, undefined, false, 0 or blank text (as with `count && <Summary />`).
   const hasAside =
     aside != null &&
@@ -58,20 +65,18 @@ export function Page({
       data-layout={layout}
       data-width={layout === 'detail' && width === 'full' ? 'full' : undefined}
     >
-      <header className="feitio-page-header">
-        {back ? (
-          <a className="back" href={back.href}>
-            <Icon name="arrow-left" sprite={sprite} />
-            <span>{back.label}</span>
-          </a>
-        ) : (
-          trail.length > 0 && (
-            <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />
-          )
-        )}
-        <Title>{title}</Title>
-        {lede && <p className="lede">{lede}</p>}
-      </header>
+      <PageHeader
+        title={title}
+        lede={lede}
+        trail={trail}
+        trailLabel={trailLabel}
+        back={back}
+        status={status}
+        facts={facts}
+        level={Tag === 'main' ? 1 : level}
+        sprite={sprite}
+        actions={actions}
+      />
       {layout === 'detail' ? (
         <div className="feitio-page-detail">
           {hasAside && (

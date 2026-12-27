@@ -1,11 +1,14 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
+import { dataTables } from '@feitio/vanilla/data-table/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
 import { schedules } from '@feitio/vanilla/schedule/source';
 import { scrolls } from '@feitio/vanilla/scroll/source';
+import { tabLists } from '@feitio/vanilla/tabs/source';
 import { noticeApi } from './notices.ts';
+import { toastApi } from './toasts.ts';
 
 /** The form controls of the page: Switch words, SegmentedControl choice, AM/PM, FilterField. */
 export function wireForms(window: Window): void {
@@ -45,4 +48,19 @@ export function wireAnchor(element: HTMLElement): void {
 /** One Kanban: its tabs, dragging, the move button and the new card. */
 export function wireKanban(element: HTMLElement): void {
   kanbans(window, element);
+}
+
+/** One TabList: the current tab in view on a phone, and the soft edges. */
+export function wireTabList(element: HTMLElement): void {
+  tabLists(window, element);
+}
+
+/** One Toast: its close button and, when timed, its clock; in sight in a stack, it arrives on top. */
+export function wireToast(element: HTMLElement): void {
+  toastApi(window).wire(element);
+}
+
+/** One DataTable: its row boxes, the header box and the selection bar. */
+export function wireDataTable(element: HTMLElement): void {
+  dataTables(window, element);
 }

@@ -1783,6 +1783,35 @@
     content: none;
   }
 }
+/* The copy of Table above is not in a layer, so it wins over DataTable's own rules in Feitio's components
+   layer: the site gives DataTable those rules back. */
+.feitio-data-table .feitio-table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+.feitio-data-table .feitio-table :is(th, td).select {
+  padding-inline-end: 0;
+}
+.feitio-data-table .feitio-table :is(th, td).menu {
+  padding-block: 0;
+}
+.feitio-data-table .feitio-table td.state {
+  padding: var(--feitio-space-4) var(--feitio-space-3);
+}
+.feitio-data-table .feitio-table :is(tr.message, tr.loading):hover {
+  background: transparent;
+}
+@container (max-width: 39.99rem) {
+  .feitio-data-table .feitio-table :is(th, td).select,
+  .feitio-data-table .feitio-table td.menu:empty {
+    display: none;
+  }
+  .feitio-data-table .feitio-table :is(td.menu, td.state) {
+    display: block;
+  }
+  .feitio-data-table .feitio-table :is(td.menu, td.state)::before {
+    content: none;
+  }
+}
 .feitio-summary-list > div {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) auto;

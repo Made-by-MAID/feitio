@@ -1,6 +1,7 @@
 import { type ReactElement, useRef, useState } from 'react';
 import {
   Button,
+  DataTable,
   Dialog,
   FilterField,
   Menu,
@@ -9,8 +10,11 @@ import {
   SegmentedControl,
   StatusOverlay,
   Switch,
+  TabList,
   Textarea,
   TimeInput,
+  Toast,
+  ToastStack,
   useNotices,
 } from '../src/index.ts';
 
@@ -21,6 +25,8 @@ export function App(): ReactElement {
   const [moved, setMoved] = useState('');
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
+  const [selected, setSelected] = useState('none');
+  const [alerts, setAlerts] = useState<number[]>([]);
   return (
     <main id="content">
       <h1>Feitio React</h1>
@@ -64,6 +70,46 @@ export function App(): ReactElement {
         <li data-search="banana">Banana</li>
         <li data-search="manga">Manga</li>
       </ul>
+      <TabList
+        label="Partes"
+        items={[
+          { text: 'Texto', href: '#t', current: true, count: 3, countLabel: '3 textos' },
+          { text: 'Arte', href: '#a' },
+        ]}
+      />
+      <DataTable
+        id="posts"
+        columns={[{ label: 'Post' }, { label: 'Etapa' }]}
+        rows={[
+          {
+            key: 'p1',
+            name: 'Um',
+            cells: ['Um', 'Arte'],
+            menu: [{ text: 'Apagar', danger: true }],
+          },
+          { key: 'p2', name: 'Dois', cells: ['Dois', 'Texto'] },
+        ]}
+        menus
+        selectable
+        total={9}
+        selectedLabel="{n} posts"
+        onSelectionChange={({ keys, all }) => setSelected(all ? 'all' : keys.join(',') || 'none')}
+        filters="Filtros"
+      />
+      <p id="selected">{selected}</p>
+      <Button id="alert" onClick={() => setAlerts((list) => [...list, list.length + 1])}>
+        Alertar
+      </Button>
+      <ToastStack>
+        {alerts.map((n) => (
+          <Toast
+            key={n}
+            id={`toast-${n}`}
+            title={`Alerta ${n}`}
+            onClose={() => setAlerts((list) => list.filter((other) => other !== n))}
+          />
+        ))}
+      </ToastStack>
       <StatusOverlay state={state} label={state ? 'Salvo' : ''}>
         <Button id="save" onClick={() => setState('ok')}>
           Salvar

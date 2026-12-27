@@ -23,7 +23,7 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell, Kanban and ScheduleCalendar bring their JavaScript (from
+  FilterField, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast and DataTable bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
 - **Kanban from state.** Pass each column's `KanbanCard`s in `cards`; `onMove` gets
   `{ id, from, to, index }` (move the card in your state) and `onCreate` gets the column and the text.
@@ -31,6 +31,11 @@ export function Saved() {
   `onNavigate` gets `{ view, date, go }` first (load that range's items; `false` keeps it in place).
 - **Notices from code.** `const { show, close } = useNotices()`, then `show(element)` with the
   element a Notice's `ref` points to.
+- **Toasts from state.** Render each `Toast` inside the page's one `ToastStack` as it arrives (the
+  newest goes on top, a fourth pushes the oldest out) and drop it in `onClose`; or keep one hidden and
+  `useToasts().show(element)`.
+- **Selection from a DataTable.** `onSelectionChange` gets `{ keys, all }` on every change, `all`
+  meaning every row of the list, not only the page.
 - **Feedback from state.** A StatusOverlay follows its `state` and `label` props.
 - **Icons** come from `/feitio/icons/sprite.svg` (copy `@feitio/core/icons/sprite.svg` there), or
   from wherever `<FeitioProvider sprite="...">` says.

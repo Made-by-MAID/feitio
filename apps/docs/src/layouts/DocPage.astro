@@ -217,21 +217,39 @@ const GH =
 <script>
   // Every page wires the Notice behavior: the examples come as HTML, not through Notice.astro.
   import { anchors } from '@feitio/vanilla/anchor/source';
+  import { dataTables } from '@feitio/vanilla/data-table/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
+  import { menus } from '@feitio/vanilla/menu/source';
   import { notices } from '@feitio/vanilla/notice/source';
   import { schedules } from '@feitio/vanilla/schedule/source';
   import { scrolls } from '@feitio/vanilla/scroll/source';
-  const page = window as Window & { feitioNotice?: ReturnType<typeof notices> };
+  import { tabLists } from '@feitio/vanilla/tabs/source';
+  import { toasts } from '@feitio/vanilla/toast/source';
+  const page = window as Window & {
+    feitioNotice?: ReturnType<typeof notices>;
+    feitioToast?: ReturnType<typeof toasts>;
+  };
   page.feitioNotice ??= notices(window);
+  // TabList, Toast and DataTable: their examples come as HTML too.
+  page.feitioToast ??= toasts(window);
+  tabLists(window);
+  dataTables(window);
   forms(window);
   dialogs(window);
   scrolls(window);
   // The page's index (and the Anchor demos): smooth scroll, the hash, the focus, the section in view.
   anchors(window);
   // A playground that swaps its HTML says so; the new ScrollFade and BackToTop get wired too.
-  document.addEventListener('feitio-rendered', (event) => scrolls(window, event.target as HTMLElement));
+  document.addEventListener('feitio-rendered', (event) => {
+    const target = event.target as HTMLElement;
+    scrolls(window, target);
+    tabLists(window, target);
+    dataTables(window, target);
+    menus(window, target);
+    page.feitioToast?.wire(target);
+  });
   // The docs' stand-in for a server: an asynchronous FilterField in a demo answers after a second.
   document.addEventListener('feitio-filter', (event) => {
     const target = event.target as HTMLElement;
@@ -284,6 +302,13 @@ const GH =
     const focus = go === 'view' ? next.querySelector<HTMLElement>('.feitio-segmented [aria-pressed="true"]') : next.querySelector<HTMLElement>(`[data-go="${go === 'today' ? 'later' : go}"]`);
     focus?.focus();
   });
+  // The Toast demo: each button brings its toast into the stack.
+  for (const b of document.querySelectorAll<HTMLElement>('[data-toast-show]')) {
+    b.addEventListener('click', () => {
+      const t = document.getElementById(b.dataset.toastShow ?? '');
+      if (t) page.feitioToast?.show(t);
+    });
+  }
   for (const b of document.querySelectorAll<HTMLElement>('[data-notice-show]')) {
     b.addEventListener('click', () => {
       const n = document.getElementById(b.dataset.noticeShow ?? '');

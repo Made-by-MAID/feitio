@@ -82,4 +82,53 @@ export const CONTRAST_REQUIREMENTS: readonly ContrastRequirement[] = [
     minimum: 4.5,
     why: 'a danger item in a menu, on lifted paper',
   },
+  { foreground: 'text', background: 'ok-surface', minimum: 4.5, why: 'the words of an ok toast' },
+  {
+    foreground: 'text',
+    background: 'warn-surface',
+    minimum: 4.5,
+    why: 'the words of a warn toast',
+  },
+  {
+    foreground: 'text',
+    background: 'error-surface',
+    minimum: 4.5,
+    why: 'the words of an error toast',
+  },
+  {
+    foreground: 'accent-strong',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: 'the link of an info toast, on lifted paper',
+  },
+  {
+    foreground: 'accent-strong',
+    background: 'ok-surface',
+    minimum: 4.5,
+    why: 'the link of an ok toast',
+  },
+  {
+    foreground: 'accent-strong',
+    background: 'warn-surface',
+    minimum: 4.5,
+    why: 'the link of a warn toast',
+  },
+  {
+    foreground: 'accent-strong',
+    background: 'error-surface',
+    minimum: 4.5,
+    why: 'the link of an error toast',
+  },
+  {
+    foreground: 'text-soft',
+    background: 'surface-top',
+    minimum: 4.5,
+    why: "a DataTable's message and the facts, on lifted paper",
+  },
+  {
+    foreground: 'surface',
+    background: 'text',
+    minimum: 4.5,
+    why: "the words of a DataTable's selection bar, on ink",
+  },
 ];

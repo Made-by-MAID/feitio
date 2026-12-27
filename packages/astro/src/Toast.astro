@@ -1,0 +1,45 @@
+---
+/**
+ * Toast: a real-time alert about something that happened away from this screen (a round is ready, a
+ * post went out). Never for the result of what the person just did here: that is a StatusOverlay or a
+ * Notice, in place. The tone's color fills the whole paper. Info, ok and warn go after 8 seconds, with a
+ * thin bar for the time left that stops under the pointer or the focus; an error stays until closed and
+ * interrupts a screen reader (role="alert"). At most one link, to the page of what happened, and no
+ * button that changes data. It lives in a ToastStack; window.feitioToast.show(element) brings a hidden
+ * one in, on top (the behavior comes from @feitio/vanilla).
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  status?: 'ok' | 'warn' | 'error';
+  /** What happened, in a short sentence: "Drafts are ready". */
+  title: string;
+  /** The page of what happened, the one link it may carry. */
+  link?: { href: string; text: string };
+  /** Milliseconds until it goes (8000 by default; an error never goes by itself). 0: it stays. */
+  timeout?: number;
+  id?: string;
+  hidden?: boolean;
+  closeLabel?: string;
+  sprite?: string;
+}
+const icons = { ok: 'check', warn: 'warn', error: 'close', info: 'info' } as const;
+const {
+  status,
+  title,
+  link,
+  timeout = 8000,
+  id,
+  hidden,
+  closeLabel = 'Fechar o alerta',
+  sprite,
+} = Astro.props;
+const timed = status !== 'error' && timeout > 0;
+const text = Astro.slots.has('default');
+---
+<div class="feitio-toast" data-status={status} id={id} role={status === 'error' ? 'alert' : undefined} data-timeout={timed ? timeout : undefined} hidden={hidden}><Icon name={icons[status ?? 'info']} sprite={sprite} /><div class="body"><strong>{title}</strong>{text && <p><slot /></p>}{link && <a class="feitio-link" href={link.href}>{link.text}</a>}</div><button type="button" class="close" aria-label={closeLabel}><Icon name="close" sprite={sprite} /></button>{timed && <span class="timer" aria-hidden="true"></span>}</div>
+<script>
+  import { toasts } from '@feitio/vanilla/toast/source';
+  const page = window as Window & { feitioToast?: ReturnType<typeof toasts> };
+  page.feitioToast ??= toasts(window);
+</script>

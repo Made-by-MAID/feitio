@@ -1,13 +1,12 @@
 ---
 /**
- * Page: a page's frame inside an AppShell, its header (the way back when deep: the trail, or one
- * "← back" link; the title, the sentence under it) and its content in one of four layouts. dashboard: the top of an app, the whole width, no way
+ * Page: a page's frame inside an AppShell, its header (a PageHeader: the way back when deep, the trail
+ * or one "← back" link; the title, its status, the sentence under it, the facts and the actions slot) and its content in one of four layouts. dashboard: the top of an app, the whole width, no way
  * back. sections: parts one under the other, in the middle of a wide screen. detail: the thing in a reading
  * column and its summary beside it (above it on a phone), or the whole width with width="full" for long
  * lines. board: one wide piece (a Kanban, a big table). A screen that fits none is a new layout.
  */
-import Breadcrumbs from './Breadcrumbs.astro';
-import Icon from './Icon.astro';
+import PageHeader from './PageHeader.astro';
 
 interface Props {
   layout?: 'dashboard' | 'sections' | 'detail' | 'board';
@@ -21,6 +20,10 @@ interface Props {
   trailLabel?: string;
   /** One link back above the title ("← Agenda"), for a page one step deep; it takes the trail's place. */
   back?: { href: string; label: string };
+  /** The thing's state, one Tag beside the title (PageHeader's). */
+  status?: { text: string; status?: 'ok' | 'warn' | 'error' };
+  /** Up to 4 facts under the title, each an icon and a short value (PageHeader's). */
+  facts?: { icon: string; text: string }[];
   /** The name of the detail's summary, for a screen reader. The aside slot is the detail's only: other layouts drop it. */
   asideLabel?: string;
   sprite?: string;
@@ -37,14 +40,17 @@ const {
   trail = [],
   trailLabel,
   back,
+  status,
+  facts,
   asideLabel = 'Resumo',
   sprite,
   as: Tag = 'main',
   level = 2,
 } = Astro.props;
-const Title = Tag === 'main' ? 'h1' : `h${level}`;
+const titleLevel = Tag === 'main' ? 1 : level;
+const actions = Astro.slots.has('actions') ? await Astro.slots.render('actions') : '';
 // Rendered first: a slot passed but empty (a summary that is not there) makes no landmark, as in React.
 const aside =
   layout === 'detail' && Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
 ---
-<Tag class="feitio-page" data-layout={layout} data-width={layout === 'detail' && width === 'full' ? 'full' : undefined}><header class="feitio-page-header">{back ? <a class="back" href={back.href}><Icon name="arrow-left" sprite={sprite} /><span>{back.label}</span></a> : trail.length > 0 && <Breadcrumbs items={trail} current={title} label={trailLabel} sprite={sprite} />}<Title>{title}</Title>{lede && <p class="lede">{lede}</p>}</header>{layout === 'detail' ? <div class="feitio-page-detail">{aside && <aside class="aside" aria-label={asideLabel} set:html={aside} />}<div class="main"><slot /></div></div> : <slot />}</Tag>
+<Tag class="feitio-page" data-layout={layout} data-width={layout === 'detail' && width === 'full' ? 'full' : undefined}><PageHeader title={title} lede={lede} trail={trail} trailLabel={trailLabel} back={back} status={status} facts={facts} level={titleLevel} sprite={sprite}>{actions && <Fragment slot="actions" set:html={actions} />}</PageHeader>{layout === 'detail' ? <div class="feitio-page-detail">{aside && <aside class="aside" aria-label={asideLabel} set:html={aside} />}<div class="main"><slot /></div></div> : <slot />}</Tag>
