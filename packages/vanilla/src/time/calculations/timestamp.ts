@@ -75,7 +75,11 @@ export function timestampText(
     format({ year: 'numeric' }) ===
     new Intl.DateTimeFormat(lang, { timeZone, year: 'numeric' }).format(now);
   const text = thisYear
-    ? format({ weekday: 'short', day: 'numeric', month: 'short', ...(dayOnly ? {} : clock) })
+    ? // The date and the time apart, joined by a comma: the joint ICU writes differs between systems.
+      [
+        format({ weekday: 'short', day: 'numeric', month: 'short' }),
+        ...(dayOnly ? [] : [format(clock)]),
+      ].join(', ')
     : format({ day: 'numeric', month: 'short', year: 'numeric' });
   return { text, exact, datetime, relative: false };
 }

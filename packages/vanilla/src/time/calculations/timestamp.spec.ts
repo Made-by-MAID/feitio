@@ -24,7 +24,7 @@ test('the same day is today with the time; the day before, yesterday; the day af
 
 test('further away, the date with the weekday and the time; the year only when it is not this one', () => {
   const thursday = timestampText('2026-12-17T12:00:00Z', now, { lang: 'en' });
-  expect(thursday.text).toBe('Thu, Dec 17 at 09:00');
+  expect(thursday.text).toBe('Thu, Dec 17, 09:00');
   expect(thursday.relative).toBe(false);
   expect(timestampText('2025-12-18T12:00:00Z', now, { lang: 'en' }).text).toBe('Dec 18, 2025');
 });
