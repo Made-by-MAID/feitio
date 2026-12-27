@@ -185,6 +185,81 @@ export const cases: ParityCase[] = [
     props: { 'data-open-dialog': 'd1', 'aria-label': 'Abrir' },
     slots: { default: 'Abrir' },
   },
+  { id: 'chat-composer', component: 'ChatComposer', props: { id: 'cc', label: 'Mensagem' } },
+  {
+    id: 'chat-composer-all',
+    component: 'ChatComposer',
+    props: {
+      id: 'cc2',
+      label: 'Message to MAID',
+      placeholder: 'Write to MAID',
+      name: 'message',
+      value: 'Make the art warmer.',
+      words: { hint: 'Enter sends', send: 'Send', sending: 'Sending…' },
+    },
+    react: { defaultValue: 'Make the art warmer.' },
+  },
+  {
+    id: 'chat-composer-off',
+    component: 'ChatComposer',
+    props: {
+      id: 'cc3',
+      label: 'Mensagem',
+      off: {
+        reason: 'Você pode escrever de novo quando entrar.',
+        action: { text: 'Entrar', href: '/entrar/' },
+      },
+    },
+  },
+  {
+    id: 'chat-composer-off-bare',
+    component: 'ChatComposer',
+    props: {
+      id: 'cc4',
+      label: 'Mensagem',
+      off: { reason: 'O chat volta quando o teste terminar.' },
+    },
+  },
+  {
+    id: 'chat-thread',
+    component: 'ChatThread',
+    props: {
+      id: 'ct',
+      label: 'Conversa com a MAID',
+      messages: [
+        { id: 'e1', from: 'event', text: 'A MAID escreveu a rodada 1 · hoje, 02:14' },
+        { id: 'm1', from: 'me', who: 'Você', text: 'Nenhum soa como eu.\nComece pela noite.' },
+        {
+          id: 'm2',
+          from: 'them',
+          who: 'MAID',
+          time: '02:15',
+          markdown: true,
+          text: 'Certo: **dois textos** novos.\n\n- sem a conta da nuvem',
+        },
+        { id: 'm3', from: 'them', who: 'MAID', text: 'Escrevendo…', writing: true },
+        {
+          id: 'm4',
+          from: 'me',
+          time: '02:16',
+          text: 'E abaixo de 250 palavras.',
+          failed: 'Não enviada: a conexão caiu.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'chat-thread-attachment',
+    component: 'ChatThread',
+    props: {
+      id: 'ct2',
+      label: 'Chat',
+      messages: [{ id: 'm1', from: 'them', who: 'MAID', text: 'A proposal:' }],
+      words: { retry: 'Send again', newMessages: 'New messages' },
+    },
+    slots: { m1: 'Anexo' },
+    react: { attachments: { m1: 'Anexo' } },
+  },
   { id: 'checkbox', component: 'Checkbox', props: { label: 'Lembrar' } },
   {
     id: 'checkbox-all',
@@ -405,6 +480,31 @@ export const cases: ParityCase[] = [
   { id: 'skeleton-silent', component: 'Skeleton', props: { lines: 2, label: '' } },
   { id: 'skeleton-one-silent', component: 'Skeleton', props: { lines: '1', label: '' } },
   { id: 'divider-vertical', component: 'Divider', props: { tone: 'ink', orientation: 'vertical' } },
+  {
+    id: 'diff-view',
+    component: 'DiffView',
+    props: {
+      label: 'Mudanças no texto',
+      before: 'a\nb\nc\nd\ne\nRestarts in forty.\ng\nh\ni\nj',
+      after: 'a\nb\nc\nd\ne\nRestarts in two.\ng\nh\ni\nj\nk',
+    },
+  },
+  {
+    id: 'diff-view-words',
+    component: 'DiffView',
+    props: {
+      label: 'Changes',
+      before: 'one\ntwo',
+      after: 'one\n2',
+      context: 0,
+      words: { removed: 'Removed', added: 'Added', fold: '{n} unchanged lines', same: 'Same.' },
+    },
+  },
+  {
+    id: 'diff-view-same',
+    component: 'DiffView',
+    props: { label: 'Mudanças', before: 'igual', after: 'igual' },
+  },
   {
     id: 'do-dont',
     component: 'DoDont',
@@ -930,6 +1030,34 @@ export const cases: ParityCase[] = [
     },
   },
   {
+    id: 'proposal-card',
+    component: 'ProposalCard',
+    props: {
+      id: 'pc',
+      title: 'Mover “Versões fixas” para terça',
+      changes: ['De qui 17 dez, 09:00', 'Para ter 22 dez, 09:00'],
+      diff: { href: '#diff', text: 'Ver a diferença' },
+      askReason: true,
+    },
+    slots: { default: 'Detalhe' },
+  },
+  {
+    id: 'proposal-card-accepted',
+    component: 'ProposalCard',
+    props: {
+      id: 'pc2',
+      title: 'Move “Pinned versions” to Tuesday',
+      status: 'accepted',
+      record: 'You accepted · today, 09:20',
+      words: { accepted: 'Accepted' },
+    },
+  },
+  {
+    id: 'proposal-card-refused',
+    component: 'ProposalCard',
+    props: { id: 'pc3', title: 'Encurtar para 150 palavras', status: 'refused', askReason: true },
+  },
+  {
     id: 'radios',
     component: 'Radios',
     props: { legend: 'Quando', name: 'q', options: ['Hoje', 'Amanhã'] },
@@ -945,6 +1073,39 @@ export const cases: ParityCase[] = [
       disabled: true,
       layout: 'inline',
     },
+  },
+  {
+    id: 'rich-text-editor',
+    component: 'RichTextEditor',
+    props: { id: 'rte', label: 'Notas' },
+  },
+  {
+    id: 'rich-text-editor-all',
+    component: 'RichTextEditor',
+    props: {
+      id: 'rte2',
+      value: 'Notas para a arte de **Versões fixas**:\n\n- um cadeado\n- [o plano](https://x.dev/)',
+      name: 'notes',
+      labelledBy: 'rte2-label',
+      describedBy: 'rte2-hint',
+      placeholder: 'Escreva as notas',
+      invalid: true,
+      words: { tools: 'Text tools', bold: 'Bold', italic: 'Italic', list: 'List', link: 'Link' },
+    },
+    react: {
+      defaultValue:
+        'Notas para a arte de **Versões fixas**:\n\n- um cadeado\n- [o plano](https://x.dev/)',
+    },
+  },
+  {
+    id: 'rich-text-view',
+    component: 'RichTextView',
+    props: { value: 'Um *pouco* de **forma**, e <b>HTML</b> como texto.\n\n1. um\n2. dois' },
+  },
+  {
+    id: 'rich-text-view-plain',
+    component: 'RichTextView',
+    props: { value: '[x](javascript:alert(1))', variant: 'plain' },
   },
   { id: 'scroll-fade', component: 'ScrollFade', props: {} },
   {

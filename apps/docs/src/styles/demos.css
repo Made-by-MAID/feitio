@@ -2393,3 +2393,16 @@
 .pv .soft {
   color: var(--feitio-color-text-soft);
 }
+
+/* The conversation demos (ChatThread, ChatComposer, ProposalCard): the thread's frame, and a fixed
+   height where new messages arrive, so it scrolls. */
+.demo-chat {
+  inline-size: 100%;
+}
+.demo-chat .feitio-chat-thread {
+  border: var(--feitio-border-width) dashed var(--feitio-color-line);
+  border-radius: var(--feitio-radius);
+}
+.demo-chat[data-tall] .feitio-chat-thread {
+  block-size: 26rem;
+}

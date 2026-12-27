@@ -1,0 +1,77 @@
+---
+/**
+ * RichTextEditor: writing with a little form (bold, italic, lists, links), kept as Markdown. Only for
+ * notes and instructions; text that leaves as plain text (a post) stays a Textarea. The tools are
+ * words, one Tab stop moved through with the arrows; Ctrl or Cmd with B, I and K work too, and
+ * pasting keeps only the forms it knows. With a name, the Markdown goes in a hidden field of that name;
+ * feitio-rich-text-change says when it changes. Its behavior is `richTexts(window)` from
+ * @feitio/vanilla/text.
+ */
+import { markdownHtml } from '@feitio/vanilla/text/source';
+
+interface Words {
+  /** The toolbar's name. */
+  tools?: string;
+  bold?: string;
+  italic?: string;
+  list?: string;
+  link?: string;
+  /** The link field's label, and its two buttons. */
+  address?: string;
+  apply?: string;
+  cancel?: string;
+}
+interface Props {
+  id: string;
+  /** The text it starts with, as Markdown. */
+  value?: string;
+  /** The name of the hidden field that carries the Markdown in a form. */
+  name?: string;
+  /** Its name for screen readers, when no visible text names it (then use labelledBy). */
+  label?: string;
+  /** The id of the visible text that names it (a Label with an id). */
+  labelledBy?: string;
+  describedBy?: string;
+  placeholder?: string;
+  invalid?: boolean;
+  /** The words of the tools and of the link field (Portuguese by default). */
+  words?: Words;
+}
+const {
+  id,
+  value = '',
+  name,
+  label,
+  labelledBy,
+  describedBy,
+  placeholder,
+  invalid,
+  words = {},
+} = Astro.props;
+const w = {
+  tools: 'Ferramentas de texto',
+  bold: 'Negrito',
+  italic: 'Itálico',
+  list: 'Lista',
+  link: 'Link',
+  address: 'Endereço do link',
+  apply: 'Pôr o link',
+  cancel: 'Cancelar',
+  ...words,
+};
+const html = markdownHtml(value);
+---
+<div class="feitio-rich-text-editor" id={id}>
+  <div class="tools" role="toolbar" aria-label={w.tools} aria-controls={`${id}-area`}><button type="button" data-tool="bold" aria-pressed="false" aria-keyshortcuts="Control+B Meta+B">{w.bold}</button><button type="button" data-tool="italic" aria-pressed="false" aria-keyshortcuts="Control+I Meta+I" tabindex="-1">{w.italic}</button><button type="button" data-tool="list" aria-pressed="false" tabindex="-1">{w.list}</button><button type="button" data-tool="link" aria-pressed="false" aria-keyshortcuts="Control+K Meta+K" tabindex="-1">{w.link}</button></div>
+  <div class="link-field" hidden><label class="feitio-label" for={`${id}-href`}>{w.address}</label><input class="feitio-input" type="url" id={`${id}-href`} inputmode="url" autocomplete="off" /><button type="button" class="feitio-button" data-size="small" data-link="apply">{w.apply}</button><button type="button" class="feitio-button" data-size="small" data-link="cancel">{w.cancel}</button></div>
+  <div class="area feitio-rich-text" id={`${id}-area`} contenteditable="true" role="textbox" aria-multiline="true" aria-label={label} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={invalid ? 'true' : undefined} aria-placeholder={placeholder} data-placeholder={placeholder} data-empty={html ? undefined : ''} set:html={html} />
+  {name && <input type="hidden" name={name} value={value} />}
+</div>
+<script>
+  import { richTexts } from '@feitio/vanilla/text/source';
+  const page = window as Window & { feitioRichTexts?: boolean };
+  if (!page.feitioRichTexts) {
+    page.feitioRichTexts = true;
+    richTexts(window);
+  }
+</script>

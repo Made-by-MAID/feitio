@@ -1,11 +1,15 @@
 import { type ReactElement, useRef, useState } from 'react';
 import {
   Button,
+  ChatComposer,
+  ChatThread,
   DataTable,
   Dialog,
   FilterField,
   Menu,
   Notice,
+  ProposalCard,
+  RichTextEditor,
   ScheduleCalendar,
   SegmentedControl,
   StatusOverlay,
@@ -27,6 +31,9 @@ export function App(): ReactElement {
   const { show } = useNotices();
   const [selected, setSelected] = useState('none');
   const [alerts, setAlerts] = useState<number[]>([]);
+  const [notes, setNotes] = useState('');
+  const [sent, setSent] = useState('');
+  const [decided, setDecided] = useState('');
   return (
     <main id="content">
       <h1>Feitio React</h1>
@@ -128,6 +135,21 @@ export function App(): ReactElement {
         }}
       />
       <p id="moved">{moved}</p>
+      <RichTextEditor id="rte" label="Notas" defaultValue="Uma **nota** aqui" onChange={setNotes} />
+      <p id="notes">{notes}</p>
+      <ChatThread
+        id="ct"
+        label="Conversa"
+        messages={[{ id: 'm1', from: 'them', who: 'MAID', text: 'Uma proposta:' }]}
+        attachments={{
+          m1: (
+            <ProposalCard id="pc" title="Mover para terça" onAccept={() => setDecided('aceita')} />
+          ),
+        }}
+      />
+      <ChatComposer id="cc" label="Mensagem" onSend={async (text: string) => setSent(text)} />
+      <p id="sent">{sent}</p>
+      <p id="decided">{decided}</p>
     </main>
   );
 }

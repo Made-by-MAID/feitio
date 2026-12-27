@@ -2,7 +2,7 @@
  * The documentation site in a real browser, as a person uses it. For every page in every language:
  * no broken request or script error, no axe violation by day (every rule) and no contrast failure at
  * night (axe's color-contrast: only the colors change at night), no sideways scroll on a phone. Then each component's behavior: the playground, the Notice's close and time, the language
- * Menu with the keyboard. Screenshots go to tests/screenshots/ for a human to look at.
+ * Menu with the keyboard, the rich text editor, the diff and the chat. Screenshots go to tests/screenshots/ for a human to look at.
  * Run with `bun run test:docs` (it builds the site first).
  */
 import { mkdir, readFile } from 'node:fs/promises';
@@ -836,6 +836,172 @@ for (const mode of ['light', 'dark'] as const) {
   check(
     (await page.locator('.playground .live input').getAttribute('aria-invalid')) === 'true',
     'field playground: the error did not mark the input',
+  );
+  await page.close();
+}
+
+// RichTextEditor, on its page: the hidden field holds the Markdown; a new list item and Ctrl+B write
+// it; the toolbar is one Tab stop moved with the arrows; pasting keeps only the forms it knows (no
+// script runs, no picture comes in). RichTextView: HTML written in it stays text.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'rich text');
+  await page.goto(`${origin}/en/components/richtexteditor/`);
+  const markdown = () => page.locator('#ex-rte input[name="notes"]').inputValue();
+  check(
+    (await markdown()).startsWith('Notes for the art of **Pinned versions**:'),
+    `rich text: the hidden field holds "${await markdown()}"`,
+  );
+  await page.click('#ex-rte-area li:last-child');
+  await page.evaluate(() => {
+    const item = document.querySelector('#ex-rte-area li:last-child');
+    if (item) getSelection()?.selectAllChildren(item);
+    getSelection()?.collapseToEnd();
+  });
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('a third');
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('Control+b');
+  check(
+    (await markdown()).endsWith('- no screenshots of code\n- a **third**'),
+    `rich text: typing and Ctrl+B wrote "${await markdown()}"`,
+  );
+  check(
+    (await page.getAttribute('#ex-rte [data-tool="bold"]', 'aria-pressed')) === 'true',
+    'rich text: Bold is not pressed on bold words',
+  );
+  await page.evaluate(() => {
+    const area = document.querySelector<HTMLElement>('#ex-rte-area');
+    if (!area) return;
+    area.focus();
+    const data = new DataTransfer();
+    data.setData(
+      'text/html',
+      '<p>Pasted <b>bold</b><img src="https://example.com/x.png"><script>window.pasted = 1</script></p>',
+    );
+    area.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    );
+  });
+  check(
+    (await page.locator('#ex-rte-area img, #ex-rte-area script').count()) === 0,
+    'rich text: a pasted picture or script came in',
+  );
+  check(
+    (await markdown()).includes('Pasted **bold**'),
+    `rich text: pasting kept "${await markdown()}"`,
+  );
+  await page.focus('#ex-rte [data-tool="bold"]');
+  await page.keyboard.press('ArrowRight');
+  check(
+    (await page.evaluate(() => document.activeElement?.getAttribute('data-tool'))) === 'italic',
+    'rich text: the arrows do not move through the tools',
+  );
+  await page.goto(`${origin}/en/components/richtextview/`);
+  check(
+    (await page.locator('.feitio-example .feitio-rich-text-view strong').textContent()) ===
+      'Pinned versions',
+    'rich text view: the Markdown is not shown with its forms',
+  );
+  await page.close();
+}
+
+// DiffView: one line removed and one added, each with its sign and its hidden word; the unchanged
+// lines fold, and a click unfolds them.
+{
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  watch(page, 'diff view');
+  await page.goto(`${origin}/en/components/diffview/`);
+  const diff = page.locator('.feitio-example .feitio-diff');
+  check(
+    (await diff.locator('.line[data-kind="removed"] del').textContent()) ===
+      'Removed: Restarts in two seconds instead of forty.',
+    'diff view: the removed line does not say so',
+  );
+  check(
+    (await diff.locator('.line[data-kind="added"] .sign').textContent()) === '+',
+    'diff view: the added line has no sign',
+  );
+  const fold = diff.locator('details.fold').first();
+  check(!(await fold.locator('.line').first().isVisible()), 'diff view: the fold is open');
+  await fold.locator('summary').click();
+  check(await fold.locator('.line').first().isVisible(), 'diff view: a click does not unfold');
+  await page.close();
+}
+
+// ChatThread with its ChatComposer: it opens at the end; Send is disabled with nothing to send; a
+// message sent while reading above does not pull the reader down, "New messages" shows and takes them
+// there; Send again sends. ChatComposer: an unsent text survives a reload. ProposalCard: Refuse asks
+// the reason in one line, and the decision becomes the record.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'chat');
+  await page.goto(`${origin}/en/components/chatthread/`);
+  const log = '#ex-chat-en .log';
+  const fromEnd = () =>
+    page.evaluate((s) => {
+      const box = document.querySelector(s);
+      return box ? box.scrollHeight - box.scrollTop - box.clientHeight : -1;
+    }, log);
+  check((await fromEnd()) <= 24, 'chat: the thread does not open at its end');
+  check(
+    await page.isDisabled('#ex-chat-box-en button[type="submit"]'),
+    'chat: Send is on with nothing to send',
+  );
+  await page.fill('#ex-chat-box-en-text', 'Make the art warmer.');
+  check(
+    (await page.getAttribute('#ex-chat-box-en button[type="submit"]', 'data-variant')) ===
+      'primary',
+    'chat: Send is not the orange action with text',
+  );
+  await page.evaluate((s) => document.querySelector(s)?.scrollTo({ top: 0 }), log);
+  await page.waitForTimeout(100);
+  await page.press('#ex-chat-box-en-text', 'Enter');
+  check(
+    (await page.getAttribute('#ex-chat-box-en', 'data-state')) === 'sending' &&
+      (await page.inputValue('#ex-chat-box-en-text')) === 'Make the art warmer.',
+    'chat: sending does not keep the text',
+  );
+  await page.waitForTimeout(900);
+  check(
+    (await page.inputValue('#ex-chat-box-en-text')) === '',
+    'chat: the field is not empty once sent',
+  );
+  check(await page.isVisible('#ex-chat-en > .new'), 'chat: no "New messages" for a reader above');
+  check(
+    (await page.evaluate((s) => document.querySelector(s)?.scrollTop, log)) === 0,
+    'chat: a new message pulled the reader down',
+  );
+  await page.click('#ex-chat-en > .new');
+  await page.waitForTimeout(900);
+  check((await fromEnd()) <= 24, 'chat: "New messages" does not take the reader down');
+  check(!(await page.isVisible('#ex-chat-en > .new')), 'chat: "New messages" stays');
+  await page.click('#ex-chat-en [data-retry]');
+  check(
+    (await page.locator('#ex-chat-en .message[data-status="failed"]').count()) === 0,
+    'chat: Send again does not send',
+  );
+  await page.goto(`${origin}/en/components/chatcomposer/`);
+  await page.fill('#ex-composer-en-text', 'Half a thought');
+  await page.reload();
+  check(
+    (await page.inputValue('#ex-composer-en-text')) === 'Half a thought',
+    'chat: the unsent text did not survive a reload',
+  );
+  await page.goto(`${origin}/en/components/proposalcard/`);
+  const card = '#ex-pc-move-en';
+  await page.click(`${card} [data-decide="refuse"]`);
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-pc-move-en-reason',
+    'proposal: Refuse does not ask for the reason',
+  );
+  await page.keyboard.type('It loses the sandbox.');
+  await page.keyboard.press('Enter');
+  check(
+    (await page.getAttribute(card, 'data-status')) === 'refused' &&
+      ((await page.textContent(`${card} .record`)) ?? '').includes('It loses the sandbox.') &&
+      (await page.locator(`${card} button`).count()) === 0,
+    'proposal: the refusal did not become the record',
   );
   await page.close();
 }

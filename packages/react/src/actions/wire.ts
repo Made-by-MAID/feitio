@@ -1,4 +1,5 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
+import { chats } from '@feitio/vanilla/chat/source';
 import { dataTables } from '@feitio/vanilla/data-table/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { forms } from '@feitio/vanilla/forms/source';
@@ -7,6 +8,7 @@ import { menus } from '@feitio/vanilla/menu/source';
 import { schedules } from '@feitio/vanilla/schedule/source';
 import { scrolls } from '@feitio/vanilla/scroll/source';
 import { tabLists } from '@feitio/vanilla/tabs/source';
+import { richTexts } from '@feitio/vanilla/text/source';
 import { noticeApi } from './notices.ts';
 import { toastApi } from './toasts.ts';
 
@@ -63,4 +65,14 @@ export function wireToast(element: HTMLElement): void {
 /** One DataTable: its row boxes, the header box and the selection bar. */
 export function wireDataTable(element: HTMLElement): void {
   dataTables(window, element);
+}
+
+/** One ChatThread, ChatComposer or ProposalCard: following new messages, sending, deciding. */
+export function wireChat(element: HTMLElement): void {
+  chats(window, element);
+}
+
+/** One RichTextEditor: its tools, shortcuts, pasting and the Markdown in its hidden field. */
+export function wireRichText(element: HTMLElement): void {
+  richTexts(window, element);
 }

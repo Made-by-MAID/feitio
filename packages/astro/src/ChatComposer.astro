@@ -1,0 +1,59 @@
+---
+/**
+ * ChatComposer: where the person writes to the other side of a ChatThread. Enter sends, Shift+Enter
+ * breaks the line; it grows up to 8 lines, then scrolls. Send is the orange action only while there is
+ * text, and disabled (not hidden) when there is none. Sending keeps the text, with "Enviando…", until
+ * the page says the other side has it (feitio-chat-send's done()); an unsent text survives a reload.
+ * Off, it says why and what to do instead. Its behavior is `chats(window)` from @feitio/vanilla/chat.
+ */
+interface Words {
+  /** Under the field: how to send. */
+  hint?: string;
+  send?: string;
+  /** In place of the hint while sending. */
+  sending?: string;
+}
+interface Props {
+  id: string;
+  /** The field's name for screen readers ("Mensagem para a MAID"). */
+  label: string;
+  placeholder?: string;
+  /** The field's name in a form. */
+  name?: string;
+  /** The text it starts with. */
+  value?: string;
+  /** Off: why the person cannot write, and the way back (a link). */
+  off?: { reason: string; action?: { text: string; href: string } };
+  words?: Words;
+}
+const { id, label, placeholder, name, value = '', off, words = {} } = Astro.props;
+const w = {
+  hint: 'Enter envia · Shift+Enter quebra a linha',
+  send: 'Enviar',
+  sending: 'Enviando…',
+  ...words,
+};
+const ready = value.trim() !== '';
+---
+{
+  off ? (
+    <div class="feitio-chat-composer" id={id} data-state="off">
+      <p class="why">{off.reason}</p>
+      {off.action && <div class="row"><a class="feitio-button" data-size="small" href={off.action.href}>{off.action.text}</a></div>}
+    </div>
+  ) : (
+    <form class="feitio-chat-composer" id={id} data-sending-label={w.sending}>
+      <label class="feitio-visually-hidden" for={`${id}-text`}>{label}</label>
+      <textarea id={`${id}-text`} name={name} rows="2" placeholder={placeholder} aria-describedby={`${id}-hint`}>{value}</textarea>
+      <div class="row"><span class="hint" id={`${id}-hint`} aria-live="polite">{w.hint}</span><button type="submit" class="feitio-button" data-size="small" data-variant={ready ? 'primary' : undefined} disabled={!ready}>{w.send}</button></div>
+    </form>
+  )
+}
+<script>
+  import { chats } from '@feitio/vanilla/chat/source';
+  const page = window as Window & { feitioChats?: boolean };
+  if (!page.feitioChats) {
+    page.feitioChats = true;
+    chats(window);
+  }
+</script>
