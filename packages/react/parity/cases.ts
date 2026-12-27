@@ -515,6 +515,53 @@ export const cases: ParityCase[] = [
     },
   },
   {
+    id: 'schedule-weeks',
+    component: 'ScheduleCalendar',
+    props: {
+      id: 'sc',
+      label: 'Posts',
+      today: '2026-12-16',
+      emptyText: 'Sem posts',
+      kinds: [
+        { id: 'new', label: 'Novo', tone: 'ok' },
+        { id: 'sched', label: 'Agendado' },
+        { id: 'moves', label: 'Mudanças', tone: 'warn' },
+        { id: 'pub', label: 'Publicado', tone: 'faded' },
+      ],
+      slots: [
+        { weekday: 1, time: '13:00' },
+        { weekday: 1, time: '11:00' },
+        { date: '2026-12-16', time: '12:00' },
+        { time: '09:00', weekday: 3 },
+      ],
+      items: [
+        { date: '2026-12-14', time: '13:00', title: 'Ninguém lê o README', kind: 'pub' },
+        { date: '2026-12-16', time: '12:00', title: 'O teste primeiro', kind: 'new' },
+        { date: '2026-12-18', time: '14:00', title: 'Noites', kind: 'moves', note: 'era 22 dez.' },
+        { date: '2026-12-21', title: 'Sem hora', href: '/posts/1/' },
+      ],
+    },
+  },
+  {
+    id: 'schedule-month',
+    component: 'ScheduleCalendar',
+    props: {
+      id: 'sc2',
+      label: 'Agenda',
+      view: 'month',
+      date: '2026-11-20',
+      today: '2026-12-16',
+      locale: 'en-GB',
+      labels: { today: 'Back to today', later: 'Later' },
+      kinds: [{ id: 'new', label: 'New', tone: 'ok' }],
+      items: [
+        { date: '2026-11-03', time: '11:00', title: 'Why I write the test first', kind: 'new' },
+        { date: '2026-11-03', time: '16:00', title: 'A link', href: '/posts/2/' },
+        { date: '2026-12-01', title: 'Next month' },
+      ],
+    },
+  },
+  {
     id: 'header',
     component: 'Header',
     props: {

@@ -2720,6 +2720,328 @@
     inline-size: var(--feitio-size-square);
   }
 
+  /* ScheduleCalendar: what is set in time, by two weeks or by month, weeks from Sunday. The weeks are
+       a row of days on the desk (weekends narrower, past days off the raised ground, today with an ink
+       line), each with its slots as dashed places and the items in them as lifted paper. The month is
+       one sheet ruled in days: an item is a line, its kind as its ground; the other months' days are
+       soft and today's number is ringed. It measures itself: under 40rem the days of the weeks stack. */
+  .feitio-schedule {
+    --feitio-schedule-weekend: 0.55fr;
+    /* It measures itself, so it takes the width it is given, never its content's. */
+    container-type: inline-size;
+    display: grid;
+    gap: var(--feitio-space-4);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    font-family: var(--feitio-font-ui);
+  }
+  .feitio-schedule > .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-schedule .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-schedule .range {
+    min-inline-size: 11rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-schedule .legend {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-1) var(--feitio-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--feitio-font-size-small);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-schedule .legend > li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--feitio-space-1);
+  }
+  .feitio-schedule .swatch {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--feitio-size-square);
+    aspect-ratio: 1;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: calc(var(--feitio-radius-top-left) / 3) calc(var(--feitio-radius-top-right) / 3)
+      calc(var(--feitio-radius-bottom-right) / 3) calc(var(--feitio-radius-bottom-left) / 3);
+  }
+  /* A kind's ground: the same on its swatch, its chip in the month and its Tag in the weeks. */
+  .feitio-schedule .swatch[data-tone="ok"],
+  .feitio-schedule .chip[data-tone="ok"],
+  .feitio-schedule .item[data-tone="ok"] > .feitio-tag {
+    background: var(--feitio-color-ok-surface);
+  }
+  .feitio-schedule .swatch[data-tone="warn"],
+  .feitio-schedule .chip[data-tone="warn"],
+  .feitio-schedule .item[data-tone="warn"] > .feitio-tag {
+    background: var(--feitio-color-warn-surface);
+  }
+  .feitio-schedule .swatch[data-tone="faded"],
+  .feitio-schedule .chip[data-tone="faded"] {
+    background: transparent;
+    border-style: dashed;
+    color: var(--feitio-color-text-soft);
+  }
+
+  /* The weeks. */
+  .feitio-schedule .weeks {
+    display: grid;
+    gap: var(--feitio-space-4);
+  }
+  .feitio-schedule .week {
+    display: grid;
+    grid-template-columns:
+      minmax(0, var(--feitio-schedule-weekend)) repeat(5, minmax(0, 1fr))
+      minmax(0, var(--feitio-schedule-weekend));
+    gap: var(--feitio-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-schedule .day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    min-inline-size: 0;
+    padding: var(--feitio-space-2) var(--feitio-space-1);
+    background: var(--feitio-color-surface-raised);
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-schedule .day[data-weekend] {
+    background: transparent;
+    border-style: dashed;
+  }
+  .feitio-schedule .day[data-past] {
+    background: transparent;
+  }
+  .feitio-schedule .day[aria-current="date"] {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-schedule .day > .head {
+    display: flex;
+    padding-inline: var(--feitio-space-1);
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--feitio-space-1);
+    margin: 0;
+    font-weight: var(--feitio-font-weight-heavy);
+  }
+  .feitio-schedule .day > .head > time {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-schedule .day > .empty {
+    margin: 0;
+    padding-inline: var(--feitio-space-1);
+    font-size: var(--feitio-font-size-small);
+    font-style: italic;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-schedule .rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-schedule .row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+  }
+  /* A slot the page gave: a dashed place, holding its items or waiting for one. */
+  .feitio-schedule .row[data-slot] {
+    padding: var(--feitio-space-1) var(--feitio-space-1) var(--feitio-space-2);
+    border: var(--feitio-border-width) dashed var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-schedule .row > .time {
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-schedule .item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--feitio-space-1);
+    min-inline-size: 0;
+    padding: var(--feitio-space-1) var(--feitio-space-1) var(--feitio-space-2);
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+    /* A narrow day breaks a long word at a hyphen, never in the middle of a short one. */
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  /* The kind keeps to the paper: in a narrow day its word breaks at a hyphen. */
+  .feitio-schedule .item > .feitio-tag {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+  .feitio-schedule .item > strong,
+  .feitio-schedule .item > a {
+    font-weight: var(--feitio-font-weight-heavy);
+    line-height: var(--feitio-line-height-heading);
+    color: var(--feitio-color-text);
+  }
+  .feitio-schedule .item > .note {
+    font-size: var(--feitio-font-size-small);
+    color: var(--feitio-color-text-soft);
+  }
+  /* Done: it stays in its place, no longer lifted. */
+  .feitio-schedule .item[data-tone="faded"] {
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+  }
+
+  /* The month. */
+  .feitio-schedule .month {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    overflow: hidden;
+  }
+  .feitio-schedule .month th {
+    padding: var(--feitio-space-2);
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-bold);
+    text-align: start;
+    color: var(--feitio-color-text-soft);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-text);
+  }
+  /* The weekend at the edges, narrower: 0.55 of a weekday, out of 5 weekdays and two such days. */
+  .feitio-schedule .month th:first-child,
+  .feitio-schedule .month th:last-child {
+    inline-size: calc(100% * 0.55 / 6.1);
+  }
+  .feitio-schedule .month td {
+    block-size: 6rem;
+    padding: var(--feitio-space-1) var(--feitio-space-1) var(--feitio-space-2);
+    vertical-align: top;
+    border-inline-end: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-schedule .month td:last-child {
+    border-inline-end: 0;
+  }
+  .feitio-schedule .month tr:last-child > td {
+    border-block-end: 0;
+  }
+  .feitio-schedule .month td[data-weekend] {
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-schedule .month td[data-out] {
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface);
+  }
+  .feitio-schedule .month td > time {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 1.75rem;
+    block-size: 1.75rem;
+    font-size: var(--feitio-font-size-small);
+    font-weight: var(--feitio-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: 50%;
+  }
+  .feitio-schedule .month td[aria-current="date"] > time {
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-schedule .chip {
+    display: flex;
+    align-items: baseline;
+    gap: var(--feitio-space-1);
+    margin-block-start: var(--feitio-space-1);
+    padding: 0 var(--feitio-space-1);
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-heading);
+    white-space: nowrap;
+    color: var(--feitio-color-text);
+    text-decoration: none;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: calc(var(--feitio-radius-top-left) / 2) calc(var(--feitio-radius-top-right) / 2)
+      calc(var(--feitio-radius-bottom-right) / 2) calc(var(--feitio-radius-bottom-left) / 2);
+    overflow: hidden;
+  }
+  .feitio-schedule .chip > .time {
+    flex: none;
+    font-weight: var(--feitio-font-weight-heavy);
+    font-variant-numeric: tabular-nums;
+  }
+  .feitio-schedule .chip > .title {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feitio-schedule a.chip:hover > .title {
+    text-decoration: underline;
+  }
+  @container (max-width: 39.99rem) {
+    .feitio-schedule .range {
+      min-inline-size: 0;
+    }
+    .feitio-schedule .week {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feitio-schedule .month th:first-child,
+    .feitio-schedule .month th:last-child {
+      inline-size: auto;
+    }
+    .feitio-schedule .month th {
+      padding-inline: var(--feitio-space-1);
+    }
+    .feitio-schedule .month td {
+      block-size: 4.5rem;
+    }
+    .feitio-schedule .chip {
+      position: relative;
+      padding: 0;
+      justify-content: center;
+    }
+    /* Only the time shows; the title stays for screen readers (and the chip's title). */
+    .feitio-schedule .chip > .title {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
   /* Kanban: work in columns, one per stage. On a wide screen, a file of folders, each with its tab on
        top; the cards are lifted paper held by a strip of tape, a little turned, as if pinned by hand.
        On a phone (the board's own width under 40rem), the stages become a row of tabs with a dot each

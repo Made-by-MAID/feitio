@@ -1175,6 +1175,11 @@ main[tabindex="-1"]:focus {
   flex: 1 1 100%;
   min-inline-size: 0;
 }
+/* The ScheduleCalendar demo takes the example's whole width, like the calendar in a page. */
+.live > [data-demo-schedule] {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
 .playground .live:has(> .feitio-grid, > .feitio-stack, > .feitio-inline) {
   inline-size: 100%;
 }

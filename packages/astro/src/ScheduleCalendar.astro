@@ -1,0 +1,111 @@
+---
+/**
+ * ScheduleCalendar: what is set in time, by two weeks or by month. Weeks always start on Sunday. The
+ * items and the slots are the page's data: the calendar never decides what a slot is, it only places
+ * them. In the weeks, every day shows its slots (dashed while free) and the items in them as lifted
+ * paper with a plain Tag for their kind; weekends are narrower. In the month, each item is one line,
+ * its kind as the chip's ground; the other months' days are soft and today is ringed. The toolbar
+ * switches the view and moves through time: the calendar sends feitio-schedule-navigate (cancelable)
+ * with { view, date, go }, and the page draws the new range (React does it itself).
+ */
+import {
+  anchorOf,
+  dayLabel,
+  dayRows,
+  dayState,
+  fullDayLabel,
+  inView,
+  itemsOn,
+  kindOf,
+  rangeLabel,
+  type ScheduleItem,
+  type ScheduleKind,
+  type ScheduleLabels,
+  type ScheduleSlot,
+  type ScheduleView,
+  scheduleLabels,
+  todayOf,
+  visibleDays,
+  weekdayNames,
+  weeksOf,
+} from '@feitio/vanilla/schedule/source';
+import Icon from './Icon.astro';
+import SegmentedControl from './SegmentedControl.astro';
+import Tag from './Tag.astro';
+
+interface Props {
+  id: string;
+  /** The calendar's name, for screen readers ("Posts"). */
+  label: string;
+  view?: ScheduleView;
+  /** A day in the range to show; today when left out. */
+  date?: string;
+  /** Today, as an ISO date; the person's own day when left out. */
+  today?: string;
+  items: ScheduleItem[];
+  slots?: ScheduleSlot[];
+  /** The kinds, in the legend's order. */
+  kinds?: ScheduleKind[];
+  /** What a day with nothing says in the weeks ("No posts"). */
+  emptyText?: string;
+  labels?: Partial<ScheduleLabels>;
+  /** The language of the dates. */
+  locale?: string;
+  sprite?: string;
+}
+const {
+  id,
+  label,
+  view = 'weeks',
+  today = todayOf(new Date()),
+  items,
+  slots = [],
+  kinds = [],
+  emptyText,
+  locale = 'pt-BR',
+  sprite,
+} = Astro.props;
+const words = scheduleLabels(Astro.props.labels);
+const anchor = anchorOf(view, Astro.props.date ?? today);
+const weeks = weeksOf(visibleDays(view, anchor));
+const names = weekdayNames(locale);
+function state(day: string) {
+  const s = dayState(view, anchor, today, day);
+  return {
+    'data-weekend': s.weekend ? '' : undefined,
+    'data-past': s.past ? '' : undefined,
+    'data-out': s.out ? '' : undefined,
+    'aria-current': s.today ? ('date' as const) : undefined,
+  };
+}
+function chipText(item: ScheduleItem): string {
+  const kind = kindOf(item.kind, kinds);
+  return [item.time, item.title].filter(Boolean).join(' ') + (kind ? `, ${kind.label}` : '');
+}
+---
+<div class="feitio-schedule" id={id} role="group" aria-label={label} data-view={view} data-date={anchor} data-today={today}>
+  <div class="tools">
+    <SegmentedControl label={words.show} options={[words.weeks, words.month]} value={view === 'month' ? words.month : words.weeks} />
+    <div class="nav"><button type="button" class="feitio-button" data-size="small" data-go="earlier"><Icon name="chevron-left" sprite={sprite} />{words.earlier}</button><strong class="range" aria-live="polite">{rangeLabel(view, anchor, locale)}</strong><button type="button" class="feitio-button" data-size="small" data-go="later">{words.later}<Icon name="chevron-right" sprite={sprite} /></button>{!inView(view, anchor, today) && <button type="button" class="feitio-button" data-size="small" data-go="today">{words.today}</button>}</div>
+    {kinds.length > 0 && <ul class="legend">{kinds.map((k) => <li><span class="swatch" data-tone={k.tone}></span>{k.label}</li>)}</ul>}
+  </div>
+  {
+    view === 'month' ? (
+      <table class="month">
+        <caption class="feitio-visually-hidden">{rangeLabel(view, anchor, locale)}</caption>
+        <thead><tr>{names.map((n) => <th scope="col">{n}</th>)}</tr></thead>
+        <tbody>{weeks.map((week) => <tr>{week.map((day) => <td {...state(day)}><time datetime={day}><span aria-hidden="true">{Number(day.slice(8))}</span><span class="feitio-visually-hidden">{fullDayLabel(day, locale)}</span></time>{itemsOn(day, items).map((item) => { const k = kindOf(item.kind, kinds); return item.href ? <a class="chip" href={item.href} data-tone={k?.tone} title={chipText(item)}>{item.time && <span class="time">{item.time}</span>}<span class="title">{item.title}</span>{k && <span class="feitio-visually-hidden">, {k.label}</span>}</a> : <span class="chip" data-tone={k?.tone} title={chipText(item)}>{item.time && <span class="time">{item.time}</span>}<span class="title">{item.title}</span>{k && <span class="feitio-visually-hidden">, {k.label}</span>}</span>; })}</td>)}</tr>)}</tbody>
+      </table>
+    ) : (
+      <div class="weeks">{weeks.map((week) => <ol class="week" aria-label={`${dayLabel(week[0] ?? '', locale)} – ${dayLabel(week[6] ?? '', locale)}`}>{week.map((day, i) => { const rows = dayRows(day, slots, items); return <li class="day" {...state(day)}><p class="head"><span>{names[i]}</span> <time datetime={day}>{dayLabel(day, locale)}</time></p>{rows.length > 0 ? <ul class="rows">{rows.map((row) => <li class="row" data-slot={row.slot ? '' : undefined}>{row.time && <span class="time">{row.time}</span>}{row.items.map((item) => { const k = kindOf(item.kind, kinds); return <div class="item" data-tone={k?.tone}>{k && <Tag variant="plain">{k.label}</Tag>}{item.href ? <a href={item.href}>{item.title}</a> : <strong>{item.title}</strong>}{item.note && <span class="note">{item.note}</span>}</div>; })}</li>)}</ul> : emptyText && <p class="empty">{emptyText}</p>}</li>; })}</ol>)}</div>
+    )
+  }
+</div>
+<script>
+  import { schedules } from '@feitio/vanilla/schedule/source';
+  const page = window as Window & { feitioSchedules?: boolean };
+  if (!page.feitioSchedules) {
+    page.feitioSchedules = true;
+    schedules(window);
+  }
+</script>

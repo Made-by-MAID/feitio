@@ -23,10 +23,12 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell and Kanban bring their JavaScript (from
+  FilterField, ScrollFade, BackToTop, AppShell, Kanban and ScheduleCalendar bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
 - **Kanban from state.** Pass each column's `KanbanCard`s in `cards`; `onMove` gets
   `{ id, from, to, index }` (move the card in your state) and `onCreate` gets the column and the text.
+- **ScheduleCalendar moves itself.** Earlier, Later, Back to today and the view switch move it;
+  `onNavigate` gets `{ view, date, go }` first (load that range's items; `false` keeps it in place).
 - **Notices from code.** `const { show, close } = useNotices()`, then `show(element)` with the
   element a Notice's `ref` points to.
 - **Feedback from state.** A StatusOverlay follows its `state` and `label` props.

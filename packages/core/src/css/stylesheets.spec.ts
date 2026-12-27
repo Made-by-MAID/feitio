@@ -29,6 +29,7 @@ test('the components read no Feitio variable that the tokens or the base do not 
     '--feitio-kanban-col',
     '--feitio-kanban-col-empty',
     '--feitio-kanban-tab',
+    '--feitio-schedule-weekend',
     '--feitio-filter-debounce',
     '--feitio-scroll-fade-bleed',
     '--feitio-scroll-fade-to',

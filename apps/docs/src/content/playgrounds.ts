@@ -36,6 +36,7 @@ import Notice from '@feitio/astro/Notice.astro';
 import Page from '@feitio/astro/Page.astro';
 import Pagination from '@feitio/astro/Pagination.astro';
 import Radios from '@feitio/astro/Radios.astro';
+import ScheduleCalendar from '@feitio/astro/ScheduleCalendar.astro';
 import ScrollFade from '@feitio/astro/ScrollFade.astro';
 import Search from '@feitio/astro/Search.astro';
 import SegmentedControl from '@feitio/astro/SegmentedControl.astro';
@@ -59,7 +60,15 @@ import type { Control } from '../components/Playground.astro';
 import type { Locale } from '../i18n/ui.ts';
 import { renderHtml } from '../lib/render.ts';
 import { w } from './components/types.ts';
-import { areaBlocks, countSetting, hoursSetting, orderBoxes, weeksSetting } from './examples.ts';
+import {
+  areaBlocks,
+  countSetting,
+  hoursSetting,
+  orderBoxes,
+  SCHEDULE_TODAY,
+  scheduleSetting,
+  weeksSetting,
+} from './examples.ts';
 
 /** A playground: its controls and the HTML of every combination, rendered by the component. */
 export type PlaygroundSetup = {
@@ -1344,6 +1353,63 @@ export async function playgroundFor(
       ],
       combos: await combos([['weeks', 'hours', 'count']], ([k]) =>
         renderHtml(Heatmap, { id: 'pg-hm', ...settings[k as keyof typeof settings](lang) }),
+      ),
+    };
+  }
+
+  if (slug === 'schedulecalendar') {
+    return {
+      placeholder: '',
+      text: '',
+      controls: [
+        {
+          name: 'view',
+          label: words('Visão', 'View', 'Vista', 'Vue', 'Ansicht'),
+          options: [
+            {
+              value: 'weeks',
+              label: words(
+                'Duas semanas',
+                'Two weeks',
+                'Dos semanas',
+                'Deux semaines',
+                'Zwei Wochen',
+              ),
+            },
+            { value: 'month', label: words('Mês', 'Month', 'Mes', 'Mois', 'Monat') },
+          ],
+        },
+        {
+          name: 'when',
+          label: words('Quando', 'When', 'Cuándo', 'Quand', 'Wann'),
+          options: [
+            { value: 'now', label: words('Agora', 'Now', 'Ahora', 'Maintenant', 'Jetzt') },
+            {
+              value: 'away',
+              label: words(
+                'Longe de hoje',
+                'Away from today',
+                'Lejos de hoy',
+                'Loin d’aujourd’hui',
+                'Weg von heute',
+              ),
+            },
+          ],
+        },
+      ],
+      combos: await combos(
+        [
+          ['weeks', 'month'],
+          ['now', 'away'],
+        ],
+        ([view, when]) =>
+          renderHtml(ScheduleCalendar, {
+            ...scheduleSetting(lang),
+            id: 'pg-schedule',
+            sprite,
+            view,
+            date: when === 'away' ? '2026-11-10' : SCHEDULE_TODAY,
+          }),
       ),
     };
   }

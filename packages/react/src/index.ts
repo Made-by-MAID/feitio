@@ -44,6 +44,7 @@ export * from './Notice.tsx';
 export * from './Page.tsx';
 export * from './Pagination.tsx';
 export * from './Radios.tsx';
+export * from './ScheduleCalendar.tsx';
 export * from './ScrollFade.tsx';
 export * from './Search.tsx';
 export * from './SegmentedControl.tsx';
