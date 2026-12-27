@@ -182,6 +182,15 @@ check(
 await page.fill('#source', 'lob');
 await page.keyboard.press('Enter');
 check((await page.inputValue('#source')) === 'Lobsters', 'Combobox: Enter picks');
+await page
+  .waitForFunction(
+    () => document.getElementById('source-value')?.textContent === 'Lobsters',
+    null,
+    {
+      timeout: 2000,
+    },
+  )
+  .catch(() => undefined);
 check((await page.textContent('#source-value')) === 'Lobsters', 'Combobox: onChange');
 
 // Combobox with onSearch: the answer shows in the list.
@@ -200,6 +209,13 @@ check(
   (await page.locator('.picks > li').allTextContents()).join(' ') === '#tdd #homelab',
   'MultiSelector: the tag is added once',
 );
+await page
+  .waitForFunction(
+    () => document.getElementById('tags-value')?.textContent === '#tdd #homelab',
+    null,
+    { timeout: 2000 },
+  )
+  .catch(() => undefined);
 check((await page.textContent('#tags-value')) === '#tdd #homelab', 'MultiSelector: onChange');
 await page.keyboard.press('Backspace');
 check((await page.locator('.picks > li').count()) === 1, 'MultiSelector: Backspace removes');
