@@ -1,6 +1,6 @@
 {
   "name": "@feitio/vanilla",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Feitio's component behaviors in plain JavaScript, for any HTML: Notice, Menu, Dialog, form controls, files, scroll, status, time, Kanban, Anchor, ScheduleCalendar, TabList, Toast, DataTable, rich text, the chat, choosing from many, dates, copy, Tree, InfoTip, MarkdownEditor and NetworkGraph.",
   "keywords": [
     "feitio",

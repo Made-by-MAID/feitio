@@ -1,5 +1,18 @@
 # @feitio/vanilla
 
+## 0.10.0
+
+### Minor Changes
+
+- 4d8d799: MarkdownEditor and NetworkGraph, for the Memory pages. MarkdownEditor writes a note as the file it is: the source in monospace, saved byte for byte (the file's own line ends kept), with Write, Preview, or both side by side from 1100px. Typing "[[" lists the notes the page gives; Enter writes a relative Markdown link `[name](path.md)`, Esc keeps what was typed. A link to no note gets a wavy wine line and is counted under the editor, never blocking; Tab writes two spaces and Esc then Tab leaves. NetworkGraph draws things and their links on a canvas (two thousand dots stay smooth), laid out by a small seeded force layout that gives the same places on the server and in every browser, or at given positions with soft group areas; dots coloured by group with a legend and sized by links, names only for the hubs, the picked one and its neighbours. Pan, wheel, pinch, + and −, Fit; hover names a node; a click or Enter picks it (feitio-graph-pick), Esc unpicks; the arrows go to the nearest neighbour; a local view (1 to 3 links away); and the same nodes and links as tables for screen readers and behind "Show as a table". Dots take the six group colour roles (`group-1` to `group-6`, shared with the Tag's dot), each at 3:1 on the paper by day and at night. New entry points `@feitio/vanilla/markdown` (`markdownEditors`, `previewHtml`, `brokenLinks`) and `@feitio/vanilla/graph` (`networkGraphs`, `graphModel`, `forceLayout`).
+- 966e377: For MAID's Memory pages: InfoTip (a plain 18px "i" beside a heading whose bubble explains how that part works; the one thing that opens on hover, by WCAG 1.4.13: after the pointer rests 300 ms, at once on the keyboard's focus, a tap on touch; hoverable, it stays while the pointer is on the "i" or the bubble and 1 s after, Esc closes it, one open at a time; `infoTips()`), Tree (folders and files as a real tree with one Tab stop, the arrows, Enter and type-ahead; counts, the current item with its folders open, an empty folder's words, and a filter that keeps the folders leading to the matches and marks them; a closed folder's items stay out of the page until it opens; `treeViews()`, `feitio-treeview-toggle` and `-activate`, `onToggle` and `onSelect`). Tag takes `dot` (a group's colour from six new roles, `group-1` to `group-6`, readable on its ground by day and at night) and `href` (the whole tag is the link). Heatmap takes `values` (each cell writes its number, light on the dark shades, an empty cell a dot) and cells that are links (`href`) or buttons (`action`, `onCell` in React).
+
+### Patch Changes
+
+- Updated dependencies [4d8d799]
+- Updated dependencies [966e377]
+  - @feitio/core@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes
