@@ -1,4 +1,6 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
+import { copies } from '@feitio/vanilla/copy/source';
+import { dates } from '@feitio/vanilla/dates/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
@@ -10,6 +12,16 @@ import { noticeApi } from './notices.ts';
 /** The form controls of the page: Switch words, SegmentedControl choice, AM/PM, FilterField. */
 export function wireForms(window: Window): void {
   forms(window);
+}
+
+/** The DateInputs, Calendars and DateRangeInputs of the page: typing, the popover, the keyboard. */
+export function wireDates(window: Window): void {
+  dates(window);
+}
+
+/** The copy Buttons of the page: copy, say so for two seconds, or select the text. */
+export function wireCopies(window: Window): void {
+  copies(window);
 }
 
 /** The Dialogs of the page: openers, the typed confirmation, the reset on close. */

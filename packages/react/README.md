@@ -23,8 +23,13 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell, Kanban and ScheduleCalendar bring their JavaScript (from
+  FilterField, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, Calendar, DateInput,
+  DateRangeInput, NumberInput, OtpField, the Radios cards and the copy Button bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
+- **Dates, numbers and codes say what changed.** DateInput's `onChange` gets `YYYY-MM-DD` (empty
+  while what is typed is not a date it takes), DateRangeInput's `{ from, to }`, Calendar's `onPick`
+  the day, NumberInput's the number (or `null`) when the person leaves it, and OtpField's
+  `onComplete` the whole code.
 - **Kanban from state.** Pass each column's `KanbanCard`s in `cards`; `onMove` gets
   `{ id, from, to, index }` (move the card in your state) and `onCreate` gets the column and the text.
 - **ScheduleCalendar moves itself.** Earlier, Later, Back to today and the view switch move it;

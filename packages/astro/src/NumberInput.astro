@@ -1,0 +1,56 @@
+---
+/**
+ * NumberInput: a number the Brazilian way, a comma before the decimals and a dot between the
+ * thousands ("1.250,00"), its digits on the right and lined up, the unit beside it outside the number
+ * (prefix "R$", suffix "por 100 palavras"). No arrows to step; the phone opens the number keyboard.
+ * Leaving the field writes the number back in shape; one it does not take (not a number, too many
+ * decimals, past min or max) is marked invalid: say the limits in the hint and the error, with an
+ * example. The value goes plain ("1250.00") in a hidden input with the name, and in feitio-change
+ * events. The behavior comes from `forms(window)` of @feitio/vanilla/forms.
+ */
+import { formatNumber } from '@feitio/vanilla/forms/source';
+
+interface Props {
+  id: string;
+  /** The name of the hidden input that carries the plain value in a form. */
+  name?: string;
+  value?: number;
+  /** How many digits after the comma it shows and takes; 0 (whole numbers) by default. */
+  decimals?: number;
+  min?: number;
+  max?: number;
+  /** A unit before the number, like "R$". */
+  prefix?: string;
+  /** A unit after the number, like "%" or "por 100 palavras". */
+  suffix?: string;
+  /** The width it is meant for, in characters, as a TextInput's: 2, 4 (default), 10 or 20. */
+  width?: 2 | 4 | 10 | 20;
+  invalid?: boolean;
+  describedBy?: string;
+  disabled?: boolean;
+  required?: boolean;
+  placeholder?: string;
+}
+const {
+  id,
+  name,
+  value,
+  decimals = 0,
+  min,
+  max,
+  prefix,
+  suffix,
+  width = 4,
+  invalid,
+  describedBy,
+  disabled,
+  required,
+  placeholder,
+} = Astro.props;
+const text = value === undefined ? '' : formatNumber(value, decimals);
+const plain = value === undefined ? '' : value.toFixed(decimals);
+const described =
+  [describedBy, prefix && `${id}-prefix`, suffix && `${id}-suffix`].filter(Boolean).join(' ') ||
+  undefined;
+---
+<span class="feitio-number" data-value={plain}>{prefix && <span class="unit" id={`${id}-prefix`}>{prefix}</span>}<input class="feitio-input" id={id} type="text" inputmode={decimals > 0 ? 'decimal' : 'numeric'} autocomplete="off" value={text} placeholder={placeholder} data-width={width} data-decimals={decimals} data-min={min} data-max={max} data-invalid={invalid ? '' : undefined} aria-invalid={invalid ? 'true' : undefined} aria-describedby={described} disabled={disabled} required={required} />{suffix && <span class="unit" id={`${id}-suffix`}>{suffix}</span>}{name && <input type="hidden" name={name} value={plain} />}</span>

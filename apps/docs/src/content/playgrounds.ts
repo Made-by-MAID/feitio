@@ -69,6 +69,7 @@ import {
   scheduleSetting,
   weeksSetting,
 } from './examples.ts';
+import { datesPlayground } from './playgrounds-dates.ts';
 
 /** A playground: its controls and the HTML of every combination, rendered by the component. */
 export type PlaygroundSetup = {
@@ -87,7 +88,7 @@ const L = {
   close: w('Fechar', 'Close', 'Cierre', 'Fermeture', 'Schließen'),
 };
 
-async function combos(
+export async function combos(
   keys: string[][],
   render: (values: string[]) => Promise<string>,
 ): Promise<Record<string, string>> {
@@ -111,6 +112,8 @@ export async function playgroundFor(
 ): Promise<PlaygroundSetup | undefined> {
   const words = (pt: string, en: string, es: string, fr: string, de: string) =>
     w(pt, en, es, fr, de)[lang];
+  const dated = await datesPlayground(slug, lang, sprite);
+  if (dated) return dated;
   if (slug === 'button') {
     const keys = [
       ['', 'primary', 'danger'],
@@ -892,13 +895,22 @@ export async function playgroundFor(
           ],
         },
         ST(['', 'disabled']),
+        {
+          name: 'appearance',
+          label: words('Aparência', 'Appearance', 'Apariencia', 'Apparence', 'Erscheinung'),
+          options: [
+            { value: '', label: words('Lista', 'List', 'Lista', 'Liste', 'Liste') },
+            { value: 'card', label: words('Cartões', 'Cards', 'Tarjetas', 'Cartes', 'Karten') },
+          ],
+        },
       ],
       combos: await combos(
         [
           ['stack', 'inline'],
           ['', 'disabled'],
+          ['', 'card'],
         ],
-        ([l, st]) =>
+        ([l, st, look]) =>
           renderHtml(Radios, {
             legend: words(
               'Com que frequência?',
@@ -908,10 +920,29 @@ export async function playgroundFor(
               'Wie oft?',
             ),
             name: 'pg-r',
-            options: opts,
+            options:
+              look === 'card'
+                ? opts.map((o, i) => ({
+                    value: o,
+                    label: o,
+                    description: [
+                      words(
+                        'Lembra às 9h',
+                        'Reminds at 9am',
+                        'Recuerda a las 9',
+                        'Rappel à 9 h',
+                        'Erinnert um 9 Uhr',
+                      ),
+                      words('Às segundas', 'On Mondays', 'Los lunes', 'Le lundi', 'Montags'),
+                      words('No dia 1º', 'On the 1st', 'El día 1', 'Le 1er', 'Am 1.'),
+                    ][i],
+                  }))
+                : opts,
             value: opts[1],
             layout: l,
+            appearance: look || undefined,
             disabled: st === 'disabled',
+            sprite,
           }),
       ),
     };

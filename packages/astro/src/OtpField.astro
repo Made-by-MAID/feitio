@@ -1,0 +1,40 @@
+---
+/**
+ * OtpField: a one-time code, one box per character. For a screen reader it is one field with one
+ * label (the Field's), not six: the boxes only draw what is typed in it. Pasting a whole code fills
+ * every box, Backspace goes back a box, and the phone offers the code from the message
+ * (autocomplete="one-time-code"). With the last box filled it says so (feitio-otp-complete) and, in a
+ * form, sends it by itself. A wrong code is kept, every box in wine. The behavior comes from
+ * `forms(window)` of @feitio/vanilla/forms.
+ */
+interface Props {
+  id: string;
+  name?: string;
+  value?: string;
+  /** How many characters: 6 by default. */
+  length?: number;
+  /** numeric (digits, the number keyboard) by default; text takes letters too. */
+  kind?: 'numeric' | 'text';
+  /** Sends the form when the last box is filled (true by default). */
+  autoSubmit?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+  disabled?: boolean;
+  required?: boolean;
+}
+const {
+  id,
+  name,
+  value = '',
+  length = 6,
+  kind = 'numeric',
+  autoSubmit = true,
+  invalid,
+  describedBy,
+  disabled,
+  required,
+} = Astro.props;
+const code = value.slice(0, length);
+const active = Math.min(code.length, length - 1);
+---
+<span class="feitio-otp" data-length={length} data-auto-submit={autoSubmit ? '' : undefined}><input id={id} name={name} type="text" inputmode={kind === 'numeric' ? 'numeric' : 'text'} autocomplete="one-time-code" autocapitalize={kind === 'text' ? 'characters' : undefined} spellcheck="false" maxlength={length} value={code} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy} disabled={disabled} required={required} /><span class="boxes" aria-hidden="true">{Array.from({ length }, (_, i) => <span class="box" data-active={i === active ? '' : undefined}>{code[i] ?? ''}</span>)}</span></span>

@@ -217,14 +217,29 @@ const GH =
 <script>
   // Every page wires the Notice behavior: the examples come as HTML, not through Notice.astro.
   import { anchors } from '@feitio/vanilla/anchor/source';
+  import { copies } from '@feitio/vanilla/copy/source';
+  import { dates } from '@feitio/vanilla/dates/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { notices } from '@feitio/vanilla/notice/source';
   import { schedules } from '@feitio/vanilla/schedule/source';
   import { scrolls } from '@feitio/vanilla/scroll/source';
-  const page = window as Window & { feitioNotice?: ReturnType<typeof notices> };
+  const page = window as Window & {
+    feitioNotice?: ReturnType<typeof notices>;
+    feitioDates?: boolean;
+    feitioCopies?: boolean;
+  };
   page.feitioNotice ??= notices(window);
+  // Dates and copy Buttons, once: a DateInput or a Calendar on the page wires the dates by itself too.
+  if (!page.feitioDates) {
+    page.feitioDates = true;
+    dates(window);
+  }
+  if (!page.feitioCopies) {
+    page.feitioCopies = true;
+    copies(window);
+  }
   forms(window);
   dialogs(window);
   scrolls(window);

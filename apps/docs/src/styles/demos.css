@@ -2214,6 +2214,33 @@
   color: var(--feitio-color-text-soft);
   font-size: 0.85rem;
 }
+.pv .in.on {
+  justify-content: space-between;
+  color: var(--feitio-color-text);
+  font-variant-numeric: tabular-nums;
+}
+.pv .in.num {
+  justify-content: flex-end;
+  inline-size: 6rem;
+}
+.pv .otp {
+  display: flex;
+  gap: 0.25rem;
+}
+.pv .otp i {
+  display: grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.7rem;
+  font-style: normal;
+  font-weight: var(--feitio-font-weight-heavy);
+  background: var(--feitio-color-surface-top);
+  border: var(--feitio-border-width) solid var(--feitio-color-text);
+  border-radius: var(--feitio-radius);
+}
+.pv .otp i.on {
+  outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+}
 .pv .stack {
   display: grid;
   gap: 0.2rem;

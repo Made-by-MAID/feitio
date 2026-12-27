@@ -502,6 +502,159 @@ for (const mode of ['light', 'dark'] as const) {
   await page.close();
 }
 
+// Dates, numbers and codes, on their pages. DateInput: typing gets its slashes and says the weekday;
+// the calendar button opens the Calendar under the field with the focus on the pick; the arrows move
+// it, Enter picks and the focus goes back to the field; Esc closes it the same way. DateRangeInput:
+// the days are counted, and "To" before "From" is an error on "To". NumberInput: written back the
+// Brazilian way. OtpField: one field, its code drawn in the boxes. Radios cards: the row's button
+// picks its card, whose follow-up shows. Button copy: says it copied, heard too.
+{
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const page = await context.newPage();
+  watch(page, 'dates and choices');
+  await page.goto(`${origin}/en/components/dateinput/`);
+  const date = page.locator('#ex-date');
+  await date.pressSequentially('20122026');
+  check((await date.inputValue()) === '20/12/2026', 'dateinput: the slashes did not come in');
+  check(
+    (await page.locator('.feitio-date-input:has(#ex-date) .weekday').textContent()) === 'Sunday',
+    'dateinput: the weekday was not said back',
+  );
+  await page.click('.feitio-date-input:has(#ex-date) .pick');
+  await page.waitForTimeout(400);
+  const popover = page.locator('#ex-date-calendar');
+  check(await popover.isVisible(), 'dateinput: the calendar did not open');
+  const below =
+    ((await popover.boundingBox())?.y ?? 0) >= ((await date.boundingBox())?.y ?? 0) + 30;
+  check(below, 'dateinput: the calendar is not under the field');
+  check(
+    (await page.evaluate(() => document.activeElement?.getAttribute('data-day'))) === '2026-12-20',
+    'calendar: the focus is not on the pick',
+  );
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  check((await date.inputValue()) === '28/12/2026', 'calendar: the keys and Enter did not pick');
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-date',
+    'calendar: the focus did not go back to the field',
+  );
+  await page.click('.feitio-date-input:has(#ex-date) .pick');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('PageDown');
+  check(
+    (await page.locator('#ex-date-calendar .title').textContent()) === 'January 2027',
+    'calendar: Page Down did not turn the month',
+  );
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  check(!(await popover.isVisible()), 'calendar: Esc did not close it');
+  check(
+    (await page.evaluate(() => document.activeElement?.id)) === 'ex-date',
+    'calendar: after Esc, the focus is not on the field',
+  );
+  check((await date.inputValue()) === '28/12/2026', 'calendar: Esc changed the date');
+  await date.fill('');
+  await date.pressSequentially('01122026');
+  await date.press('Tab');
+  check(
+    (await date.getAttribute('aria-invalid')) === 'true',
+    'dateinput: a date before the limit was not marked invalid',
+  );
+
+  await page.goto(`${origin}/en/components/daterangeinput/`);
+  check(
+    (await page.locator('#ex-range .days').textContent()) === '6 days',
+    'daterangeinput: the days are not counted',
+  );
+  const to = page.locator('#ex-range-to');
+  await to.fill('');
+  await to.pressSequentially('10122026');
+  check(
+    (await to.getAttribute('aria-invalid')) === 'true' &&
+      (await page.locator('#ex-range-order').isVisible()) &&
+      ((await page.locator('#ex-range-order').textContent()) ?? '').includes('10/12/2026'),
+    'daterangeinput: "To" before "From" is not an error on "To" with both dates',
+  );
+
+  await page.goto(`${origin}/en/components/numberinput/`);
+  const money = page.locator('#ex-num-money');
+  await money.fill('980,5');
+  await money.press('Tab');
+  check((await money.inputValue()) === '980,50', 'numberinput: not written back with its decimals');
+  await money.fill('nine');
+  await money.press('Tab');
+  check(
+    (await money.getAttribute('aria-invalid')) === 'true',
+    'numberinput: not a number, not invalid',
+  );
+
+  await page.goto(`${origin}/en/components/otpfield/`);
+  const otp = page.locator('#ex-otp');
+  await otp.fill('');
+  await otp.click();
+  await page.keyboard.insertText('902 117');
+  check(
+    (await page.evaluate(() =>
+      [...document.querySelectorAll('.feitio-otp:has(#ex-otp) .box')]
+        .map((b) => b.textContent)
+        .join(''),
+    )) === '902117',
+    'otpfield: the pasted code did not fill the boxes',
+  );
+  check(
+    (await page.locator('.feitio-otp:has(#ex-otp) .boxes[aria-hidden="true"]').count()) === 1,
+    'otpfield: the boxes are not hidden from screen readers',
+  );
+
+  await page.goto(`${origin}/en/components/radios/`);
+  await page.click(
+    '.feitio-choices[data-layout="row"] .feitio-choice-card:nth-child(2) [data-pick]',
+  );
+  check(
+    await page
+      .locator('.feitio-choices[data-layout="row"] .feitio-choice-card:nth-child(2) .head input')
+      .isChecked(),
+    'radios cards: the row button did not pick its card',
+  );
+  check(
+    await page
+      .locator(
+        '.feitio-choices[data-layout="row"] .feitio-choice-card:nth-child(2) .follow .feitio-fieldset',
+      )
+      .isVisible(),
+    'radios cards: the follow-up did not show on the picked card',
+  );
+  const card = await page
+    .locator('.feitio-choices[data-layout="inline"] .feitio-choice-card')
+    .first()
+    .boundingBox();
+  check((card?.width ?? 0) >= 300, `radios cards: a card is ${card?.width}px wide`);
+
+  await page.goto(`${origin}/en/components/button/`);
+  await page.click('[data-copy-from="ex-copy-link"]');
+  await page.waitForTimeout(200);
+  check(
+    (await page.evaluate(() => navigator.clipboard.readText())) === 'feitio.bymaid.com/en/',
+    'button copy: did not copy',
+  );
+  check(
+    (await page.locator('[data-copy-from="ex-copy-link"] + [data-copy-status]').textContent()) ===
+      'Copied',
+    'button copy: "Copied" was not said',
+  );
+  await page.waitForTimeout(2200);
+  check(
+    await page.locator('[data-copy-from="ex-copy-link"] .idle').isVisible(),
+    'button copy: did not come back after two seconds',
+  );
+  await context.close();
+}
+
 // Forms: the Switch says its state, AM/PM swaps once per click, the SegmentedControl marks its choice,
 // the FilterField filters and counts, and the playground re-renders with its controls.
 {
