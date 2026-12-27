@@ -2364,3 +2364,33 @@
 .pv .soft {
   color: var(--feitio-color-text-soft);
 }
+
+/* The FileInput demo: the input, and the list its accepted files join. */
+.files-demo {
+  display: grid;
+  gap: var(--feitio-space-3);
+  inline-size: 100%;
+}
+/* Thumbnail sizes side by side, each with its caption under it. */
+.thumb-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--feitio-space-4);
+}
+.thumb-sizes figure {
+  display: grid;
+  justify-items: start;
+  gap: var(--feitio-space-2);
+  margin: 0;
+}
+.thumb-sizes figcaption {
+  font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+  color: var(--feitio-color-text-soft);
+}
+/* An example as wide as its box: bars, lists and cards take the width they are given; bars stack. */
+.wide-demo {
+  display: grid;
+  gap: var(--feitio-space-3);
+  inline-size: 100%;
+}

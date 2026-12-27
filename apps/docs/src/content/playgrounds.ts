@@ -69,6 +69,7 @@ import {
   scheduleSetting,
   weeksSetting,
 } from './examples.ts';
+import { filesStatusPlayground } from './playgrounds-files-status.ts';
 
 /** A playground: its controls and the HTML of every combination, rendered by the component. */
 export type PlaygroundSetup = {
@@ -111,6 +112,8 @@ export async function playgroundFor(
 ): Promise<PlaygroundSetup | undefined> {
   const words = (pt: string, en: string, es: string, fr: string, de: string) =>
     w(pt, en, es, fr, de)[lang];
+  const filesStatus = await filesStatusPlayground(slug, lang, sprite);
+  if (filesStatus) return filesStatus;
   if (slug === 'button') {
     const keys = [
       ['', 'primary', 'danger'],

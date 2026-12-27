@@ -16,4 +16,12 @@ export type DraftComponent = {
   sections: DraftSection[];
 };
 
-export const COMPONENTS = drafts as DraftComponent[];
+/** More pages, one file per set of components (drafts/*.json), after the first ones in drafts.json. */
+const more = import.meta.glob<{ default: DraftComponent[] }>('../drafts/*.json', { eager: true });
+
+export const COMPONENTS = [
+  ...(drafts as DraftComponent[]),
+  ...Object.keys(more)
+    .sort()
+    .flatMap((file) => more[file]?.default ?? []),
+];
