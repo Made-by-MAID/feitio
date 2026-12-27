@@ -4,6 +4,7 @@ import {
   type HeatmapLevel,
   labelSpans,
   squareOf,
+  valueText,
 } from './calculations/heatmap.ts';
 
 export type { HeatmapCell, HeatmapLevel, HeatmapTone } from './calculations/heatmap.ts';
@@ -19,6 +20,10 @@ export interface HeatmapProps {
   cells: readonly (readonly (HeatmapCell | null | undefined)[])[];
   /** The legend, in order. */
   levels: readonly HeatmapLevel[];
+  /** Each cell writes its value: a matrix to read, light text on the dark cells. */
+  values?: boolean;
+  /** A cell with an action was clicked: the cell, its row and its column. */
+  onCell?: (cell: HeatmapCell, row: number, column: number) => void;
 }
 
 /**
@@ -26,9 +31,18 @@ export interface HeatmapProps {
  * the legend gives each level its words, and every square says its title and level to a screen
  * reader. No inline style, so it works under a strict Content Security Policy.
  */
-export function Heatmap({ id, caption, rows, columns, cells, levels }: HeatmapProps): ReactElement {
+export function Heatmap({
+  id,
+  caption,
+  rows,
+  columns,
+  cells,
+  levels,
+  values,
+  onCell,
+}: HeatmapProps): ReactElement {
   return (
-    <div className="feitio-heatmap" id={id}>
+    <div className="feitio-heatmap" id={id} data-values={values ? '' : undefined}>
       <table>
         <caption>{caption}</caption>
         <thead>
@@ -54,15 +68,37 @@ export function Heatmap({ id, caption, rows, columns, cells, levels }: HeatmapPr
             <tr key={r}>
               {label ? <th scope="row">{label}</th> : <td />}
               {columns.map((_, c) => {
-                const square = squareOf(cells[r]?.[c], levels);
-                return square.text ? (
+                const cell = cells[r]?.[c];
+                const square = squareOf(cell, levels);
+                if (!cell || !square.text)
+                  // biome-ignore lint/suspicious/noArrayIndexKey: squares are positions, with no id of their own.
+                  return <td data-tone={square.tone} key={c} />;
+                const written = valueText(cell, levels);
+                const inner = values ? (
+                  <>
+                    {written.value}
+                    <span className="feitio-visually-hidden">{written.hidden}</span>
+                  </>
+                ) : (
+                  <span className="feitio-visually-hidden">{square.text}</span>
+                );
+                return (
                   // biome-ignore lint/suspicious/noArrayIndexKey: squares are positions, with no id of their own.
                   <td data-tone={square.tone} title={square.text} key={c}>
-                    <span className="feitio-visually-hidden">{square.text}</span>
+                    {cell.href ? (
+                      <a href={cell.href}>{inner}</a>
+                    ) : cell.action ? (
+                      <button
+                        type="button"
+                        data-action={cell.action}
+                        onClick={() => onCell?.(cell, r, c)}
+                      >
+                        {inner}
+                      </button>
+                    ) : (
+                      inner
+                    )}
                   </td>
-                ) : (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: squares are positions, with no id of their own.
-                  <td data-tone={square.tone} key={c} />
                 );
               })}
             </tr>

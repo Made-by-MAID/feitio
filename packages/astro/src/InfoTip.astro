@@ -1,0 +1,33 @@
+---
+/**
+ * InfoTip: a small "i" beside a heading that explains how that part works, in plain text, on hover.
+ * The one thing in Feitio that opens on hover, by WCAG 1.4.13: it opens after the pointer rests on the
+ * "i" (on the keyboard's focus at once, on a tap on a phone); the pointer can move onto the bubble; it
+ * stays while the pointer is on either and a second after; Esc closes it without moving anything; one
+ * open at a time. The "i" is a button named "About <heading>"; the bubble is its description. Never for
+ * what the page needs, an error or anything to act on: that stays on the page. Put it beside the
+ * heading, not inside it, so the heading's name stays the heading's words.
+ */
+import { fillWords, INFOTIP_WORDS, type InfoTipWords } from '@feitio/vanilla/infotip/source';
+
+interface Props {
+  /** The bubble's id: the "i" points to it. */
+  id: string;
+  /** What it explains, as the heading says it: the button is "About <heading>". */
+  heading: string;
+  /** The explanation: plain text, up to about 40 words, no links. */
+  text: string;
+  words?: Partial<InfoTipWords>;
+}
+const { id, heading, text, words } = Astro.props;
+const said = { ...INFOTIP_WORDS, ...words };
+---
+<span class="feitio-infotip"><button type="button" aria-label={fillWords(said.about, { heading })} aria-describedby={id}>i</button><span class="feitio-infotip-bubble" id={id} role="tooltip" popover="manual">{text}</span></span>
+<script>
+  import { infoTips } from '@feitio/vanilla/infotip/source';
+  const page = window as Window & { feitioInfoTips?: boolean };
+  if (!page.feitioInfoTips) {
+    page.feitioInfoTips = true;
+    infoTips(window);
+  }
+</script>

@@ -1150,6 +1150,40 @@ export const cases: ParityCase[] = [
     },
   },
   {
+    id: 'heatmap-values',
+    component: 'Heatmap',
+    props: {
+      id: 'hm3',
+      caption: 'Links entre pastas',
+      values: true,
+      rows: ['tasks', 'career'],
+      columns: ['tasks', 'career'],
+      cells: [
+        [{ level: 'high', title: 'tasks → tasks', value: 117, href: '#tt' }, undefined],
+        [
+          { level: 'low', title: 'career → tasks', value: 6, action: 'links-ct' },
+          { level: 'gone', title: 'career → career', value: '9' },
+        ],
+      ],
+      levels: [
+        { id: 'low', label: 'Poucos', tone: 'low' },
+        { id: 'high', label: 'Muitos', tone: 'high' },
+      ],
+    },
+  },
+  {
+    id: 'heatmap-links',
+    component: 'Heatmap',
+    props: {
+      id: 'hm4',
+      caption: 'Dias',
+      rows: ['Seg'],
+      columns: ['Nov'],
+      cells: [[{ level: 'up', title: '2026-11-02', href: '#d' }]],
+      levels: [{ id: 'up', label: 'No ar', tone: 'ok' }],
+    },
+  },
+  {
     id: 'schedule-weeks',
     component: 'ScheduleCalendar',
     props: {
@@ -1237,6 +1271,21 @@ export const cases: ParityCase[] = [
   { id: 'hint-bare', component: 'Hint', props: {}, slots: { default: 'Opcional' } },
   { id: 'icon', component: 'Icon', props: { name: 'check' } },
   { id: 'icon-sprite', component: 'Icon', props: { name: 'search', sprite: '/a/b.svg' } },
+  {
+    id: 'info-tip',
+    component: 'InfoTip',
+    props: { id: 'tip1', heading: 'Perto no sentido', text: 'Notas que falam das mesmas coisas.' },
+  },
+  {
+    id: 'info-tip-words',
+    component: 'InfoTip',
+    props: {
+      id: 'tip2',
+      heading: 'Links',
+      text: 'The notes this one cites & the ones that cite it.',
+      words: { about: 'About {heading}' },
+    },
+  },
   { id: 'inline', component: 'Inline', props: {}, slots: { default: 'x' } },
   { id: 'inline-props', component: 'Inline', props: { gap: 1, justify: 'between', as: 'ul' } },
   { id: 'kbd', component: 'Kbd', props: {}, slots: { default: 'Esc' } },
@@ -1917,6 +1966,24 @@ export const cases: ParityCase[] = [
     slots: { default: 'Novo' },
   },
   {
+    id: 'tag-dot',
+    component: 'Tag',
+    props: { dot: 3, status: 'ok', size: 'small' },
+    slots: { default: 'people/ana.md' },
+  },
+  {
+    id: 'tag-dot-link',
+    component: 'Tag',
+    props: { dot: 1, href: '/notes/rules' },
+    slots: { default: 'posts/rules.md' },
+  },
+  {
+    id: 'tag-link',
+    component: 'Tag',
+    props: { status: 'warn', href: '#late' },
+    slots: { default: 'Atrasado' },
+  },
+  {
     id: 'task-list',
     component: 'TaskList',
     props: {
@@ -2043,6 +2110,73 @@ export const cases: ParityCase[] = [
     component: 'ToastStack',
     props: { label: 'Alerts' },
     slots: { default: 'Alerts' },
+  },
+  {
+    id: 'tree',
+    component: 'Tree',
+    props: {
+      id: 'mem',
+      label: 'Memória',
+      current: 'fluxo',
+      nodes: [
+        {
+          id: 'tasks',
+          name: 'tasks/',
+          count: 101,
+          children: [
+            { id: 'done', name: 'done/', children: [{ id: 'old', name: 'old.md' }] },
+            { id: 'fluxo', name: 'fluxo-automatico-dos-posts-linkedin.md', href: '/n/fluxo' },
+            { id: 'codex', name: 'codex.md' },
+          ],
+        },
+        { id: 'career', name: 'career/', children: [{ id: 'cv', name: 'cv.md', href: '/n/cv' }] },
+        { id: 'inbox', name: 'inbox/', children: [], open: true, empty: 'Nada aqui.' },
+        { id: 'drafts', name: 'drafts/', children: [] },
+      ],
+    },
+  },
+  {
+    id: 'tree-filter',
+    component: 'Tree',
+    props: {
+      id: 'mem2',
+      label: 'Memory',
+      filter: 'Linked',
+      sprite: '/s.svg',
+      words: {
+        items: '{n} items',
+        item: '{n} item',
+        empty: 'Nothing here.',
+        none: 'Nothing for “{query}”.',
+      },
+      nodes: [
+        {
+          id: 'career',
+          name: 'career/',
+          children: [
+            {
+              id: 'linkedin',
+              name: 'linkedin/',
+              children: [
+                { id: 'posts', name: 'posts/README.md' },
+                { id: 'sub', name: 'sub/', children: [{ id: 'x', name: 'x.md' }] },
+              ],
+            },
+          ],
+        },
+        { id: 'tasks', name: 'tasks/', children: [{ id: 'p', name: 'publicação-no-linkedin.md' }] },
+      ],
+    },
+  },
+  {
+    id: 'tree-none',
+    component: 'Tree',
+    props: {
+      id: 'mem3',
+      label: 'Memory',
+      filter: ' zzz ',
+      nodes: [{ id: 'a', name: 'a.md' }],
+    },
   },
   ...GLYPH_WORDS.flatMap(glyphCases),
 ];

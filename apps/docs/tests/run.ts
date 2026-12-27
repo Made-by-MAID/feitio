@@ -1998,6 +1998,253 @@ for (const lang of ['pt', 'en', 'es', 'fr', 'de']) {
   await page.close();
 }
 
+// The memory's components. InfoTip: the pointer resting opens it below the "i", touching it; the
+// pointer can move onto the bubble and it stays, then goes a second after leaving both; the keyboard's
+// focus opens it at once and Esc closes it with the focus kept; only one is open; axe with it open; on a
+// phone a tap opens it and a tap elsewhere closes it.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'infotip');
+  await page.goto(`${origin}/en/components/infotip/`);
+  await settled(page);
+  const mark = page.locator('.feitio-example [aria-describedby="ex-tip-close"]');
+  const bubble = page.locator('#ex-tip-close');
+  check(
+    (await mark.getAttribute('aria-label')) === 'About Close in meaning',
+    'infotip: the "i" is not named after its heading',
+  );
+  const size = await mark.boundingBox();
+  check(
+    Math.round(size?.width ?? 0) === 18 && Math.round(size?.height ?? 0) === 18,
+    `infotip: the "i" is not 18px (${size?.width}×${size?.height})`,
+  );
+  await mark.hover();
+  await page.waitForTimeout(100);
+  check(!(await bubble.isVisible()), 'infotip: it opened before the pointer rested');
+  await page.waitForTimeout(400);
+  check(await bubble.isVisible(), 'infotip: the pointer resting does not open it');
+  const at = (await page.evaluate(() => {
+    const m = document.querySelector(
+      '.feitio-example [aria-describedby="ex-tip-close"]',
+    ) as HTMLElement;
+    const b = document.getElementById('ex-tip-close') as HTMLElement;
+    const r = m.getBoundingClientRect();
+    const t = b.getBoundingClientRect();
+    const gap = Number.parseFloat(getComputedStyle(b).getPropertyValue('--tip-gap'));
+    return { gap: t.top - r.bottom, bridge: gap, below: b.dataset.side };
+  })) as { gap: number; bridge: number; below: string };
+  check(
+    at.below === 'below' && Math.abs(at.gap - at.bridge) < 1,
+    `infotip: the bubble does not touch the "i" (${JSON.stringify(at)})`,
+  );
+  const box = await bubble.boundingBox();
+  if (box) {
+    await page.mouse.move((size?.x ?? 0) + 9, (size?.y ?? 0) + 17);
+    await page.mouse.move(box.x + 20, box.y - 2, { steps: 3 });
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+  }
+  await page.waitForTimeout(1300);
+  check(await bubble.isVisible(), 'infotip: moving onto the bubble closed it');
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(500);
+  check(await bubble.isVisible(), 'infotip: it went at once when the pointer left');
+  await page.waitForTimeout(1200);
+  check(!(await bubble.isVisible()), 'infotip: it stays after the pointer left a second ago');
+  await mark.focus();
+  check(await bubble.isVisible(), 'infotip: the focus does not open it at once');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  check(!(await bubble.isVisible()), 'infotip: Esc does not close it');
+  check(
+    (await page.evaluate(() => document.activeElement?.getAttribute('aria-describedby'))) ===
+      'ex-tip-close',
+    'infotip: Esc moved the focus',
+  );
+  // axe with one open, at the top of the page (BackToTop, out of the landmarks on purpose, waits below).
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await mark.focus();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  check(await bubble.isVisible(), 'infotip: scrolling closed the one open by the focus');
+  const follows = await page.evaluate(() => {
+    const m = document.querySelector(
+      '.feitio-example [aria-describedby="ex-tip-close"]',
+    ) as HTMLElement;
+    const b = document.getElementById('ex-tip-close') as HTMLElement;
+    const tip = b.getBoundingClientRect();
+    const i = m.getBoundingClientRect();
+    // Below the "i", or above it when the window has no room under it.
+    return Math.abs(tip.top - i.bottom) < 12 || Math.abs(tip.bottom - i.top) < 12;
+  });
+  check(follows, 'infotip: the bubble does not follow the "i" when the page scrolls');
+  await axe(page, 'infotip open');
+  await page.locator('[aria-describedby="ex-tip-links"]').focus();
+  await page.waitForTimeout(400);
+  check(
+    (await page.locator('.feitio-infotip-bubble:popover-open').count()) === 1,
+    'infotip: more than one open at a time',
+  );
+  await page.close();
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  watch(phone, 'infotip phone');
+  await phone.goto(`${origin}/en/components/infotip/`);
+  await settled(phone);
+  await phone.locator('.feitio-example [aria-describedby="ex-tip-close"]').tap();
+  await phone.waitForTimeout(400);
+  const tip = phone.locator('#ex-tip-close');
+  check(await tip.isVisible(), 'infotip phone: a tap does not open it');
+  const inside = (await tip.boundingBox()) ?? { x: -1, width: 0 };
+  check(
+    inside.x >= 0 && inside.x + inside.width <= 390,
+    'infotip phone: the bubble goes past the screen',
+  );
+  await phone.locator('h1').tap();
+  await phone.waitForTimeout(400);
+  check(!(await tip.isVisible()), 'infotip phone: a tap elsewhere does not close it');
+  await phone.close();
+}
+
+// Tree: one Tab stop on the current file, its folders open; ↑ ↓ → ← and Enter move, open and close; a
+// closed folder's items come into the page when it opens; type-ahead; the filter marks the matches and
+// keeps the folders that lead to them; nothing matching says so. The long name is cut, whole in its title.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'tree');
+  await page.goto(`${origin}/en/components/tree/`);
+  await settled(page);
+  const tree = page.locator('.feitio-example #ex-tree-memory');
+  check(
+    (await tree.getByRole('tree', { name: 'Memory' }).count()) === 1,
+    'tree: no tree named Memory',
+  );
+  check(
+    (
+      await tree
+        .locator('[tabindex="0"]')
+        .evaluateAll((r) => r.map((x) => (x as HTMLElement).dataset.id))
+    ).join() === 'fluxo',
+    'tree: the one Tab stop is not the current file',
+  );
+  check(
+    (await tree.locator('[data-id="tasks"]').getAttribute('aria-expanded')) === 'true',
+    'tree: the current file’s folder is not open',
+  );
+  check(
+    (await tree.locator('[data-id="cv"]').count()) === 0,
+    'tree: a closed folder’s items are in the page',
+  );
+  const cut = await tree.locator('[data-id="fluxo"] .name').evaluate((n) => ({
+    cut: n.scrollWidth > n.clientWidth || getComputedStyle(n).textOverflow === 'ellipsis',
+    title: n.getAttribute('title'),
+  }));
+  check(
+    cut.cut && cut.title === 'fluxo-automatico-dos-posts-linkedin.md',
+    'tree: a long name is not cut with its title',
+  );
+  await tree.locator('[data-id="fluxo"]').focus();
+  const focused = () =>
+    page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.id ?? '');
+  await page.keyboard.press('ArrowDown');
+  check((await focused()) === 'publicacao', 'tree: ArrowDown does not move down');
+  await page.keyboard.press('End');
+  check((await focused()) === 'inbox', 'tree: End does not go to the last row');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  check((await focused()) === 'career', 'tree: ArrowUp does not skip a closed folder’s items');
+  await page.keyboard.press('ArrowRight');
+  check(
+    (await tree.locator('[data-id="career"]').getAttribute('aria-expanded')) === 'true' &&
+      (await tree.locator('[data-id="cv"]').isVisible()),
+    'tree: ArrowRight does not open the folder with its items',
+  );
+  await page.keyboard.press('ArrowRight');
+  check((await focused()) === 'linkedin', 'tree: ArrowRight does not enter the open folder');
+  await page.keyboard.press('ArrowLeft');
+  check((await focused()) === 'career', 'tree: ArrowLeft does not go up');
+  await page.keyboard.press('ArrowLeft');
+  check(
+    (await tree.locator('[data-id="career"]').getAttribute('aria-expanded')) === 'false',
+    'tree: ArrowLeft does not close the folder',
+  );
+  await page.keyboard.press('c');
+  check((await focused()) === 'codex', 'tree: typing does not jump to a name');
+  check((await tree.locator('[tabindex="0"]').count()) === 1, 'tree: more than one Tab stop');
+  check(
+    (
+      await tree.locator('[data-id="inbox"]').evaluate((r) => {
+        const id = r.getAttribute('aria-describedby') ?? '';
+        return document.getElementById(id)?.textContent ?? '';
+      })
+    ).startsWith('Nothing here'),
+    'tree: the empty folder does not say so',
+  );
+  const filtered = page.locator('.feitio-example #ex-tree-filter');
+  check(
+    (await filtered.locator('mark').allTextContents()).every(
+      (m) => m.toLowerCase() === 'linkedin',
+    ) && (await filtered.locator('mark').count()) === 3,
+    'tree: the filter does not mark the matches',
+  );
+  check(
+    (await filtered.locator('[data-id="cv"], [data-id="people"], [data-id="inbox"]').count()) === 0,
+    'tree: the filter keeps what does not match',
+  );
+  check(
+    ((await page.locator('.feitio-example #ex-tree-none').textContent()) ?? '').includes('zzz'),
+    'tree: nothing matching does not say so',
+  );
+  await page.close();
+}
+
+// Tag dot: the dot before the word, decorative, from its group's colour; with href, the whole tag is
+// the link. Heatmap values: the number in each cell, light on the dark ones, the empty a dot, links.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(page, 'tag dot');
+  await page.goto(`${origin}/en/components/tag/`);
+  const dots = page.locator('.feitio-example .feitio-tag[data-dot] > .dot[aria-hidden="true"]');
+  check((await dots.count()) === 12, 'tag dot: the dots are missing or not decorative');
+  const colours = new Set(
+    await dots.evaluateAll((all) => all.map((d) => getComputedStyle(d).backgroundColor)),
+  );
+  check(colours.size === 6, `tag dot: not six colours (${colours.size})`);
+  check(
+    (await page.locator('.feitio-example a.feitio-tag[data-dot]').count()) === 6,
+    'tag dot: the linked tags are not links',
+  );
+  await page.goto(`${origin}/en/components/heatmap/`);
+  const values = page.locator('#ex-hm-values');
+  check(
+    (await values.getByRole('link', { name: /^117\b.*Over 100$/ }).count()) === 1,
+    'heatmap values: the cell does not write its number as a link',
+  );
+  const high = await values
+    .locator('td[data-tone="high"]')
+    .first()
+    .evaluate((td) => ({
+      color: getComputedStyle(td).color,
+      background: getComputedStyle(td).backgroundColor,
+    }));
+  check(
+    high.color !== high.background,
+    'heatmap values: the number is not readable on the dark cell',
+  );
+  check(
+    (
+      await values
+        .locator('td[data-tone="empty"]')
+        .first()
+        .evaluate((td) => getComputedStyle(td, '::before').content)
+    ).includes('·'),
+    'heatmap values: an empty cell is not a dot',
+  );
+  await page.close();
+}
+
 // ScheduleCalendar: two weeks from Sunday with every day, the slots and the posts in them; the month
 // as a table; Earlier, Later, Back to today and the switch move it (the docs draw the ranges), and
 // the focus stays on the control. On a phone the days stack and nothing scrolls sideways.

@@ -7,6 +7,7 @@ import { dates } from '@feitio/vanilla/dates/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { files } from '@feitio/vanilla/files/source';
 import { forms } from '@feitio/vanilla/forms/source';
+import { infoTips } from '@feitio/vanilla/infotip/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
 import { reorders } from '@feitio/vanilla/reorder/source';
@@ -15,6 +16,7 @@ import { scrolls } from '@feitio/vanilla/scroll/source';
 import { tabLists } from '@feitio/vanilla/tabs/source';
 import { richTexts } from '@feitio/vanilla/text/source';
 import { trees } from '@feitio/vanilla/tree/source';
+import { treeViews } from '@feitio/vanilla/treeview/source';
 import { noticeApi } from './notices.ts';
 import { toastApi } from './toasts.ts';
 
@@ -111,4 +113,14 @@ export function wireTree(element: HTMLElement): void {
 /** One ReorderableChecklist or ReorderableTiles: the handles, by keyboard and by dragging. */
 export function wireReorder(element: HTMLElement): void {
   reorders(window, element);
+}
+
+/** One Tree: the one Tab stop, the arrows, type-ahead; opening a folder says so (feitio-treeview-toggle). */
+export function wireTreeView(element: HTMLElement): void {
+  treeViews(window, element);
+}
+
+/** One InfoTip: the pointer resting, the focus, a tap, Esc; one open at a time. */
+export function wireInfoTip(element: HTMLElement): void {
+  infoTips(window, element);
 }

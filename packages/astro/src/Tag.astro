@@ -2,7 +2,9 @@
 /**
  * Tag: an item's status, always with icon and word, never orange. small is for next to a name in a
  * list or a menu ("soon"). plain is a kind, not a status ("New", "Scheduled"): a word on a ground,
- * no icon and no line, so it is never read as one.
+ * no icon and no line, so it is never read as one. dot is a group (a note's folder): a small dot of
+ * one of six fixed colours before the word, decorative, since the word says the group too. With
+ * href, the whole tag is the link.
  */
 import Icon from './Icon.astro';
 
@@ -11,10 +13,15 @@ interface Props {
   /** plain: a kind, not a status; no icon, no line, no status color (status is ignored). */
   variant?: 'plain';
   size?: 'small';
+  /** A group's colour, 1 to 6, as a dot before the word; no icon, and status is ignored. */
+  dot?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** The whole tag is this link. */
+  href?: string;
   sprite?: string;
 }
 const icons = { ok: 'check', warn: 'warn', error: 'close', info: 'info' } as const;
-const { status, variant, size, sprite } = Astro.props;
-const plain = variant === 'plain';
+const { status, variant, size, dot, href, sprite } = Astro.props;
+const plain = variant === 'plain' || dot !== undefined;
+const Element = href ? 'a' : 'span';
 ---
-<span class="feitio-tag" data-variant={variant} data-status={plain ? undefined : status} data-size={size}>{!plain && size !== 'small' && <Icon name={icons[status ?? 'info']} sprite={sprite} />}<slot /></span>
+<Element class="feitio-tag" href={href} data-variant={variant} data-status={plain ? undefined : status} data-size={size} data-dot={dot}>{dot !== undefined ? <span class="dot" aria-hidden="true"></span> : !plain && size !== 'small' && <Icon name={icons[status ?? 'info']} sprite={sprite} />}<slot /></Element>

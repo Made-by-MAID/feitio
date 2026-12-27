@@ -11,6 +11,8 @@ import {
   Dialog,
   FileInput,
   FilterField,
+  Heatmap,
+  InfoTip,
   Menu,
   MultiSelector,
   Notice,
@@ -29,6 +31,7 @@ import {
   TimeInput,
   Toast,
   ToastStack,
+  Tree,
   useNotices,
 } from '../src/index.ts';
 
@@ -47,6 +50,10 @@ export function App(): ReactElement {
   const [code, setCode] = useState('');
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
+  const [picked, setPicked] = useState('');
+  const [opened, setOpened] = useState('');
+  const [filter, setFilter] = useState('');
+  const [cell, setCell] = useState('');
   const saved = useRef<HTMLDivElement>(null);
   const { show } = useNotices();
   const [selected, setSelected] = useState('none');
@@ -263,6 +270,44 @@ export function App(): ReactElement {
       <ChatComposer id="cc" label="Mensagem" onSend={async (text: string) => setSent(text)} />
       <p id="sent">{sent}</p>
       <p id="decided">{decided}</p>
+      <h2>Perto no sentido</h2>
+      <InfoTip id="tip-a" heading="Perto no sentido" text="Notas que falam das mesmas coisas." />
+      <InfoTip id="tip-b" heading="Links" text="As notas que esta cita." />
+      <button type="button" id="tree-filter" onClick={() => setFilter('cv')}>
+        Filtrar
+      </button>
+      <Tree
+        id="mem"
+        label="Memória"
+        current="fluxo"
+        filter={filter}
+        nodes={[
+          {
+            id: 'tasks',
+            name: 'tasks/',
+            children: [
+              { id: 'done', name: 'done/', children: [{ id: 'old', name: 'old.md' }] },
+              { id: 'fluxo', name: 'fluxo.md' },
+            ],
+          },
+          { id: 'career', name: 'career/', children: [{ id: 'cv', name: 'cv.md' }] },
+        ]}
+        onSelect={setPicked}
+        onToggle={(id, open) => setOpened(`${id} ${open}`)}
+      />
+      <p id="picked">{picked}</p>
+      <p id="opened">{opened}</p>
+      <Heatmap
+        id="hm"
+        caption="Links"
+        values
+        rows={['tasks']}
+        columns={['career']}
+        cells={[[{ level: 'mid', title: 'tasks → career', value: 6, action: 'see' }]]}
+        levels={[{ id: 'mid', label: 'Vários', tone: 'mid' }]}
+        onCell={(c) => setCell(String(c.value))}
+      />
+      <p id="cell">{cell}</p>
     </main>
   );
 }

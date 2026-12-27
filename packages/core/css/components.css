@@ -385,6 +385,45 @@
     inline-size: 1.05em;
     block-size: 1.05em;
   }
+  /* Dot: a group (a note's folder), not a status. A small round of one of six fixed colours before
+     the word, each readable on the tag's ground (3:1); the word says the group too, so the dot is
+     decoration. No icon, the medium weight of a kind. */
+  .feitio-tag[data-dot] {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-tag > .dot {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--feitio-color-group-1);
+  }
+  .feitio-tag[data-dot="2"] > .dot {
+    background: var(--feitio-color-group-2);
+  }
+  .feitio-tag[data-dot="3"] > .dot {
+    background: var(--feitio-color-group-3);
+  }
+  .feitio-tag[data-dot="4"] > .dot {
+    background: var(--feitio-color-group-4);
+  }
+  .feitio-tag[data-dot="5"] > .dot {
+    background: var(--feitio-color-group-5);
+  }
+  .feitio-tag[data-dot="6"] > .dot {
+    background: var(--feitio-color-group-6);
+  }
+  /* A link: the whole tag. Underlined in the line's colour, in ink on hover. */
+  a.feitio-tag {
+    text-decoration: underline;
+    text-decoration-color: var(--feitio-color-text-soft);
+    text-decoration-thickness: var(--feitio-border-width);
+    text-underline-offset: 0.2em;
+  }
+  a.feitio-tag:hover {
+    text-decoration-color: currentColor;
+    border-color: var(--feitio-color-text);
+  }
 
   /* Notice: what the person needs to know now, in the status color, with icon and word. */
   .feitio-notice {
@@ -704,6 +743,99 @@
   .feitio-menu .feitio-button[data-icon-only] > .feitio-icon {
     inline-size: 1.1em;
     block-size: 1.1em;
+  }
+
+  /* InfoTip: the "i" beside a heading, and its bubble. The "i" is a plain outlined circle in the
+     system's type (small, it reads better drawn than written by hand); its touch area reaches past it.
+     The bubble is ink with paper-coloured words, in the top layer, placed by the script against the
+     "i": its point touches it, and a bridge as tall as the point fills the gap, so the pointer can go
+     from the "i" to the bubble without falling through (WCAG 1.4.13). It fades in and out, at once with
+     less motion. The one thing in Feitio that opens on hover. */
+  .feitio-infotip {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  .feitio-infotip > button {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    padding: 0;
+    color: var(--feitio-color-text-soft);
+    background: transparent;
+    border: var(--feitio-border-width) solid var(--feitio-color-text-soft);
+    border-radius: 50%;
+    font:
+      600 0.6875rem / 1 system-ui,
+      -apple-system,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+    cursor: help;
+  }
+  .feitio-infotip > button::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--feitio-space-1) * -1);
+  }
+  .feitio-infotip > button:hover,
+  .feitio-infotip > button[data-open] {
+    color: var(--feitio-color-text);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-infotip-bubble {
+    --tip-gap: 6px;
+    --tip-arrow: 12px;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-inline-size: min(18rem, calc(100vw - var(--feitio-space-3) * 2));
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    overflow: visible;
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+    border: 0;
+    border-radius: var(--feitio-radius);
+    font: var(--feitio-font-weight-medium) 0.9rem / 1.4 var(--feitio-font-ui);
+    text-align: start;
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .feitio-infotip-bubble:popover-open {
+    opacity: 1;
+  }
+  @starting-style {
+    .feitio-infotip-bubble:popover-open {
+      opacity: 0;
+    }
+  }
+  /* The point, toward the "i". */
+  .feitio-infotip-bubble::before {
+    content: "";
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: calc(var(--tip-arrow) - var(--tip-gap));
+    border: var(--tip-gap) solid transparent;
+    border-block-start: 0;
+    border-block-end-color: var(--feitio-color-text);
+  }
+  /* The bridge: the gap between the "i" and the bubble belongs to the bubble. */
+  .feitio-infotip-bubble::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 100%;
+    block-size: var(--tip-gap);
+  }
+  .feitio-infotip-bubble[data-side="above"]::before {
+    inset-block: 100% auto;
+    border-block-start: var(--tip-gap) solid var(--feitio-color-text);
+    border-block-end: 0;
+  }
+  .feitio-infotip-bubble[data-side="above"]::after {
+    inset-block: 100% auto;
   }
 
   /* Forms: Field (label, hint, control, error), TextInput, Textarea, Select, the choices (Checkbox,
@@ -4020,6 +4152,128 @@
     font-size: 0.8em;
   }
 
+  /* Tree: folders and files, one under the other. Each row is one line: the folder's triangle (a
+     chevron that turns), the name cut with an ellipsis (whole in its title), the count soft at the
+     right. The level indents the row inside it, so the current row's raised paper and the focus ring
+     run the full width. The current item is bold on raised paper; a filter's match is marked. */
+  .feitio-treeview {
+    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+  }
+  .feitio-treeview ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-treeview [role="tree"],
+  .feitio-treeview [role="group"] {
+    display: grid;
+    gap: calc(var(--feitio-space-1) / 2);
+  }
+  .feitio-treeview [role="group"] {
+    margin-block-start: calc(var(--feitio-space-1) / 2);
+  }
+  .feitio-treeview .row {
+    --tree-level: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    min-block-size: 1.875rem;
+    padding-inline: calc(var(--feitio-space-2) + var(--tree-level) * var(--feitio-space-4))
+      var(--feitio-space-2);
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .feitio-treeview .row[aria-level="2"] {
+    --tree-level: 1;
+  }
+  .feitio-treeview .row[aria-level="3"] {
+    --tree-level: 2;
+  }
+  .feitio-treeview .row[aria-level="4"] {
+    --tree-level: 3;
+  }
+  .feitio-treeview .row[aria-level="5"] {
+    --tree-level: 4;
+  }
+  .feitio-treeview .row[aria-level="6"] {
+    --tree-level: 5;
+  }
+  .feitio-treeview .row[aria-level="7"] {
+    --tree-level: 6;
+  }
+  .feitio-treeview
+    .row:is(
+      [aria-level="8"],
+      [aria-level="9"],
+      [aria-level="10"],
+      [aria-level="11"],
+      [aria-level="12"]
+    ) {
+    --tree-level: 7;
+  }
+  /* A file lines up with the folders' names, past their triangle. */
+  .feitio-treeview .row:not([aria-expanded]) {
+    padding-inline-start: calc(
+      var(--feitio-space-2) *
+      2 +
+      0.75em +
+      var(--tree-level) *
+      var(--feitio-space-4)
+    );
+  }
+  .feitio-treeview .row:hover {
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-treeview .row:focus-visible {
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-treeview .row[aria-current] {
+    font-weight: var(--feitio-font-weight-heavy);
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-treeview .row > .feitio-icon {
+    flex: none;
+    inline-size: 0.75em;
+    block-size: 0.75em;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-treeview .row[aria-expanded="true"] > .feitio-icon {
+    rotate: 90deg;
+  }
+  .feitio-treeview .name {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .feitio-treeview mark {
+    padding-inline: 1px;
+    color: var(--feitio-color-text);
+    background: var(--feitio-color-warn-surface);
+    border-radius: calc(var(--feitio-radius-top-left) / 2);
+  }
+  .feitio-treeview .count {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--feitio-space-2);
+    font-size: 0.85em;
+    font-weight: var(--feitio-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-treeview .empty,
+  .feitio-treeview .none {
+    margin: 0;
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-treeview .empty {
+    padding-inline-start: calc(var(--feitio-space-2) * 2 + 0.75em + var(--feitio-space-4));
+  }
+
   /* TabList: the parts of one thing, each its own page. Words only: the current one in ink with a thick
      hand-drawn stroke under it, on a hairline; hover darkens the word and draws a thin stroke in the
      line's color, so the hairline is never cut and nothing moves. On a phone the row scrolls sideways,
@@ -5000,6 +5254,94 @@
   .feitio-heatmap .swatch {
     flex: none;
     inline-size: var(--feitio-size-square);
+  }
+
+  /* Values: a matrix read and not only seen (links between folders). Each cell writes its number on
+     its shade, a little wider than a square; the labels show whole. On the dark shades (mid, high and
+     the states) the number is in the paper's colour, readable; an empty cell is a soft dot. */
+  .feitio-heatmap[data-values] > table {
+    border-spacing: 0;
+    margin: 0;
+    border-collapse: collapse;
+  }
+  .feitio-heatmap[data-values] thead th > span {
+    inline-size: auto;
+  }
+  .feitio-heatmap[data-values] th,
+  .feitio-heatmap[data-values] td {
+    padding: var(--feitio-space-1) var(--feitio-space-2);
+    text-align: center;
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    line-height: var(--feitio-line-height-heading);
+  }
+  .feitio-heatmap[data-values] th {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-heatmap[data-values] td[data-tone] {
+    inline-size: auto;
+    min-inline-size: 2.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--feitio-color-text);
+  }
+  .feitio-heatmap[data-values] td[data-tone]::before {
+    display: none;
+  }
+  .feitio-heatmap[data-values] td[data-tone="empty"] {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-heatmap[data-values] td[data-tone="empty"]:empty::before {
+    display: inline;
+    content: "·" / "";
+    background: none;
+    box-shadow: none;
+  }
+  .feitio-heatmap[data-values] td[data-tone="low"] {
+    background: color-mix(in oklch, var(--feitio-color-text-soft) 30%, var(--feitio-color-surface));
+  }
+  .feitio-heatmap[data-values] td[data-tone="mid"] {
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text-soft);
+  }
+  .feitio-heatmap[data-values] td[data-tone="high"] {
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-surface);
+    background: var(--feitio-color-text);
+  }
+  .feitio-heatmap[data-values] td:is([data-tone="ok"], [data-tone="warn"], [data-tone="error"]) {
+    font-weight: var(--feitio-font-weight-heavy);
+    color: var(--feitio-color-surface);
+  }
+  .feitio-heatmap[data-values] td[data-tone="ok"] {
+    background: var(--feitio-color-ok);
+  }
+  .feitio-heatmap[data-values] td[data-tone="warn"] {
+    background: var(--feitio-color-warn);
+  }
+  .feitio-heatmap[data-values] td[data-tone="error"] {
+    background: var(--feitio-color-error);
+  }
+  /* A cell that is a link or a button: the whole cell, its number underlined. */
+  .feitio-heatmap td[data-tone] {
+    position: relative;
+  }
+  .feitio-heatmap td > :is(a, button) {
+    color: inherit;
+    font: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .feitio-heatmap td > :is(a, button)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .feitio-heatmap td > :is(a, button):focus-visible {
+    outline-offset: 0;
   }
 
   /* ScheduleCalendar: what is set in time, by two weeks or by month, weeks from Sunday. The weeks are

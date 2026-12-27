@@ -19,6 +19,30 @@
     "warn": { "$value": { "colorSpace": "oklch", "components": [0.83, 0.11, 88] } },
     "warn-surface": { "$value": { "colorSpace": "oklch", "components": [0.32, 0.05, 85] } },
     "error": { "$value": { "colorSpace": "oklch", "components": [0.76, 0.12, 15] } },
-    "error-surface": { "$value": { "colorSpace": "oklch", "components": [0.31, 0.06, 15] } }
+    "error-surface": { "$value": { "colorSpace": "oklch", "components": [0.31, 0.06, 15] } },
+    "group-1": {
+      "$value": { "colorSpace": "oklch", "components": [0.76, 0.1, 135] },
+      "$description": "A group's colour (moss): the dot of a Tag, never alone."
+    },
+    "group-2": {
+      "$value": { "colorSpace": "oklch", "components": [0.75, 0.12, 50] },
+      "$description": "A group's colour (rust)."
+    },
+    "group-3": {
+      "$value": { "colorSpace": "oklch", "components": [0.74, 0.11, 5] },
+      "$description": "A group's colour (wine)."
+    },
+    "group-4": {
+      "$value": { "colorSpace": "oklch", "components": [0.76, 0.08, 250] },
+      "$description": "A group's colour (slate blue)."
+    },
+    "group-5": {
+      "$value": { "colorSpace": "oklch", "components": [0.8, 0.11, 88] },
+      "$description": "A group's colour (ochre)."
+    },
+    "group-6": {
+      "$value": { "colorSpace": "oklch", "components": [0.75, 0.09, 310] },
+      "$description": "A group's colour (plum)."
+    }
   }
 }

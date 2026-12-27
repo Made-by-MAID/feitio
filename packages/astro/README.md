@@ -26,7 +26,7 @@ import TextInput from '@feitio/astro/TextInput.astro';
 ```
 
 - Components with a behavior (Menu, Notice, TabList, Toast, DataTable, Calendar, DateInput,
-  DateRangeInput, FileInput) bring their script; for Dialog, the form controls (NumberInput, OtpField,
+  DateRangeInput, FileInput, Tree, InfoTip) bring their script; for Dialog, the form controls (NumberInput, OtpField,
   the Radios cards included), the copy
   Button and the scroll helpers, call [`@feitio/vanilla`](https://www.npmjs.com/package/@feitio/vanilla) once
   on the page.
