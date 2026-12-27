@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { parseHTML } from 'linkedom';
 import { chromium, type Page } from 'playwright';
 import { INLINE_STYLE_ALLOWED } from '../../../packages/react/parity/cases.ts';
+import { fitView } from '../../../packages/vanilla/src/graph/calculations/graph-view.ts';
 import { inkPastBorder } from './calculations/ink-past-border.ts';
 
 type AxeResults = { violations: { id: string; help: string; nodes: { target: string[] }[] }[] };
@@ -1334,6 +1335,10 @@ for (const mode of ['light', 'dark'] as const) {
   await page.waitForTimeout(600);
   await axe(page, 'network graph as a table');
   await graph.locator('[data-table-switch]').click();
+  check(
+    (await graph.locator('[data-table-switch]').textContent()) === 'Show as a table',
+    'network graph: the switch does not say "Show as a table" again',
+  );
   const local = page.locator('#graph-local');
   check(
     (await local.locator('[data-nodes] > tr:not([hidden])').count()) <
@@ -1341,6 +1346,79 @@ for (const mode of ['light', 'dark'] as const) {
     'network graph: the local view shows every note',
   );
   await page.close();
+}
+
+// NetworkGraph in motion: the zoom eases and ends on the very drawing an instant zoom (reduced motion)
+// gives; a dragged dot follows the pointer, is not picked, and stays where it is dropped.
+{
+  const drawings: string[] = [];
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    watch(page, 'network graph motion');
+    await page.goto(`${origin}/en/components/networkgraph/`);
+    await settled(page);
+    await page.waitForTimeout(900);
+    const graph = page.locator('#graph-notes');
+    await graph.locator('[data-zoom="in"]').click();
+    await graph.locator('[data-zoom="in"]').click();
+    const early = await graph
+      .locator('canvas')
+      .evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    await page.waitForTimeout(600);
+    const drawing = await graph
+      .locator('canvas')
+      .evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    if (reducedMotion === 'no-preference')
+      check(early !== drawing, 'network graph: the zoom did not ease (it was already there)');
+    drawings.push(drawing);
+    if (reducedMotion === 'reduce') {
+      await page.close();
+      continue;
+    }
+    // Back to Fit, then drag the most linked note a little way.
+    await graph.locator('[data-zoom="fit"]').click();
+    await page.waitForTimeout(600);
+    const canvas = graph.locator('canvas');
+    const box = await canvas.boundingBox();
+    const rows = await graph.locator('[data-nodes] > tr').evaluateAll((trs) =>
+      trs.map((tr) => {
+        const row = tr as HTMLElement;
+        return {
+          label: row.querySelector('th')?.textContent ?? '',
+          x: Number(row.dataset.x),
+          y: Number(row.dataset.y),
+          r: Number(row.dataset.r),
+          degree: Number(row.dataset.degree),
+          shown: !row.hidden,
+        };
+      }),
+    );
+    const shown = rows.filter((r) => r.shown);
+    const view = fitView(shown, box?.width ?? 0, box?.height ?? 0);
+    const hub = [...shown].sort((a, b) => b.degree - a.degree)[0];
+    if (box && hub) {
+      const from = { x: box.x + hub.x * view.k + view.x, y: box.y + hub.y * view.k + view.y };
+      const to = { x: from.x + 90, y: from.y + 60 };
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForTimeout(1500);
+      check((await graph.getAttribute('data-picked')) === null, 'network graph: a drag picked');
+      await page.mouse.move(to.x + 1, to.y);
+      await page.mouse.move(to.x, to.y);
+      check(
+        (await graph.locator('.tip strong').textContent()) === hub.label &&
+          (await graph.locator('.tip').isVisible()),
+        'network graph: the dragged note is not where it was dropped',
+      );
+    }
+    await page.close();
+  }
+  check(
+    drawings[0] === drawings[1],
+    'network graph: the eased zoom ends somewhere other than the instant one',
+  );
 }
 
 // ChatThread with its ChatComposer: it opens at the end; Send is disabled with nothing to send; a

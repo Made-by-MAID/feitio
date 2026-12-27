@@ -44,9 +44,10 @@ export interface NetworkGraphProps {
 /**
  * NetworkGraph: things and the links between them, drawn on a canvas. Laid out by the links (seeded,
  * stable) or where each node is given; coloured by group with a legend, sized by links, names only
- * for the hubs, the picked one and its neighbours. Drag, wheel, pinch, + and −, Fit; a click or Enter
- * picks, Esc unpicks; the arrows go to the nearest neighbour. The same nodes and links as tables for
- * screen readers, and behind "Show as a table".
+ * for the hubs, the picked one and its neighbours. Drag the background (or a node, whose neighbours
+ * follow), wheel, pinch, + and −, Fit; a click or Enter picks, Esc unpicks; the arrows go to the
+ * nearest neighbour. The view eases and the nodes settle, unless the page asks for reduced motion.
+ * The same nodes and links as tables for screen readers, and behind "Show as a table".
  */
 export function NetworkGraph({
   id,
@@ -156,7 +157,8 @@ export function NetworkGraph({
           className="feitio-button"
           data-size="small"
           data-table-switch=""
-          aria-pressed="false"
+          data-table-words={said.table}
+          data-drawing-words={said.drawing}
           aria-controls={`${id}-tables`}
         >
           {said.table}

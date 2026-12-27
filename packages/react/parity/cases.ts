@@ -1003,7 +1003,12 @@ export const cases: ParityCase[] = [
         { from: 'b', to: 'c' },
         { from: 'c', to: 'd' },
       ],
-      words: { table: 'Show as a table', fit: 'Fit', legend: 'Groups' },
+      words: {
+        table: 'Show as a table',
+        drawing: 'Show as a drawing',
+        fit: 'Fit',
+        legend: 'Groups',
+      },
     },
   },
   {

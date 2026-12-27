@@ -30,12 +30,34 @@ function graphHtml(attributes = ''): string {
   return `<div class="feitio-graph" id="g" role="group" aria-label="Notes" ${attributes} data-help="{nodes} nodes, {edges} links" data-node="{name}, {group}, {n} links" data-about="{group} · {n} links" data-picked-words="Picked: {name}" data-unpicked="Nothing picked" data-no-group="no group">
 <div class="stage"><canvas tabindex="0"></canvas><div class="tip" hidden><strong></strong><span></span></div><div class="zoom"><button type="button" data-zoom="in">+</button><button type="button" data-zoom="out">-</button><button type="button" data-zoom="fit">Fit</button></div></div>
 <p id="g-help"></p><p data-now role="status"></p>
-<div class="foot"><ul class="legend"><li data-group="tasks" data-label="Tasks">Tasks</li></ul><button type="button" data-table-switch aria-pressed="false">Show as a table</button></div>
+<div class="foot"><ul class="legend"><li data-group="tasks" data-label="Tasks">Tasks</li></ul><button type="button" data-table-switch data-table-words="Show as a table" data-drawing-words="Show as a drawing">Show as a table</button></div>
 <div class="tables"><table><tbody data-nodes>${nodes}</tbody></table><table><tbody data-edges>${edges}</tbody></table></div></div>`;
 }
 
-function page(attributes = '') {
-  const window = new HappyWindow();
+/**
+ * A page with the graph. With motion, the frames wait in a queue that frames() runs, each so many
+ * milliseconds after the last; without it (the page asks for reduced motion), everything lands at once.
+ */
+function page(attributes = '', motion = false) {
+  const window = new HappyWindow(
+    motion ? {} : { settings: { device: { prefersReducedMotion: 'reduce' } } },
+  );
+  const queue: ((time: number) => void)[] = [];
+  let time = 0;
+  if (motion)
+    (window as unknown as { requestAnimationFrame: unknown }).requestAnimationFrame = (
+      callback: (time: number) => void,
+    ) => queue.push(callback);
+  /** Runs up to n frames; how many there were, so a test sees the loop stop. */
+  function frames(n = 200, dt = 16): number {
+    let ran = 0;
+    while (queue.length && ran < n) {
+      time += dt;
+      for (const callback of queue.splice(0)) callback(time);
+      ran += 1;
+    }
+    return ran;
+  }
   window.document.body.innerHTML = graphHtml(attributes);
   const doc = window.document as unknown as Document;
   wireGraphs(window as unknown as Window, doc);
@@ -66,7 +88,15 @@ function page(attributes = '') {
     return event.defaultPrevented;
   }
   const said = () => (graph.querySelector('[data-now]') as HTMLElement).textContent;
-  return { window, doc, graph, canvas, picks, pointer, key, said };
+  function at(x: number, y: number): string | undefined {
+    pointer('pointerdown', x, y, 9);
+    pointer('pointerup', x, y, 9);
+    const id = graph.dataset.picked;
+    pointer('pointerdown', -900, -900, 9);
+    pointer('pointerup', -900, -900, 9);
+    return id;
+  }
+  return { window, doc, graph, canvas, picks, pointer, key, said, frames, queue, at };
 }
 
 test('a click on a dot picks it and says so; a click on nothing unpicks', () => {
@@ -84,11 +114,11 @@ test('a click on a dot picks it and says so; a click on nothing unpicks', () => 
   expect(picks).toEqual(['right', '']);
 });
 
-test('dragging pans instead of picking; hovering a dot shows its name and group', () => {
+test('dragging the background pans instead of picking; hovering a dot shows its name and group', () => {
   const { graph, pointer } = page();
-  pointer('pointerdown', 100, 100);
-  pointer('pointermove', 150, 100);
-  pointer('pointerup', 150, 100);
+  pointer('pointerdown', 130, 130);
+  pointer('pointermove', 180, 130);
+  pointer('pointerup', 180, 130);
   expect(graph.dataset.picked).toBeUndefined();
   // The drawing moved 50 to the right: the hub is now at 150.
   pointer('pointermove', 150, 100, 2);
@@ -192,14 +222,19 @@ test('the local view follows data-focus and data-depth', async () => {
   expect(graph.dataset.picked).toBe('hub');
 });
 
-test('the table switch shows the tables in place of the drawing', () => {
+test('the table switch shows the tables in place of the drawing, and says how to come back', () => {
   const { graph } = page();
   const button = graph.querySelector('[data-table-switch]') as HTMLElement;
   button.click();
-  expect(button.getAttribute('aria-pressed')).toBe('true');
   expect(graph.hasAttribute('data-table')).toBe(true);
+  expect(button.textContent).toBe('Show as a drawing');
   button.click();
   expect(graph.hasAttribute('data-table')).toBe(false);
+  expect(button.textContent).toBe('Show as a table');
+  // Without its words, the switch keeps its own.
+  delete button.dataset.drawingWords;
+  button.click();
+  expect(button.textContent).toBe('Show as a table');
 });
 
 test('a graph with no canvas is left alone; one picked from the start keeps it', () => {
@@ -282,4 +317,163 @@ test('drawing paints dots, lines, areas and names with the theme’s colours', (
   const bare = doc.createElement('canvas');
   bare.getContext = (() => null) as unknown as typeof bare.getContext;
   drawGraph(window as unknown as Window, bare, scene);
+});
+
+test('with reduced motion, dragging a dot moves only it, at once; Fit puts it back', () => {
+  const { pointer, at } = page();
+  pointer('pointerdown', 100, 100);
+  pointer('pointermove', 103, 100);
+  pointer('pointermove', 100, 300);
+  pointer('pointerup', 100, 300);
+  expect(at(100, 300)).toBe('hub');
+  expect(at(100, 100)).toBeUndefined();
+  // Its neighbours did not move.
+  expect(at(160, 100)).toBe('right');
+  expect(at(100, 160)).toBe('down');
+  pointer('pointerdown', 100, 300);
+  pointer('pointercancel', 100, 300);
+});
+
+test('on the first paint the dots settle into their places, then no frame is asked for', () => {
+  const { at, frames, queue } = page('', true);
+  // Gathered toward the middle at first.
+  expect(at(100, 100)).toBeUndefined();
+  const ran = frames();
+  expect(ran).toBeGreaterThan(30);
+  expect(ran).toBeLessThan(60);
+  expect(queue.length).toBe(0);
+  expect(at(100, 100)).toBe('hub');
+  expect(at(400, 400)).toBe('far');
+});
+
+test('a zoom eases to the very view an instant zoom reaches', () => {
+  const still = page();
+  const moving = page('', true);
+  moving.frames();
+  for (const p of [still, moving]) {
+    (p.graph.querySelector('[data-zoom="in"]') as HTMLElement).click();
+    (p.graph.querySelector('[data-zoom="in"]') as HTMLElement).click();
+  }
+  // Under way: not there yet.
+  moving.frames(2);
+  expect(moving.at(160 * 1.96, 100 * 1.96)).toBeUndefined();
+  moving.frames();
+  expect(moving.queue.length).toBe(0);
+  for (const p of [still, moving]) {
+    expect(p.at(160 * 1.96, 100 * 1.96)).toBe('right');
+    p.key('-');
+    p.key('+');
+  }
+  moving.frames();
+  expect(moving.at(160 * 1.96, 100 * 1.96)).toBe('right');
+  // Fit, by the key too.
+  moving.key('0');
+  moving.frames();
+  expect(moving.at(160, 100)).toBe('right');
+});
+
+test('wheel steps glide into one zoom around the pointer; dragging the drawing follows at once', () => {
+  const { canvas, window, at, frames, pointer } = page('', true);
+  frames();
+  for (const deltaY of [-100, -100, -146.57359]) {
+    const wheel = new window.WheelEvent('wheel', { deltaY, cancelable: true });
+    Object.defineProperties(wheel, { clientX: { value: 0 }, clientY: { value: 0 } });
+    canvas.dispatchEvent(wheel as unknown as Event);
+  }
+  frames(3);
+  // Dragging while it glides moves the drawing with the pointer and the zoom goes on.
+  pointer('pointerdown', 700, 700);
+  pointer('pointermove', 710, 700);
+  pointer('pointermove', 700, 700);
+  pointer('pointerup', 700, 700);
+  frames();
+  expect(at(320, 200)).toBe('right');
+  // Lines count as sixteen pixels each; a pinch on a trackpad (Ctrl) as more.
+  for (const [deltaY, deltaMode, ctrlKey] of [
+    [10, 1, false],
+    [-32, 0, true],
+    [0, 2, false],
+  ] as const) {
+    const wheel = new window.WheelEvent('wheel', { deltaY, cancelable: true });
+    Object.defineProperties(wheel, {
+      clientX: { value: 0 },
+      clientY: { value: 0 },
+      deltaMode: { value: deltaMode },
+      ctrlKey: { value: ctrlKey },
+    });
+    canvas.dispatchEvent(wheel as unknown as Event);
+  }
+  frames();
+  expect(at(320, 200)).toBe('right');
+});
+
+test('a dragged dot pulls its neighbours along, stays where it is dropped, and the drawing rests', () => {
+  const { pointer, at, frames, queue, graph } = page('', true);
+  frames();
+  pointer('pointerdown', 100, 100);
+  for (let y = 102; y <= 300; y += 22) {
+    pointer('pointermove', 100, y);
+    frames(1);
+  }
+  frames(20);
+  pointer('pointerup', 100, 300);
+  expect(graph.dataset.picked).toBeUndefined();
+  // Its neighbours followed: they left their places, toward it.
+  expect(at(160, 100)).toBeUndefined();
+  expect(at(100, 160)).toBeUndefined();
+  const ran = frames(400);
+  expect(ran).toBeLessThan(400);
+  expect(queue.length).toBe(0);
+  expect(at(100, 300)).toBe('hub');
+  // Fit brings every dot home.
+  (graph.querySelector('[data-zoom="fit"]') as HTMLElement).click();
+  frames();
+  expect(at(100, 100)).toBe('hub');
+  expect(at(160, 100)).toBe('right');
+  // A drag that a second finger turns into a pinch lets the dot go.
+  pointer('pointerdown', 100, 100, 1);
+  pointer('pointermove', 100, 120, 1);
+  pointer('pointerdown', 300, 300, 2);
+  pointer('pointermove', 310, 300, 2);
+  pointer('pointermove', 320, 300, 2);
+  pointer('pointerup', 320, 300, 2);
+  pointer('pointerup', 100, 120, 1);
+  expect(frames(400)).toBeLessThan(400);
+  // A drag cut short (the pointer cancelled) lets go too.
+  (graph.querySelector('[data-zoom="fit"]') as HTMLElement).click();
+  frames();
+  pointer('pointerdown', 100, 100, 3);
+  pointer('pointermove', 100, 140, 3);
+  pointer('pointercancel', 100, 140, 3);
+  expect(frames(400)).toBeLessThan(400);
+});
+
+test('a pick and a hover cross over in a few frames; a pick from the page too', async () => {
+  const { pointer, frames, queue, graph, at } = page('', true);
+  frames();
+  pointer('pointermove', 160, 100, 7);
+  const hovering = frames();
+  expect(hovering).toBeGreaterThan(5);
+  expect(hovering).toBeLessThan(15);
+  expect(at(160, 100)).toBe('right');
+  frames();
+  graph.dataset.picked = 'down';
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(frames()).toBeGreaterThan(5);
+  expect(queue.length).toBe(0);
+});
+
+test('the local view moves the dots to their new places', async () => {
+  const { graph, frames, at } = page('', true);
+  frames();
+  graph.dataset.focus = 'right';
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(frames()).toBeGreaterThan(30);
+  // Laid out by its own links, around the focus.
+  expect(at(160, 100)).toBeUndefined();
+  delete graph.dataset.focus;
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  frames();
+  expect(at(160, 100)).toBe('right');
+  expect(at(400, 400)).toBe('far');
 });
