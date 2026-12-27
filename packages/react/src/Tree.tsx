@@ -54,6 +54,19 @@ function name(v: TreeViewNode): ReactNode {
   );
 }
 
+/**
+ * A closed folder's items. On the server they wait in the template, as in the Astro tree, so a page
+ * that is never hydrated opens them with the vanilla behavior. In the browser the template stays as
+ * the server left it (React does not hydrate a template's content), and React's state draws the
+ * items when the folder opens, so a closed folder costs nothing.
+ */
+function waiting(list: readonly TreeViewNode[], drawn: Drawn): ReactNode {
+  if (typeof document === 'undefined') return <template>{rows(list, drawn)}</template>;
+  // Empty, and never set again: React leaves alone what the server put in it.
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: an empty string, never anything from outside.
+  return <template suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />;
+}
+
 function rows(list: readonly TreeViewNode[], drawn: Drawn): ReactNode {
   return list.map((v) => {
     const tabIndex = v.id === drawn.stop ? 0 : -1;
@@ -126,10 +139,9 @@ function rows(list: readonly TreeViewNode[], drawn: Drawn): ReactNode {
         // biome-ignore lint/a11y/useSemanticElements: the items of a tree's folder are a group of the tree.
         <ul role="group">{rows(v.children, drawn)}</ul>
       ) : (
-        // A closed folder draws nothing of what it holds (the Astro tree keeps it in the template).
         // biome-ignore lint/a11y/useSemanticElements: the items of a tree's folder are a group of the tree.
         <ul role="group" hidden>
-          <template />
+          {waiting(v.children, drawn)}
         </ul>
       );
     return (
@@ -142,8 +154,10 @@ function rows(list: readonly TreeViewNode[], drawn: Drawn): ReactNode {
 }
 
 /**
- * Tree: folders and files, one under the other; a folder opens to show what it holds, and a closed
- * one draws nothing of it, so thousands of items stay light. One Tab stop: ↑ ↓ move, → opens or
+ * Tree: folders and files, one under the other; a folder opens to show what it holds. A closed one
+ * keeps its items in a template when rendered on the server (the vanilla behavior brings them in when
+ * it opens, as in the Astro tree) and draws nothing of them in the browser, where the state draws
+ * them on opening, so thousands of items stay light. One Tab stop: ↑ ↓ move, → opens or
  * enters, ← closes or goes up, Enter opens a folder or picks an item, letters jump to a name. The
  * folders that lead to `current` open. With `filter`, only what matches stays, marked, with the
  * folders that lead to it, open; a new filter or current starts the folders over.

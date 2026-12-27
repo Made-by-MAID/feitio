@@ -103,6 +103,13 @@ const GRAPH_WORDS: Record<string, Words> = {
     'Voir en tableau',
     'Als Tabelle zeigen',
   ),
+  drawing: w(
+    'Ver como desenho',
+    'Show as a drawing',
+    'Ver como dibujo',
+    'Voir en dessin',
+    'Als Zeichnung zeigen',
+  ),
   nodes: w('Notas', 'Notes', 'Notas', 'Notes', 'Notizen'),
   edges: w('Ligações', 'Links', 'Enlaces', 'Liens', 'Links'),
   name: w('Nota', 'Note', 'Nota', 'Note', 'Notiz'),

@@ -89,7 +89,9 @@ export interface GraphWords {
   zoomOut: string;
   fit: string;
   legend: string;
+  /** The switch: to the tables, and back to the drawing while they are shown. */
   table: string;
+  drawing: string;
   /** The tables' captions and columns. */
   nodes: string;
   edges: string;
@@ -117,6 +119,7 @@ export const GRAPH_WORDS: GraphWords = {
   fit: 'Ver tudo',
   legend: 'Grupos',
   table: 'Ver como tabela',
+  drawing: 'Ver como desenho',
   nodes: 'Itens',
   edges: 'Ligações',
   name: 'Item',

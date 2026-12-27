@@ -1003,7 +1003,12 @@ export const cases: ParityCase[] = [
         { from: 'b', to: 'c' },
         { from: 'c', to: 'd' },
       ],
-      words: { table: 'Show as a table', fit: 'Fit', legend: 'Groups' },
+      words: {
+        table: 'Show as a table',
+        drawing: 'Show as a drawing',
+        fit: 'Fit',
+        legend: 'Groups',
+      },
     },
   },
   {
@@ -2246,6 +2251,34 @@ export const cases: ParityCase[] = [
           ],
         },
         { id: 'tasks', name: 'tasks/', children: [{ id: 'p', name: 'publicação-no-linkedin.md' }] },
+      ],
+    },
+  },
+  {
+    id: 'tree-closed',
+    component: 'Tree',
+    props: {
+      id: 'mem4',
+      label: 'Memory',
+      nodes: [
+        {
+          id: 'career',
+          name: 'career/',
+          count: 4,
+          children: [
+            {
+              id: 'linkedin',
+              name: 'linkedin/',
+              children: [
+                { id: 'posts', name: 'posts.md', href: '/n/posts' },
+                { id: 'old', name: 'old/', children: [{ id: 'first', name: 'first.md' }] },
+              ],
+            },
+            { id: 'cv', name: 'cv.md', href: '/n/cv' },
+            { id: 'empty', name: 'empty/', children: [], empty: 'Nothing here.' },
+          ],
+        },
+        { id: 'readme', name: 'README.md' },
       ],
     },
   },

@@ -39,7 +39,12 @@ function canonical(node: Node, inPre = false): string {
     .map(([name, value]) => ` ${name}="${value}"`)
     .join('');
   const pre = inPre || tag === 'pre';
-  const children = [...(tag === 'template' ? [] : element.childNodes)]
+  // A template's items live in its content: they count too (a closed Tree folder keeps its rows there).
+  const children = [
+    ...(tag === 'template'
+      ? (element as HTMLTemplateElement).content.childNodes
+      : element.childNodes),
+  ]
     .map((child) => canonical(child as unknown as Node, pre))
     .join('');
   return `<${tag}${attributes}>${children}</${tag}>`;
