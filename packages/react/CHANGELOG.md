@@ -1,5 +1,25 @@
 # @feitio/react
 
+## 0.8.0
+
+### Minor Changes
+
+- 3739951: Menu: an action item (no href) keeps its words on one line, as a link item does, and the list grows to fit them; it used to wrap one word per line. An item may carry an `icon` before its text, and be `danger` (delete, sign out): in the error color, last, set apart by a line.
+- 69af27c: Nav: an item may carry a `count`, a small ink badge at its end, read with its words (`countLabel`, "4 a revisar"). `collapsed` makes the Nav a rail of icons only: each link keeps its text as its name, shown beside it on hover and focus, the count sits on the icon's corner, and in a wide AppShell the column shrinks to the rail. Each item's text is now in a `span.text`.
+- 288999d: Page `back`: `{ href, label }` renders one link back above the title ("← Posts", with the new arrow-left icon), for a page one step deep; it takes the trail's place.
+- beecca6: Tag `variant="plain"`: a kind, not a status ("New", "Scheduled", "Published"). A word on a ground, no icon, no line and a lighter weight, so it is never read as a status tag.
+- 2cef48e: Textarea `limit`: a counter under the field says "N / limit" as the person writes (`aria-live="polite"`, tied by `aria-describedby`). Past the limit it never cuts the text: it says how many are too many ("7 a mais", `overLabel` for other languages) in the error color and marks the field invalid. `forms(window)` updates it; `limitCount` is exported from `@feitio/vanilla/forms`.
+
+### Patch Changes
+
+- Updated dependencies [3739951]
+- Updated dependencies [69af27c]
+- Updated dependencies [aa9194f]
+- Updated dependencies [288999d]
+- Updated dependencies [beecca6]
+- Updated dependencies [2cef48e]
+  - @feitio/core@0.8.0
+
 ## 0.7.1
 
 ### Patch Changes
