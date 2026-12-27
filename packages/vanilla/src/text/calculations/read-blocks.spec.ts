@@ -97,3 +97,12 @@ test('the tools are on where the caret is, and only inside the area', () => {
   expect(activeTools(outside, area).bold).toBe(false);
   expect(activeTools(null, area).bold).toBe(false);
 });
+
+test('a space on both sides of a change of style is kept once', () => {
+  expect(readBlocks(html('<p>Keep <b> both</b> words</p>'))).toEqual([
+    {
+      kind: 'paragraph',
+      runs: [{ text: 'Keep ' }, { text: 'both', bold: true }, { text: ' words' }],
+    },
+  ]);
+});
