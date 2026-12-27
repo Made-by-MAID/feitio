@@ -62,7 +62,6 @@ export function OtpField({
         autoComplete="one-time-code"
         autoCapitalize={kind === 'text' ? 'characters' : undefined}
         spellCheck={false}
-        maxLength={length}
         defaultValue={code}
         aria-invalid={invalid ? 'true' : undefined}
         aria-describedby={describedBy}

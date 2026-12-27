@@ -88,7 +88,7 @@ export function wireForms(window: Window, root: Document | HTMLElement): void {
     if (input.matches?.('.feitio-number input:not([type="hidden"])')) settleNumber(input);
   });
   // The OtpField's caret stays after the last character: a click or an arrow never splits the code.
-  for (const type of ['focusin', 'click', 'keyup', 'select'])
+  for (const type of ['focusin', 'click', 'keyup'])
     root.addEventListener(type, (event) => {
       const input = event.target as HTMLInputElement;
       if (input.matches?.('.feitio-otp input')) fillCode(input, false);

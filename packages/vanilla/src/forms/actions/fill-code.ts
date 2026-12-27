@@ -17,7 +17,10 @@ export function fillCode(input: HTMLInputElement, typed: boolean): void {
     input.getAttribute('inputmode') === 'numeric' ? 'numeric' : 'text',
   );
   if (code !== input.value) input.value = code;
-  input.setSelectionRange(code.length, code.length);
+  // The caret stays after the last character, so a click never splits the code; a selection (all of
+  // it, to type over or delete) is left alone.
+  if (typed || input.selectionStart === input.selectionEnd)
+    input.setSelectionRange(code.length, code.length);
   const boxes = [...field.querySelectorAll<HTMLElement>('.box')];
   boxes.forEach((box, i) => {
     box.textContent = code[i] ?? '';

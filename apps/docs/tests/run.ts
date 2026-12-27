@@ -573,11 +573,11 @@ for (const mode of ['light', 'dark'] as const) {
   );
   const to = page.locator('#ex-range-to');
   await to.fill('');
-  await to.pressSequentially('10122026');
+  await to.pressSequentially('15122026');
   check(
     (await to.getAttribute('aria-invalid')) === 'true' &&
       (await page.locator('#ex-range-order').isVisible()) &&
-      ((await page.locator('#ex-range-order').textContent()) ?? '').includes('10/12/2026'),
+      ((await page.locator('#ex-range-order').textContent()) ?? '').includes('15/12/2026'),
     'daterangeinput: "To" before "From" is not an error on "To" with both dates',
   );
 
@@ -595,8 +595,9 @@ for (const mode of ['light', 'dark'] as const) {
 
   await page.goto(`${origin}/en/components/otpfield/`);
   const otp = page.locator('#ex-otp');
-  await otp.fill('');
   await otp.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Backspace');
   await page.keyboard.insertText('902 117');
   check(
     (await page.evaluate(() =>
@@ -606,6 +607,8 @@ for (const mode of ['light', 'dark'] as const) {
     )) === '902117',
     'otpfield: the pasted code did not fill the boxes',
   );
+  await page.keyboard.press('Backspace');
+  check((await otp.inputValue()) === '90211', 'otpfield: Backspace did not go back a box');
   check(
     (await page.locator('.feitio-otp:has(#ex-otp) .boxes[aria-hidden="true"]').count()) === 1,
     'otpfield: the boxes are not hidden from screen readers',
