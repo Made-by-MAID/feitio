@@ -16,6 +16,7 @@ import { anchorOf, dayLabel, navigate } from '@feitio/vanilla/schedule/source';
 import { HTML_LANG, type Locale } from '../i18n/ui.ts';
 import { renderHtml } from '../lib/render.ts';
 import { type Words, w } from './components/types.ts';
+import { textChatExamples } from './examples-text-chat.ts';
 
 /**
  * The live examples a page's drafts mark with @@RENDER:key@@, rendered by the component itself at
@@ -500,6 +501,8 @@ export async function liveExamples(
   lang: Locale,
   sprite = '',
 ): Promise<Record<string, string>> {
+  const textChat = await textChatExamples(slug, lang);
+  if (textChat) return textChat;
   if (slug === 'anchor') return { 'anchor-follow': await anchorDemo(lang, sprite) };
   if (slug === 'masonry')
     return {

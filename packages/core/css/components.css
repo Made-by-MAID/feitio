@@ -668,6 +668,120 @@
     font-weight: var(--feitio-font-weight-bold);
     color: var(--feitio-color-error);
   }
+  /* RichTextView and RichTextEditor: text with a little form (bold, italic, lists, links), kept as
+     Markdown. The view is raised paper; plain sits in what holds it (a block, a message). */
+  .feitio-rich-text {
+    font-family: var(--feitio-font-text);
+    font-size: var(--feitio-font-size-body);
+    line-height: var(--feitio-line-height-text);
+    overflow-wrap: anywhere;
+  }
+  .feitio-rich-text p,
+  .feitio-rich-text ul,
+  .feitio-rich-text ol {
+    margin-block: 0 var(--feitio-space-2);
+  }
+  .feitio-rich-text > :last-child {
+    margin-block-end: 0;
+  }
+  .feitio-rich-text ul,
+  .feitio-rich-text ol {
+    padding-inline-start: 1.2em;
+  }
+  .feitio-rich-text ul {
+    list-style: disc;
+  }
+  .feitio-rich-text strong {
+    font-weight: var(--feitio-font-weight-bold);
+  }
+  .feitio-rich-text a {
+    color: var(--feitio-color-accent-strong);
+    text-decoration: underline;
+    text-decoration-thickness: var(--feitio-border-width);
+    text-underline-offset: 0.2em;
+  }
+  .feitio-rich-text-view {
+    max-inline-size: var(--feitio-measure-reading);
+    padding: var(--feitio-space-3) var(--feitio-space-4);
+    background: var(--feitio-color-surface-raised);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-rich-text-view[data-variant="plain"] {
+    padding: 0;
+    background: none;
+  }
+  /* The editor: a field like a Textarea, with its tools on top. The ring goes around all of it while
+     the text has the focus; a tool keeps its own. */
+  .feitio-rich-text-editor {
+    inline-size: 100%;
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-rich-text-editor:hover {
+    border-color: var(--feitio-color-accent-strong);
+  }
+  .feitio-rich-text-editor:has(> .area:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-rich-text-editor:has(> .area[aria-invalid="true"]) {
+    border-color: var(--feitio-color-error);
+  }
+  .feitio-rich-text-editor .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-1);
+    padding: var(--feitio-space-1);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-rich-text-editor .tools button {
+    min-block-size: var(--feitio-control-min-size-small);
+    padding: 0 var(--feitio-space-2);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+    cursor: pointer;
+  }
+  .feitio-rich-text-editor .tools button:hover {
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-rich-text-editor .tools button[aria-pressed="true"] {
+    background: var(--feitio-color-surface-raised);
+    border-color: var(--feitio-color-text);
+  }
+  .feitio-rich-text-editor .tools button:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-rich-text-editor .link-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-2);
+    border-block-end: var(--feitio-border-width) solid var(--feitio-color-line);
+  }
+  .feitio-rich-text-editor .link-field .feitio-input {
+    flex: 1 1 12rem;
+    inline-size: auto;
+    min-block-size: var(--feitio-control-min-size-small);
+  }
+  .feitio-rich-text-editor .area {
+    min-block-size: calc(var(--feitio-line-height-text) * 4em);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    outline: none;
+  }
+  /* The placeholder floats where the first line goes, taking no room of its own. */
+  .feitio-rich-text-editor .area[data-empty]::before {
+    content: attr(data-placeholder);
+    float: inline-start;
+    block-size: 0;
+    color: var(--feitio-color-text-soft);
+    pointer-events: none;
+  }
   .feitio-error-message {
     display: inline-flex;
     align-items: center;
@@ -1521,6 +1635,74 @@
     vertical-align: middle;
   }
 
+  /* DiffView: two versions line by line. What left in wine with its −, what came in moss with its +
+     (the sign and a word for screen readers, so color never speaks alone), the rest folded. Always
+     stacked; a long line wraps, never scrolls sideways. */
+  .feitio-diff {
+    overflow: hidden;
+    font:
+      var(--feitio-font-size-small) / var(--feitio-line-height-text) ui-monospace,
+      "SF Mono",
+      Menlo,
+      monospace;
+    border: var(--feitio-border-width) solid var(--feitio-color-line);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-diff .line {
+    display: grid;
+    grid-template-columns: 4ch 2ch minmax(0, 1fr);
+    padding-inline-end: var(--feitio-space-3);
+  }
+  .feitio-diff .n {
+    padding-inline-end: var(--feitio-space-2);
+    text-align: end;
+    color: var(--feitio-color-text-soft);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+  .feitio-diff .sign {
+    font-weight: var(--feitio-font-weight-heavy);
+    user-select: none;
+  }
+  .feitio-diff .t {
+    white-space: pre-wrap;
+    text-decoration: none;
+  }
+  .feitio-diff .line[data-kind="removed"] {
+    background: var(--feitio-color-error-surface);
+  }
+  .feitio-diff .line[data-kind="removed"] .sign {
+    color: var(--feitio-color-error);
+  }
+  .feitio-diff .line[data-kind="added"] {
+    background: var(--feitio-color-ok-surface);
+  }
+  .feitio-diff .line[data-kind="added"] .sign {
+    color: var(--feitio-color-ok);
+  }
+  .feitio-diff .fold > summary {
+    display: block;
+    padding: var(--feitio-space-1) var(--feitio-space-3);
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+    background: var(--feitio-color-surface-raised);
+    cursor: pointer;
+  }
+  .feitio-diff .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .feitio-diff .fold > summary:hover {
+    text-decoration: underline;
+  }
+  .feitio-diff .fold > summary:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-diff-same {
+    margin: 0;
+    color: var(--feitio-color-text-soft);
+  }
+
   /* Navigation: AppShell, Drawer, Nav, Breadcrumbs, Details, ScrollFade, BackToTop, Anchor and Footer. */
   /* Drawer: um painel que entra por qualquer borda da tela (data-side: end, start, top, bottom),
        por cima do conteúdo, aberto por um botão. É um popover do navegador: fecha com Esc e com
@@ -2318,6 +2500,232 @@
     .feitio-header .menu {
       display: none;
     }
+  }
+
+  /* Conversation: ChatThread, ChatComposer and ProposalCard. */
+  /* ChatThread: the person's messages on the right on raised paper, the other side's on the left on
+     top paper with its line, events centered, small and soft. The log scrolls on its own; "New
+     messages" waits at its foot for someone reading above. */
+  .feitio-chat-thread {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+  .feitio-chat-thread > .log {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: var(--feitio-space-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-chat-thread > .log:focus-visible {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: calc(var(--feitio-focus-width) * -1);
+  }
+  .feitio-chat-thread .messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feitio-chat-thread .message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--feitio-space-1);
+    max-inline-size: min(78%, var(--feitio-measure-reading));
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    border: var(--feitio-border-width) solid transparent;
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-chat-thread .message[data-from="me"] {
+    align-self: flex-end;
+    background: var(--feitio-color-surface-raised);
+  }
+  .feitio-chat-thread .message[data-from="them"] {
+    align-self: flex-start;
+    background: var(--feitio-color-surface-top);
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-chat-thread .who {
+    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+  }
+  .feitio-chat-thread .who .time {
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-thread .message > .text {
+    margin: 0;
+    font-family: var(--feitio-font-text);
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-text);
+    overflow-wrap: anywhere;
+  }
+  .feitio-chat-thread .message > p.text {
+    white-space: pre-wrap;
+  }
+  .feitio-chat-thread .message > .feitio-proposal {
+    align-self: stretch;
+    margin-block: var(--feitio-space-1);
+  }
+  /* Being written: said in words, soft, never with bouncing dots. */
+  .feitio-chat-thread .message[data-status="writing"] > .text {
+    font-family: var(--feitio-font-ui);
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
+  }
+  /* Not sent: it stays, with a wine line around it, says why, and offers to send it again. */
+  .feitio-chat-thread .message[data-status="failed"] {
+    border: calc(var(--feitio-border-width) * 2) solid var(--feitio-color-error);
+  }
+  .feitio-chat-thread .message > .why {
+    margin: 0;
+    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-error);
+  }
+  .feitio-chat-thread .event {
+    align-self: center;
+    text-align: center;
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-thread .event p {
+    margin: 0;
+  }
+  .feitio-chat-thread > .new {
+    position: absolute;
+    inset-block-end: var(--feitio-space-3);
+    inset-inline: 0;
+    inline-size: max-content;
+    margin-inline: auto;
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  /* ChatComposer: a field with its line, growing up to 8 lines and then scrolling. The ring goes around
+     all of it while the field has the focus. Off, it says why on bare paper. */
+  .feitio-chat-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-2) var(--feitio-space-3);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+  }
+  .feitio-chat-composer:has(textarea:focus-visible) {
+    outline: var(--feitio-focus-width) solid var(--feitio-color-accent);
+    outline-offset: var(--feitio-focus-offset);
+  }
+  .feitio-chat-composer textarea {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 2lh;
+    max-block-size: 8lh;
+    field-sizing: content;
+    margin: 0;
+    padding: 0;
+    font-family: var(--feitio-font-text);
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-text);
+    color: var(--feitio-color-text);
+    background: transparent;
+    border: 0;
+    outline: none;
+    resize: none;
+  }
+  .feitio-chat-composer textarea::placeholder {
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-composer .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--feitio-space-2) var(--feitio-space-3);
+  }
+  .feitio-chat-composer[data-state="off"] .row {
+    justify-content: flex-end;
+  }
+  .feitio-chat-composer .hint {
+    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    color: var(--feitio-color-text-soft);
+  }
+  .feitio-chat-composer[data-state="off"] {
+    background: transparent;
+    border-color: var(--feitio-color-line);
+  }
+  .feitio-chat-composer .why {
+    margin: 0;
+    min-block-size: 2lh;
+    font-size: var(--feitio-font-size-small);
+    line-height: var(--feitio-line-height-text);
+    color: var(--feitio-color-text-soft);
+  }
+  /* ProposalCard: lifted paper while it waits for the person; once decided, a record on the line. */
+  .feitio-proposal {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--feitio-space-2);
+    padding: var(--feitio-space-3);
+    font-family: var(--feitio-font-ui);
+    font-size: var(--feitio-font-size-small);
+    background: var(--feitio-color-surface-top);
+    border: var(--feitio-border-width) solid var(--feitio-color-text);
+    border-radius: var(--feitio-radius);
+    box-shadow: var(--feitio-shadow-lift);
+  }
+  .feitio-proposal:not([data-status="pending"]) {
+    border-color: var(--feitio-color-line);
+    box-shadow: none;
+  }
+  .feitio-proposal .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--feitio-space-2);
+    align-self: stretch;
+  }
+  .feitio-proposal .head strong {
+    font-weight: var(--feitio-font-weight-heavy);
+  }
+  .feitio-proposal .head .feitio-tag {
+    flex: none;
+  }
+  .feitio-proposal .changes {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font-weight: var(--feitio-font-weight-medium);
+    list-style: disc;
+  }
+  .feitio-proposal .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-proposal .reason {
+    display: flex;
+    flex-direction: column;
+    gap: var(--feitio-space-1);
+    align-self: stretch;
+  }
+  .feitio-proposal .reason .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--feitio-space-2);
+  }
+  .feitio-proposal .reason .feitio-input {
+    flex: 1 1 12rem;
+    inline-size: auto;
+    min-block-size: var(--feitio-control-min-size-small);
+  }
+  .feitio-proposal .record {
+    margin: 0;
+    font-weight: var(--feitio-font-weight-medium);
+    color: var(--feitio-color-text-soft);
   }
 
   /* On top of the screen (Dialog) and documentation (CodeBlock, Example, DoDont, Swatch). */

@@ -2,8 +2,9 @@
  * The React port in a real browser: the page is rendered on the server, hydrated (with no mismatch),
  * and each behavior the hooks wire is driven as a person would: the Menu with the keyboard, the
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
- * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state and a
- * ScheduleCalendar moving through time.
+ * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state, a
+ * ScheduleCalendar moving through time, the RichTextEditor's onChange, the ChatComposer's onSend
+ * and a ProposalCard's onAccept.
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -176,6 +177,33 @@ check(
     'true',
   'ScheduleCalendar: the switch shows the month',
 );
+
+// RichTextEditor: typing reaches onChange as Markdown.
+await page.evaluate(() => {
+  const area = document.getElementById('rte-area');
+  if (!area) return;
+  area.focus();
+  getSelection()?.selectAllChildren(area);
+  getSelection()?.collapseToEnd();
+});
+await page.keyboard.type(' e mais');
+await page.waitForTimeout(100);
+check(
+  (await page.textContent('#notes')) === 'Uma **nota** aqui e mais',
+  `RichTextEditor: onChange got "${await page.textContent('#notes')}"`,
+);
+
+// ChatComposer: Enter sends through onSend, and the field empties once it resolves.
+await page.fill('#cc-text', 'Oi');
+await page.press('#cc-text', 'Enter');
+await page.waitForTimeout(100);
+check((await page.textContent('#sent')) === 'Oi', 'ChatComposer: onSend');
+check((await page.inputValue('#cc-text')) === '', 'ChatComposer: the field did not empty');
+
+// ProposalCard, inside a ChatThread: Accept reaches onAccept once.
+await page.click('#pc [data-decide="accept"]');
+await page.waitForTimeout(100);
+check((await page.textContent('#decided')) === 'aceita', 'ProposalCard: onAccept');
 
 await browser.close();
 server.stop();

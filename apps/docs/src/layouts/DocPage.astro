@@ -217,12 +217,14 @@ const GH =
 <script>
   // Every page wires the Notice behavior: the examples come as HTML, not through Notice.astro.
   import { anchors } from '@feitio/vanilla/anchor/source';
+  import { type ChatRetryDetail, type ChatSendDetail, chats, type ProposalDecideDetail } from '@feitio/vanilla/chat/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { notices } from '@feitio/vanilla/notice/source';
   import { schedules } from '@feitio/vanilla/schedule/source';
   import { scrolls } from '@feitio/vanilla/scroll/source';
+  import { richTexts } from '@feitio/vanilla/text/source';
   const page = window as Window & { feitioNotice?: ReturnType<typeof notices> };
   page.feitioNotice ??= notices(window);
   forms(window);
@@ -283,6 +285,72 @@ const GH =
     calendar.replaceWith(next);
     const focus = go === 'view' ? next.querySelector<HTMLElement>('.feitio-segmented [aria-pressed="true"]') : next.querySelector<HTMLElement>(`[data-go="${go === 'today' ? 'later' : go}"]`);
     focus?.focus();
+  });
+  // RichTextEditor, and the conversation: ChatThread, ChatComposer, ProposalCard.
+  richTexts(window);
+  chats(window);
+  // The conversation demos: the docs play MAID. A message sent lands in the thread, MAID writes and
+  // answers; Send again sends; a proposal decided becomes its record.
+  function say(list: Element, from: string, who: string, words: string, status?: string): HTMLElement {
+    const item = document.createElement('li');
+    item.className = 'message';
+    item.dataset.from = from;
+    if (status) item.dataset.status = status;
+    const name = document.createElement('span');
+    name.className = 'who';
+    name.textContent = who;
+    const text = document.createElement('p');
+    text.className = 'text';
+    text.textContent = words;
+    item.append(name, text);
+    list.append(item);
+    return item;
+  }
+  document.addEventListener('feitio-chat-send', (event) => {
+    const demo = (event.target as HTMLElement).closest<HTMLElement>('[data-demo-chat]');
+    if (!demo) return;
+    const { text, done } = (event as CustomEvent<ChatSendDetail>).detail;
+    window.setTimeout(() => {
+      done();
+      const list = demo.querySelector('.feitio-chat-thread .messages');
+      if (!list) return;
+      say(list, 'me', demo.dataset.you ?? '', text);
+      const writing = say(list, 'them', 'MAID', demo.dataset.writing ?? '', 'writing');
+      window.setTimeout(() => {
+        delete writing.dataset.status;
+        const words = writing.querySelector('.text');
+        if (words) words.textContent = demo.dataset.answer ?? '';
+      }, 1500);
+    }, 600);
+  });
+  document.addEventListener('feitio-chat-retry', (event) => {
+    const { element } = (event as CustomEvent<ChatRetryDetail>).detail;
+    if (!element.closest('[data-demo-chat]')) return;
+    delete element.dataset.status;
+    element.querySelector('.why')?.remove();
+    element.querySelector('[data-retry]')?.remove();
+    element.closest<HTMLElement>('.log')?.focus();
+  });
+  document.addEventListener('feitio-proposal-decide', (event) => {
+    const { element, decision, reason } = (event as CustomEvent<ProposalDecideDetail>).detail;
+    const demo = element.closest<HTMLElement>('[data-demo-chat]');
+    if (!demo) return;
+    const model = demo.querySelector<HTMLElement>(`.feitio-proposal[data-status="${decision}"] .feitio-tag`);
+    const tag = element.querySelector<HTMLElement>('.feitio-tag');
+    if (tag && model) {
+      tag.dataset.status = model.dataset.status;
+      tag.textContent = model.textContent;
+    }
+    element.dataset.status = decision;
+    element.querySelector('.actions')?.remove();
+    element.querySelector('.reason')?.remove();
+    const record = document.createElement('p');
+    record.className = 'record';
+    const who = decision === 'accepted' ? demo.dataset.accepted : demo.dataset.refused;
+    record.textContent = `${reason ? `“${reason}”` : who} · ${demo.dataset.now}`;
+    element.append(record);
+    element.tabIndex = -1;
+    element.focus();
   });
   for (const b of document.querySelectorAll<HTMLElement>('[data-notice-show]')) {
     b.addEventListener('click', () => {

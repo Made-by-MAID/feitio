@@ -1,0 +1,81 @@
+---
+/**
+ * ChatThread: a conversation, in order: the person's messages on the right on raised paper, the other
+ * side's on the left on top paper with its line, and events centered, small and soft. It is a log
+ * region, so each new message is announced once. New messages keep the end in sight only for someone
+ * already there; someone reading above stays put and a "New messages" link appears. A message that
+ * failed stays, says why and offers Send again (feitio-chat-retry); one being written says so in words
+ * ("Escrevendo…"), never with bouncing dots. A slot named after a message's id goes inside it, after
+ * its text (a ProposalCard). Its behavior is `chats(window)` from @feitio/vanilla/chat.
+ */
+import { markdownHtml } from '@feitio/vanilla/text/source';
+
+type Message = {
+  id: string;
+  /** me: the person using the screen; them: the other side; event: what happened in between. */
+  from: 'me' | 'them' | 'event';
+  /** Who wrote it ("Você", "MAID"); events have none. */
+  who?: string;
+  /** When, as people read it ("09:20"), after the name. */
+  time?: string;
+  text: string;
+  /** The text is Markdown (an agent's answer), shown with its forms. */
+  markdown?: boolean;
+  /** Still being written: the text says so ("Escrevendo…"). */
+  writing?: boolean;
+  /** It was not sent: why ("Não enviada: a conexão caiu."). */
+  failed?: string;
+};
+interface Words {
+  /** The button on a failed message. */
+  retry?: string;
+  /** The link that appears when new messages arrive below the reader. */
+  newMessages?: string;
+}
+interface Props {
+  id: string;
+  /** The conversation's name, for screen readers ("Conversa com a MAID"). */
+  label: string;
+  messages: Message[];
+  words?: Words;
+}
+const { id, label, messages, words = {} } = Astro.props;
+const w = { retry: 'Enviar de novo', newMessages: 'Mensagens novas', ...words };
+const rendered = await Promise.all(
+  messages.map(async (m) => ({
+    ...m,
+    extra: Astro.slots.has(m.id) ? await Astro.slots.render(m.id) : '',
+  })),
+);
+---
+<div class="feitio-chat-thread" id={id}>
+  <div class="log" role="log" aria-label={label} tabindex="0">
+    <ol class="messages">
+      {
+        rendered.map((m) =>
+          m.from === 'event' ? (
+            <li class="event" id={`${id}-${m.id}`}><p>{m.text}</p></li>
+          ) : (
+            <li class="message" id={`${id}-${m.id}`} data-from={m.from} data-status={m.failed ? 'failed' : m.writing ? 'writing' : undefined}>
+              {(m.who || m.time) && <span class="who">{m.who}{m.time && <span class="time">{m.who ? ' · ' : ''}{m.time}</span>}</span>}
+              {m.markdown && !m.writing ? <div class="text feitio-rich-text" set:html={markdownHtml(m.text)} /> : <p class="text">{m.text}</p>}
+              {m.extra && <Fragment set:html={m.extra} />}
+              {m.failed && <p class="why">{m.failed}</p>}
+              {m.failed && <button type="button" class="feitio-button" data-size="small" data-retry={m.id}>{w.retry}</button>}
+            </li>
+          ),
+        )
+      }
+    </ol>
+    <span class="end" id={`${id}-end`} tabindex="-1"></span>
+  </div>
+  <a class="new feitio-button" data-size="small" href={`#${id}-end`} hidden>{w.newMessages}</a>
+</div>
+<script>
+  import { chats } from '@feitio/vanilla/chat/source';
+  const page = window as Window & { feitioChats?: boolean };
+  if (!page.feitioChats) {
+    page.feitioChats = true;
+    chats(window);
+  }
+</script>

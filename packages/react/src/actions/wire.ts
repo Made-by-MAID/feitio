@@ -1,10 +1,12 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
+import { chats } from '@feitio/vanilla/chat/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
 import { schedules } from '@feitio/vanilla/schedule/source';
 import { scrolls } from '@feitio/vanilla/scroll/source';
+import { richTexts } from '@feitio/vanilla/text/source';
 import { noticeApi } from './notices.ts';
 
 /** The form controls of the page: Switch words, SegmentedControl choice, AM/PM, FilterField. */
@@ -45,4 +47,14 @@ export function wireAnchor(element: HTMLElement): void {
 /** One Kanban: its tabs, dragging, the move button and the new card. */
 export function wireKanban(element: HTMLElement): void {
   kanbans(window, element);
+}
+
+/** One ChatThread, ChatComposer or ProposalCard: following new messages, sending, deciding. */
+export function wireChat(element: HTMLElement): void {
+  chats(window, element);
+}
+
+/** One RichTextEditor: its tools, shortcuts, pasting and the Markdown in its hidden field. */
+export function wireRichText(element: HTMLElement): void {
+  richTexts(window, element);
 }
