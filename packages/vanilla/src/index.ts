@@ -2,6 +2,7 @@
 export { anchors } from './anchor/index.ts';
 export { settle } from './arrival/index.ts';
 export { dialogs } from './dialog/index.ts';
+export { files } from './files/index.ts';
 export { forms } from './forms/index.ts';
 export { kanbans } from './kanban/index.ts';
 export { menus } from './menu/index.ts';
