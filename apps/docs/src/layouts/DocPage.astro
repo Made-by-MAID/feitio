@@ -219,16 +219,19 @@ const GH =
   import { anchors } from '@feitio/vanilla/anchor/source';
   import { type ChatRetryDetail, type ChatSendDetail, chats, type ProposalDecideDetail } from '@feitio/vanilla/chat/source';
   import { dataTables } from '@feitio/vanilla/data-table/source';
+  import { comboboxes } from '@feitio/vanilla/combobox/source';
   import { dialogs } from '@feitio/vanilla/dialog/source';
   import { forms } from '@feitio/vanilla/forms/source';
   import { kanbans } from '@feitio/vanilla/kanban/source';
   import { menus } from '@feitio/vanilla/menu/source';
   import { notices } from '@feitio/vanilla/notice/source';
+  import { reorders } from '@feitio/vanilla/reorder/source';
   import { schedules } from '@feitio/vanilla/schedule/source';
   import { scrolls } from '@feitio/vanilla/scroll/source';
   import { tabLists } from '@feitio/vanilla/tabs/source';
   import { richTexts } from '@feitio/vanilla/text/source';
   import { toasts } from '@feitio/vanilla/toast/source';
+  import { trees } from '@feitio/vanilla/tree/source';
   const page = window as Window & {
     feitioNotice?: ReturnType<typeof notices>;
     feitioToast?: ReturnType<typeof toasts>;
@@ -243,7 +246,11 @@ const GH =
   scrolls(window);
   // The page's index (and the Anchor demos): smooth scroll, the hash, the focus, the section in view.
   anchors(window);
-  // A playground that swaps its HTML says so; the new ScrollFade and BackToTop get wired too.
+  // Choosing from many: Combobox and MultiSelector, CheckboxTree, the reorderable lists.
+  comboboxes(window);
+  trees(window);
+  reorders(window);
+  // A playground that swaps its HTML says so; the new components in it get wired too.
   document.addEventListener('feitio-rendered', (event) => {
     const target = event.target as HTMLElement;
     scrolls(window, target);
@@ -251,6 +258,17 @@ const GH =
     dataTables(window, target);
     menus(window, target);
     page.feitioToast?.wire(target);
+    comboboxes(window, target);
+    trees(window, target);
+    reorders(window, target);
+  });
+  // The docs' stand-in for a server: an asynchronous Combobox in a demo finds posts after a second.
+  const posts = ['Giving my agent a Mac mini of its own', 'The fence moved from the VM to my desk', 'Mac mini, a month later', 'Why I write tests first', 'A design system made by hand'];
+  document.addEventListener('feitio-combobox-search', (event) => {
+    if (!(event.target as HTMLElement).closest('[data-demo-async]')) return;
+    const { query, done } = (event as CustomEvent<{ query: string; done: (o: { value: string; text: string }[]) => void }>).detail;
+    const found = posts.filter((p) => p.toLowerCase().includes(query.trim().toLowerCase()));
+    window.setTimeout(() => done(found.map((text) => ({ value: text, text }))), 1000);
   });
   // The docs' stand-in for a server: an asynchronous FilterField in a demo answers after a second.
   document.addEventListener('feitio-filter', (event) => {

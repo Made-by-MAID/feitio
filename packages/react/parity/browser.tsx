@@ -4,7 +4,8 @@
  * Switch's words, the SegmentedControl, AM/PM, a Notice closing and shown from code, the Dialog's
  * typed word, the FilterField, the Textarea's counter, a StatusOverlay driven by state, a
  * ScheduleCalendar moving through time, a DataTable's selection, Toasts from state, the
- * RichTextEditor's onChange, the ChatComposer's onSend and a ProposalCard's onAccept.
+ * RichTextEditor's onChange, the ChatComposer's onSend, a ProposalCard's onAccept, and the
+ * components for choosing from many (Combobox, MultiSelector, CheckboxTree, ReorderableChecklist).
  */
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -233,6 +234,65 @@ check((await page.inputValue('#cc-text')) === '', 'ChatComposer: the field did n
 await page.click('#pc [data-decide="accept"]');
 await page.waitForTimeout(100);
 check((await page.textContent('#decided')) === 'aceita', 'ProposalCard: onAccept');
+
+// Combobox: typing filters, Enter picks, and onChange reaches React state.
+await page.fill('#source', 'lob');
+await page.keyboard.press('Enter');
+check((await page.inputValue('#source')) === 'Lobsters', 'Combobox: Enter picks');
+await page
+  .waitForFunction(
+    () => document.getElementById('source-value')?.textContent === 'Lobsters',
+    null,
+    {
+      timeout: 2000,
+    },
+  )
+  .catch(() => undefined);
+check((await page.textContent('#source-value')) === 'Lobsters', 'Combobox: onChange');
+
+// Combobox with onSearch: the answer shows in the list.
+await page.fill('#find', 'mac');
+await page.waitForTimeout(100);
+check(
+  (await page.textContent('#find-list [role="option"]')) === 'Post sobre mac',
+  'Combobox: onSearch fills the list',
+);
+await page.keyboard.press('Escape');
+
+// MultiSelector: a pick adds a tag, value and onChange in React state re-render nothing twice.
+await page.fill('#tags', '#home');
+await page.keyboard.press('Enter');
+check(
+  (await page.locator('.picks > li').allTextContents()).join(' ') === '#tdd #homelab',
+  'MultiSelector: the tag is added once',
+);
+await page
+  .waitForFunction(
+    () => document.getElementById('tags-value')?.textContent === '#tdd #homelab',
+    null,
+    { timeout: 2000 },
+  )
+  .catch(() => undefined);
+check((await page.textContent('#tags-value')) === '#tdd #homelab', 'MultiSelector: onChange');
+await page.keyboard.press('Backspace');
+check((await page.locator('.picks > li').count()) === 1, 'MultiSelector: Backspace removes');
+await page.keyboard.press('Escape');
+
+// CheckboxTree: the group checks all of it, and onChange says so.
+await page.check('#perms input[data-group]');
+await page.waitForTimeout(100);
+check((await page.textContent('#perms-value')) === 'ler aprovar', 'CheckboxTree: onChange');
+
+// ReorderableChecklist: Space and an arrow move the row, said, and onChange has the order.
+await page.focus('#cols li[data-id="etapa"] .handle');
+await page.keyboard.press('Space');
+await page.keyboard.press('ArrowUp');
+await page.waitForTimeout(100);
+check((await page.textContent('#cols-value')) === 'etapa post', 'ReorderableChecklist: onChange');
+check(
+  (await page.textContent('#cols [role="status"]')) === 'Etapa, 1 de 2',
+  'ReorderableChecklist: the move is said',
+);
 
 await browser.close();
 server.stop();

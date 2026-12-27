@@ -1,14 +1,17 @@
 import { anchors } from '@feitio/vanilla/anchor/source';
 import { chats } from '@feitio/vanilla/chat/source';
+import { comboboxes } from '@feitio/vanilla/combobox/source';
 import { dataTables } from '@feitio/vanilla/data-table/source';
 import { dialogs } from '@feitio/vanilla/dialog/source';
 import { forms } from '@feitio/vanilla/forms/source';
 import { kanbans } from '@feitio/vanilla/kanban/source';
 import { menus } from '@feitio/vanilla/menu/source';
+import { reorders } from '@feitio/vanilla/reorder/source';
 import { schedules } from '@feitio/vanilla/schedule/source';
 import { scrolls } from '@feitio/vanilla/scroll/source';
 import { tabLists } from '@feitio/vanilla/tabs/source';
 import { richTexts } from '@feitio/vanilla/text/source';
+import { trees } from '@feitio/vanilla/tree/source';
 import { noticeApi } from './notices.ts';
 import { toastApi } from './toasts.ts';
 
@@ -75,4 +78,19 @@ export function wireChat(element: HTMLElement): void {
 /** One RichTextEditor: its tools, shortcuts, pasting and the Markdown in its hidden field. */
 export function wireRichText(element: HTMLElement): void {
   richTexts(window, element);
+}
+
+/** One Combobox or MultiSelector: typing, the arrows, picking, the tags. */
+export function wireCombobox(element: HTMLElement): void {
+  comboboxes(window, element);
+}
+
+/** One CheckboxTree: its groups' checkboxes and counts, opening and closing. */
+export function wireTree(element: HTMLElement): void {
+  trees(window, element);
+}
+
+/** One ReorderableChecklist or ReorderableTiles: the handles, by keyboard and by dragging. */
+export function wireReorder(element: HTMLElement): void {
+  reorders(window, element);
 }

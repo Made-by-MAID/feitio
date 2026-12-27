@@ -16,6 +16,7 @@ import { anchorOf, dayLabel, navigate } from '@feitio/vanilla/schedule/source';
 import { HTML_LANG, type Locale } from '../i18n/ui.ts';
 import { renderHtml } from '../lib/render.ts';
 import { type Words, w } from './components/types.ts';
+import { CHOOSING_PAGES, choosingExamples } from './examples-choosing.ts';
 import { textChatExamples } from './examples-text-chat.ts';
 import { headersTablesExamples } from './headers-tables.ts';
 
@@ -506,6 +507,7 @@ export async function liveExamples(
   if (headersTables) return headersTables;
   const textChat = await textChatExamples(slug, lang);
   if (textChat) return textChat;
+  if (CHOOSING_PAGES.includes(slug)) return choosingExamples(slug, lang, sprite);
   if (slug === 'anchor') return { 'anchor-follow': await anchorDemo(lang, sprite) };
   if (slug === 'masonry')
     return {

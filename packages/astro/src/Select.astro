@@ -1,18 +1,30 @@
 ---
-/** Select: one choice from a long list, with the hand-drawn arrow. */
+/**
+ * Select: one choice from a long list, with the hand-drawn arrow. With `filter` (the filter's name)
+ * it takes the filter look, for the filter row above a list: the name and the value in one box
+ * ("Etapa: Todos"), where nothing chosen is "All" (`empty`, "Todos" by default), a value of its own,
+ * and a filter that is on shows the ink line. `counts` says how many each option has, in the open
+ * list (where the browser draws the list itself; elsewhere the options keep their words alone).
+ */
 import Icon from './Icon.astro';
 
 interface Props {
   id: string;
   options: string[];
   value?: string;
-  /** A first, empty option, like "Choose…". */
+  /** A first, empty option, like "Choose…"; in the filter look, "All". */
   empty?: string;
+  /** The filter look: the filter's name, shown before the value. */
+  filter?: string;
+  /** How many each option has, by option; the empty option's under "". */
+  counts?: Record<string, number>;
   disabled?: boolean;
   invalid?: boolean;
   describedBy?: string;
   sprite?: string;
 }
-const { id, options, value, empty, disabled, invalid, describedBy, sprite } = Astro.props;
+const { id, options, value, filter, counts, disabled, invalid, describedBy, sprite } = Astro.props;
+const empty = Astro.props.empty ?? (filter !== undefined ? 'Todos' : undefined);
+const n = (option: string) => (counts?.[option] === undefined ? undefined : String(counts[option]));
 ---
-<span class="feitio-select"><select id={id} disabled={disabled} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy}>{empty && <option value="">{empty}</option>}{options.map((o) => <option selected={o === value}>{o}</option>)}</select><Icon name="chevron-down" sprite={sprite} /></span>
+<span class="feitio-select" data-look={filter !== undefined ? 'filter' : undefined}>{filter !== undefined && <label for={id}>{filter}:</label>}<select id={id} disabled={disabled} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy}>{empty && <option value="" data-n={n('')}>{empty}</option>}{options.map((o) => <option selected={o === value} data-n={n(o)}>{o}</option>)}</select><Icon name="chevron-down" sprite={sprite} /></span>

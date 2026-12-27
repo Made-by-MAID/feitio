@@ -23,7 +23,8 @@ export function Saved() {
 ```
 
 - **Behaviors wire themselves.** Menu, Notice, Dialog, Switch, SegmentedControl, TimeInput,
-  FilterField, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast and DataTable bring their JavaScript (from
+  FilterField, ScrollFade, BackToTop, AppShell, Kanban, ScheduleCalendar, TabList, Toast, DataTable,
+  Combobox, MultiSelector, CheckboxTree, ReorderableChecklist and ReorderableTiles bring their JavaScript (from
   `@feitio/vanilla`) when they mount. Nothing to call.
 - **Kanban from state.** Pass each column's `KanbanCard`s in `cards`; `onMove` gets
   `{ id, from, to, index }` (move the card in your state) and `onCreate` gets the column and the text.

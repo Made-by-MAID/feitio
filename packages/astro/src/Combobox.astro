@@ -1,0 +1,64 @@
+---
+/**
+ * Combobox: one pick from a long list (more than seven options), found by typing. The matching part
+ * of each option is set in heavy type; the list shows at most `max` at a time and says how many more
+ * match. Arrows move, Enter picks, Esc closes and keeps what was there: typed text that is not an
+ * option never becomes the value. `look="filter"` is the filter row's button, the filter's name and
+ * its value in one ("Fonte: Todos"), where "All" (`words.all`) is a value of its own. With async the
+ * page searches: a feitio-combobox-search event carries the query and done(options).
+ */
+import { COMBOBOX_WORDS, type ComboboxWords, toOptions } from '@feitio/vanilla/combobox/source';
+import Icon from './Icon.astro';
+
+type Option = string | { value: string; text: string };
+interface Props {
+  id: string;
+  /** The list's name; in the filter look, the visible name before the value. */
+  label: string;
+  options: Option[];
+  /** The value picked (an option's value). */
+  value?: string;
+  /** The form field's name: a hidden input carries the value. */
+  name?: string;
+  placeholder?: string;
+  look?: 'filter';
+  /** How many options show at once. */
+  max?: number;
+  /** The page searches as the person types (feitio-combobox-search). */
+  async?: boolean;
+  words?: Partial<ComboboxWords>;
+  disabled?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+  sprite?: string;
+}
+const {
+  id,
+  label,
+  options,
+  value,
+  name,
+  placeholder,
+  look,
+  max = 8,
+  async: isAsync,
+  words,
+  disabled,
+  invalid,
+  describedBy,
+  sprite,
+} = Astro.props;
+const said = { ...COMBOBOX_WORDS, ...words };
+const filter = look === 'filter';
+const all = [...(filter ? [{ value: '', text: said.all }] : []), ...toOptions(options)];
+const chosen = all.find((o) => o.value === (value ?? (filter ? '' : undefined)));
+---
+<div class="feitio-combobox" data-look={look} data-max={max} data-nothing={said.nothing} data-more={said.more} data-busy={said.busy} data-async={isAsync ? '' : undefined}><span class="box">{filter ? <label for={id}>{label}:</label> : <Icon name="search" sprite={sprite} />}<input id={id} type="text" role="combobox" aria-expanded="false" aria-controls={`${id}-list`} aria-autocomplete="list" autocomplete="off" value={chosen?.text ?? ''} placeholder={placeholder} disabled={disabled} aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy} />{filter && <Icon name="chevron-down" sprite={sprite} />}</span><div class="pop" hidden><div class="options" role="listbox" id={`${id}-list`} aria-label={label}>{all.map((o, i) => <div role="option" tabindex="-1" id={`${id}-${i}`} data-value={o.value} data-chosen={o === chosen ? '' : undefined}>{o.text}</div>)}</div><p class="note" role="status"></p></div>{name && <input type="hidden" name={name} value={chosen?.value ?? ''} />}</div>
+<script>
+  import { comboboxes } from '@feitio/vanilla/combobox/source';
+  const page = window as Window & { feitioComboboxes?: boolean };
+  if (!page.feitioComboboxes) {
+    page.feitioComboboxes = true;
+    comboboxes(window);
+  }
+</script>
