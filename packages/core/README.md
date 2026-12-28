@@ -19,7 +19,8 @@ Or, with a bundler: `import '@feitio/core/css/feitio.css';`
 - **Themes and modes by attribute**: `data-theme="casa"`, `data-mode="dark"`,
   `data-density="compact"`, on the root or on a single block.
 - **Tokens**: every value is a `--feitio-` custom property. The source is in `tokens/` (Design
-  Tokens format), and `js/tokens.ts` names each one for TypeScript.
+  Tokens format), and `js/tokens.ts` names each one for TypeScript. Text styles combine the type
+  tokens: `font: var(--feitio-typography-ui-small-bold)`, or the class `feitio-typography-ui-small-bold`.
 - **Icons**: `icons/sprite.svg`, each icon a symbol named `feitio-<name>`.
 - **Illustrations**: `illustrations/*.svg`, ink in `currentColor`.
 - **Fonts**: `css/fonts.css` serves Alegreya and Alegreya Sans from `fonts/`, with no request to

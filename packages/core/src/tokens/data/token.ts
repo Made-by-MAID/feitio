@@ -10,7 +10,8 @@ export type TokenType =
   | 'number'
   | 'duration'
   | 'cubicBezier'
-  | 'shadow';
+  | 'shadow'
+  | 'typography';
 
 export type Dimension = { readonly value: number; readonly unit: 'px' | 'rem' | 'ms' };
 
@@ -28,10 +29,24 @@ export type ShadowValue = {
   readonly spread: Dimension;
 };
 
+/**
+ * A text style: the tokens a piece of text sets together, each a value or a `{path}` reference.
+ * `lineHeight` left out means the font's own line (CSS `normal`), which no number reproduces exactly.
+ * `letterSpacing` left out means none.
+ */
+export type TypographyValue = {
+  readonly fontFamily: readonly string[] | string;
+  readonly fontSize: Dimension | string;
+  readonly fontWeight: number | string;
+  readonly lineHeight?: number | string;
+  readonly letterSpacing?: Dimension | string;
+};
+
 export type TokenValue =
   | ColorValue
   | Dimension
   | ShadowValue
+  | TypographyValue
   | readonly string[]
   | readonly number[]
   | number

@@ -130,9 +130,7 @@
   body {
     background: var(--feitio-color-surface);
     color: var(--feitio-color-text);
-    font-family: var(--feitio-font-text);
-    font-size: var(--feitio-font-size-body);
-    line-height: var(--feitio-line-height-text);
+    font: var(--feitio-typography-body);
     -webkit-font-smoothing: antialiased;
   }
 
@@ -271,6 +269,78 @@
     border-inline-start: var(--feitio-border-width) solid var(--feitio-color-accent);
     font-style: italic;
     color: var(--feitio-color-accent-strong);
+  }
+
+  /* Text styles: a typography token on any element, the same names as in design. Letter spacing
+     comes with them (only the page title has any), so a style never keeps another's. */
+  .feitio-typography-body {
+    font: var(--feitio-typography-body);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-h1 {
+    font: var(--feitio-typography-h1);
+    letter-spacing: var(--feitio-typography-h1-letter-spacing);
+  }
+
+  .feitio-typography-h2 {
+    font: var(--feitio-typography-h2);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-h3 {
+    font: var(--feitio-typography-h3);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-ui-h3-bold {
+    font: var(--feitio-typography-ui-h3-bold);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-ui-body {
+    font: var(--feitio-typography-ui-body);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-ui-body-bold {
+    font: var(--feitio-typography-ui-body-bold);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-ui-small {
+    font: var(--feitio-typography-ui-small);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-ui-small-bold {
+    font: var(--feitio-typography-ui-small-bold);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-ui-small-heavy {
+    font: var(--feitio-typography-ui-small-heavy);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-caption {
+    font: var(--feitio-typography-caption);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-tag {
+    font: var(--feitio-typography-tag);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-tag-medium {
+    font: var(--feitio-typography-tag-medium);
+    letter-spacing: normal;
+  }
+
+  .feitio-typography-segmented {
+    font: var(--feitio-typography-segmented);
+    letter-spacing: normal;
   }
 
   /* Hand-drawn icons: the line is thick and the drawing leans a little. */

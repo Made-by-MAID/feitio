@@ -35,6 +35,130 @@
     "text": { "$value": 1.6 },
     "heading": { "$value": 1.08 }
   },
+  "typography": {
+    "$type": "typography",
+    "$description": "Text styles: the font tokens a piece of text sets together, named the same in design and in code. Without a lineHeight, the font's own line (CSS normal).",
+    "body": {
+      "$value": {
+        "fontFamily": "{font.text}",
+        "fontSize": "{font-size.body}",
+        "fontWeight": "{font-weight.regular}",
+        "lineHeight": "{line-height.text}"
+      },
+      "$description": "Reading text: the page itself, paragraphs."
+    },
+    "h1": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.h1}",
+        "fontWeight": "{font-weight.heavy}",
+        "lineHeight": "{line-height.heading}",
+        "letterSpacing": { "value": -0.055, "unit": "rem" }
+      },
+      "$description": "Page title, at its full size (base.css lets a heading 1 shrink on a narrow screen)."
+    },
+    "h2": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.h2}",
+        "fontWeight": "{font-weight.bold}",
+        "lineHeight": "{line-height.heading}"
+      },
+      "$description": "Section title (heading 2)."
+    },
+    "h3": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.h3}",
+        "fontWeight": "{font-weight.bold}",
+        "lineHeight": "{line-height.heading}"
+      },
+      "$description": "Block title: headings 3 and 4, a Dialog or Drawer title, a Table caption."
+    },
+    "ui-h3-bold": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.h3}",
+        "fontWeight": "{font-weight.bold}"
+      },
+      "$description": "A title on one line, in the font's own line: a LinkCard, an Empty state, a brand in a header."
+    },
+    "ui-body": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.body}",
+        "fontWeight": "{font-weight.medium}"
+      },
+      "$description": "Text you type or pick at full size: Textarea, Select, Combobox, a Switch."
+    },
+    "ui-body-bold": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.body}",
+        "fontWeight": "{font-weight.bold}"
+      },
+      "$description": "A strong word at full size: Tabs, a filter Select."
+    },
+    "ui-small": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.small}",
+        "fontWeight": "{font-weight.medium}"
+      },
+      "$description": "Small words read in passing: hints, a Table, Nav, Breadcrumbs, the Footer."
+    },
+    "ui-small-bold": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.small}",
+        "fontWeight": "{font-weight.bold}"
+      },
+      "$description": "Buttons, labels, a Status."
+    },
+    "ui-small-heavy": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.small}",
+        "fontWeight": "{font-weight.heavy}"
+      },
+      "$description": "A name that leads: who wrote a chat message, the initials of an Avatar or a Thumbnail."
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.small}",
+        "fontWeight": "{font-weight.medium}",
+        "lineHeight": "{line-height.text}"
+      },
+      "$description": "A small sentence with room between lines: a LinkCard sentence, Details."
+    },
+    "tag": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.small}",
+        "fontWeight": "{font-weight.bold}",
+        "lineHeight": "{line-height.heading}"
+      },
+      "$description": "The tight line, bold: Tags, the terms of a SummaryList."
+    },
+    "tag-medium": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": "{font-size.small}",
+        "fontWeight": "{font-weight.medium}",
+        "lineHeight": "{line-height.heading}"
+      },
+      "$description": "The tight line, plain: a Notice, a Toast, a Heatmap."
+    },
+    "segmented": {
+      "$value": {
+        "fontFamily": "{font.ui}",
+        "fontSize": { "value": 0.85, "unit": "rem" },
+        "fontWeight": "{font-weight.bold}"
+      },
+      "$description": "The options of a SegmentedControl."
+    }
+  },
   "space": {
     "$type": "dimension",
     "$description": "One ruler for every gap, from an icon next to a word to the air between sections.",
