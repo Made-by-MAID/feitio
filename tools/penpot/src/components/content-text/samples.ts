@@ -97,16 +97,20 @@ export function balanceColumns(heights: readonly number[], gap: number, count: n
 }
 
 /**
- * The focus ring as Penpot can draw it on a board with a line: a halo in the page's colour fills the
- * offset, the accent is a hard spread beyond it (as `:focus-visible` turns on in the CSS).
+ * The focus ring as Penpot can draw it: a halo in the colour of the ground fills the offset (and the
+ * board's own line, when it has one), the accent is a hard spread beyond it (as `:focus-visible` turns on
+ * in the CSS).
  */
-export function focusRing(theme: Theme): Pick<FrameNode, 'halo' | 'shadows'> {
-  const border = theme.num('border.width').value;
+export function focusRing(
+  theme: Theme,
+  options: { lined?: boolean; ground?: string } = {},
+): Pick<FrameNode, 'halo' | 'shadows'> {
+  const border = options.lined === false ? 0 : theme.num('border.width').value;
   const offset = theme.num('focus.offset').value;
   const width = theme.num('focus.width').value;
   return {
     halo: {
-      paint: theme.color('surface'),
+      paint: theme.color(options.ground ?? 'surface'),
       width: px(border + offset),
       style: 'solid',
       align: 'outer',
