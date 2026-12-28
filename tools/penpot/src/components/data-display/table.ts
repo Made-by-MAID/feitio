@@ -7,7 +7,13 @@ import type { Icon } from '../../modules/feitio/data/icon.ts';
 import { smallButton, statusTag } from './controls.ts';
 import { restyled } from './parts.ts';
 
-export type Column = { readonly label: string; readonly width: number; readonly align?: 'end' };
+export type Column = {
+  readonly label: string;
+  readonly width: number;
+  readonly align?: 'end';
+  /** A column's own paddings where the CSS changes them (the boxes' and the menus' columns). */
+  readonly pad?: { readonly block?: number; readonly end?: number };
+};
 /** A cell's content: words, or a drawn thing (a Tag, buttons, a checkbox). */
 export type Cell = string | readonly DesignNode[];
 
@@ -38,7 +44,10 @@ function cell(
   density: string,
   head: boolean,
 ): FrameNode {
-  const { block, inline } = cellPadding(density);
+  const padding = cellPadding(density);
+  const block = column.pad?.block ?? padding.block;
+  const inline = padding.inline;
+  const end = column.pad?.end ?? inline;
   const children: readonly DesignNode[] =
     typeof content === 'string'
       ? [text('value', content, cellText(theme, head ? 'text-soft' : 'text', head))]
@@ -46,7 +55,7 @@ function cell(
   return frame(key, column.label || 'actions', [...children], {
     h: 'fix',
     width: column.width,
-    layout: flex('row', theme.num('space.2'), [px(block), px(inline), px(block), px(inline)], {
+    layout: flex('row', theme.num('space.2'), [px(block), px(end), px(block), px(inline)], {
       align: 'center',
       justify: column.align === 'end' ? 'end' : 'start',
     }),
@@ -67,7 +76,7 @@ export function tableRows(
   theme: Theme,
   columns: readonly Column[],
   rows: readonly (readonly Cell[])[],
-  options: { density: string; hover?: number; selected?: readonly number[] },
+  options: { density: string; hover?: number; lastRule?: boolean },
 ): FrameNode[] {
   const width = columns.reduce((sum, c) => sum + c.width, 0);
   const head = frame(
@@ -82,7 +91,6 @@ export function tableRows(
   );
   const body = rows.flatMap((row, r) => {
     const tinted = options.hover === r ? { fill: hoverTint(theme) } : {};
-    const picked = options.selected?.includes(r) ? { fill: theme.color('surface-raised') } : {};
     return [
       frame(
         `row-${r}`,
@@ -95,10 +103,11 @@ export function tableRows(
           width,
           layout: flex('row', px(0), [px(0), px(0), px(0), px(0)], { align: 'center' }),
           ...tinted,
-          ...picked,
         },
       ),
-      rule(theme, `rule-${r}`, 'line'),
+      ...(r < rows.length - 1 || options.lastRule !== false
+        ? [rule(theme, `rule-${r}`, 'line')]
+        : []),
     ];
   });
   return [head, rule(theme, 'head-rule', 'text'), ...body];

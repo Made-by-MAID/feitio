@@ -16,15 +16,10 @@ function reworded(theme: Theme, design: FrameNode, word: string): FrameNode {
   };
 }
 
-/** Feitio's small default Button with its own word. */
-export function smallButton(
-  theme: Theme,
-  check: Icon,
-  word: string,
-  variant = 'default',
-): FrameNode {
+/** Feitio's default Button, small unless said, with its own word. */
+export function smallButton(theme: Theme, check: Icon, word: string, size = 'small'): FrameNode {
   const button = buttonSet(theme, check).variants.find(
-    (v) => v.props.join() === `${variant},small,no,default`,
+    (v) => v.props.join() === `default,${size},no,default`,
   )?.design as FrameNode;
   return reworded(theme, button, word);
 }
