@@ -3,8 +3,11 @@ import { anchorComponent } from './anchor.ts';
 import { backToTopComponent } from './back-to-top.ts';
 import { breadcrumbsComponent } from './breadcrumbs.ts';
 import { detailsComponent } from './details.ts';
+import { footerComponent } from './footer.ts';
+import { headerComponent } from './header.ts';
 import { navComponent } from './nav.ts';
 import { scrollFadeComponent } from './scroll-fade.ts';
+import { searchComponent } from './search.ts';
 import { tabListComponent } from './tab-list.ts';
 import { treeComponent } from './tree.ts';
 
@@ -18,4 +21,7 @@ export const definitions: readonly ComponentDefinition[] = [
   scrollFadeComponent,
   navComponent,
   treeComponent,
+  headerComponent,
+  footerComponent,
+  searchComponent,
 ];
