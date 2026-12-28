@@ -11,7 +11,7 @@ import {
   chPerPx,
   inputBox,
   styleAttr,
-} from './input-box.ts';
+} from './typed-box.ts';
 
 /** The widths a TextInput is meant for, in characters; full is the whole line (320px here). */
 export const inputWidths = ['full', '2', '4', '10', '20', '40'] as const;

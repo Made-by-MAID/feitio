@@ -1,6 +1,8 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { compareLibraries } from './flows/compare-libraries.ts';
+import { docImages } from './flows/doc-images.ts';
+import { renderCovers } from './flows/render-covers.ts';
 import { syncLibraries } from './flows/sync-libraries.ts';
 import { createHttpRpc } from './modules/rpc/actions/create-http-rpc.ts';
 
@@ -22,17 +24,39 @@ const [command, ...only] = process.argv.slice(2);
 const log = (line: string) => console.log(line);
 
 if (command === 'sync') {
-  const ids = await syncLibraries({ rpc, ...config, only, log });
+  const images = {
+    rpc,
+    chrome: config.chrome,
+    feitioCore: config.feitioCore,
+    docsStyles: join(repo, 'apps', 'docs', 'src', 'styles'),
+    out: join(process.cwd(), 'out', 'doc-images'),
+  };
+  const ids = await syncLibraries({
+    rpc,
+    ...config,
+    only,
+    log,
+    docImages: (fileId, doc) => docImages(images, fileId, doc),
+  });
   for (const [slug, id] of ids) {
     if (only.length === 0 || only.includes(slug))
       console.log(
         `${slug}: ${config.publicUrl}/#/workspace?team-id=${config.teamId}&file-id=${id}`,
       );
   }
+} else if (command === 'covers') {
+  await syncLibraries({ rpc, ...config, only, log, coversOnly: true });
+  const files = await renderCovers({
+    rpc,
+    ...config,
+    only,
+    out: process.env.OUT ?? join(process.cwd(), 'out', 'covers'),
+  });
+  console.log(files.join('\n'));
 } else if (command === 'compare') {
   const pages = await compareLibraries({ rpc, ...config, only, log });
   console.log(pages.join('\n'));
 } else {
-  console.error('usage: bun src/main.ts sync [file-slug...] | compare [file-slug...]');
+  console.error('usage: bun src/main.ts sync | covers | compare [file-slug...]');
   process.exit(1);
 }

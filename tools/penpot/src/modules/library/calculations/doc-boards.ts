@@ -9,6 +9,8 @@ export type DemoImage = {
   readonly width: number;
   readonly height: number;
   readonly mtype: string;
+  /** Its size on the docs page, in CSS px (the picture itself is drawn at twice that). */
+  readonly shown: { readonly width: number; readonly height: number };
 };
 
 /** Where each numbered part of an anatomy demo sits on its picture, in the picture's px. */
@@ -64,16 +66,17 @@ function bullets(theme: Theme, lines: readonly string[]): DesignNode[] {
 }
 
 function image(key: string, picture: DemoImage, max: number): DesignNode {
-  const scale = Math.min(1, max / picture.width);
+  const scale = Math.min(1, max / picture.shown.width);
+  const { id, width, height, mtype } = picture;
   return {
     kind: 'image',
     key,
     name: key,
     h: 'fix',
     v: 'fix',
-    width: picture.width * scale,
-    height: picture.height * scale,
-    image: picture,
+    width: picture.shown.width * scale,
+    height: picture.shown.height * scale,
+    image: { id, width, height, mtype },
   };
 }
 
@@ -112,7 +115,7 @@ function anatomy(
   );
   const shown: DesignNode[] = [];
   if (picture) {
-    const scale = Math.min(1, (width - 48) / picture.width);
+    const scale = Math.min(1, (width - 48) / picture.shown.width);
     const pic = image('picture', picture, width - 48);
     const marks = picture.parts.map((box, i) =>
       badge(theme, `mark-${i + 1}`, i + 1, {

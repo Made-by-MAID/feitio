@@ -12,7 +12,8 @@ import type { Theme } from '../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../modules/feitio/data/component-set.ts';
 import { createFontkitMeasurer } from '../modules/fonts/actions/create-fontkit-measurer.ts';
 import { ensureTeamFonts } from '../modules/fonts/actions/ensure-team-fonts.ts';
-import { latinFontFaces } from '../modules/fonts/calculations/latin-font-faces.ts';
+import { bundledFontFaces } from '../modules/fonts/calculations/bundled-font-faces.ts';
+import { clearFrameThumbnails } from '../modules/library/actions/clear-frame-thumbnails.ts';
 import { findOrCreateFile } from '../modules/library/actions/find-or-create-file.ts';
 import { componentKey, componentPage } from '../modules/library/calculations/component-page.ts';
 import { cover, type Hero } from '../modules/library/calculations/cover.ts';
@@ -38,6 +39,8 @@ export type SyncOptions = {
   /** The slugs of the files to sync; all when empty. */
   readonly only: readonly string[];
   readonly log: (line: string) => void;
+  /** Only the covers: the other pages are left as they are. */
+  readonly coversOnly?: boolean;
   /** Pictures of the docs' demos for a component page, uploaded to the file (none when absent). */
   readonly docImages?: (fileId: string, doc: ComponentDoc) => Promise<DocImages>;
 };
@@ -45,14 +48,10 @@ export type SyncOptions = {
 /** Everything the files share: the tokens, the theme, the fonts, the measure, the icons and the docs. */
 async function prepare(options: SyncOptions) {
   const { library, resolvedBySet, kit } = await loadKit(options.feitioCore);
-  const faces = latinFontFaces(await Bun.file(join(options.feitioCore, 'css', 'fonts.css')).text());
-  const fontIds = await ensureTeamFonts(
-    options.rpc,
-    options.teamId,
-    join(options.feitioCore, 'fonts'),
-    faces,
-  );
-  const measurer = createFontkitMeasurer(join(options.feitioCore, 'fonts'), faces);
+  const fontsDir = join(import.meta.dir, '..', '..', 'fonts');
+  const faces = bundledFontFaces([...new Bun.Glob('*.woff2').scanSync(fontsDir)]);
+  const fontIds = await ensureTeamFonts(options.rpc, options.teamId, fontsDir, faces);
+  const measurer = createFontkitMeasurer(fontsDir, faces);
   function measure(text: string, style: TextStyle): number {
     const face = {
       family: style.family,
@@ -64,25 +63,79 @@ async function prepare(options: SyncOptions) {
   const docs = new Map(
     (await loadDrafts(options.docsContent)).map((d) => [d.name, componentDoc(d, 'en')]),
   );
-  return { library, resolvedBySet, theme: kit.theme, fontIds, measure, kit, docs };
+  function metrics(style: TextStyle) {
+    return measurer.metrics({
+      family: style.family,
+      weight: style.weight,
+      style: style.italic ? 'italic' : 'normal',
+    });
+  }
+  return { library, resolvedBySet, theme: kit.theme, fontIds, measure, metrics, kit, docs };
 }
 
-/** The cover's hero: the first variant of up to five of the file's sets, enlarged, laid down the colour field. */
-function heroes(sets: readonly ComponentSet[], measure: Measure): Hero[] {
-  const picked = sets.slice(0, 5);
-  let y = 110;
-  return picked.flatMap((set, i) => {
-    const variant = set.variants[0];
+const coverIcons = [
+  'palette',
+  'edit',
+  'calendar',
+  'idea',
+  'chat',
+  'check',
+  'bell',
+  'image',
+  'home',
+];
+
+/** Foundations' hero: a few of the hand-drawn icons, very large, in a loose grid. */
+function iconHeroes(set: ComponentSet): Hero[] {
+  return coverIcons.flatMap((name, i) => {
+    const variant = set.variants.find((v) => v.props[0] === name);
     if (!variant) return [];
-    const scale = i === 0 ? 3 : 2.4;
+    const design = {
+      ...scaleDesign(variant.design, 9),
+      key: `hero-${i + 1}`,
+      instanceOf: componentKey(set, variant.props),
+    } as DesignNode;
+    return [
+      {
+        design,
+        at: {
+          x: 70 + (i % 3) * 250 + (Math.floor(i / 3) % 2) * 50,
+          y: 110 + Math.floor(i / 3) * 280,
+        },
+      },
+    ];
+  });
+}
+
+/** How wide each hero piece is drawn on the cover's field, and where its left edge sits. */
+const heroSlots = [
+  { width: 900, x: 60 },
+  { width: 560, x: 200 },
+  { width: 640, x: 40 },
+  { width: 480, x: 300 },
+  { width: 600, x: 120 },
+];
+
+/**
+ * The cover's hero: the first variant of up to five of the file's sets, enlarged to fill the colour
+ * field (the first one wider than the field, cropped by its edge), staggered down it.
+ */
+function heroes(sets: readonly ComponentSet[], measure: Measure): Hero[] {
+  if (sets.length === 1 && sets[0]?.key === 'icon') return iconHeroes(sets[0]);
+  let y = 90;
+  return sets.slice(0, heroSlots.length).flatMap((set, i) => {
+    const variant = set.variants[0];
+    const slot = heroSlots[i];
+    if (!variant || !slot) return [];
+    const natural = layOut(variant.design, { x: 0, y: 0 }, measure).box;
+    const scale = Math.min(4, Math.max(1.6, slot.width / natural.w));
     const design = {
       ...scaleDesign(variant.design, scale),
       key: `hero-${i + 1}`,
       instanceOf: componentKey(set, variant.props),
     } as DesignNode;
-    const h = layOut(design, { x: 0, y: 0 }, measure).box.h;
-    const hero = { design, at: { x: 110 + (i % 2) * 140, y } };
-    y += h + 70;
+    const hero = { design, at: { x: slot.x, y } };
+    y += natural.h * scale + 56;
     return [hero];
   });
 }
@@ -95,7 +148,7 @@ function coverPage(
   ctx: ShapeContext,
   id: string,
 ): PagePlan {
-  const laid = layOut(cover(theme, file, heroes(sets, measure)), { x: 0, y: 0 }, measure);
+  const laid = layOut(cover(theme, file, heroes(sets, measure), measure), { x: 0, y: 0 }, measure);
   return {
     id,
     name: 'Cover',
@@ -139,9 +192,11 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
   for (const file of selected) {
     const fileId = fileIds.get(file.slug) as string;
     const id = (name: string) => uuidFromName(`feitio-penpot:${fileId}:${name}`);
+    const fid = (name: string) => uuidFromName(`feitio-penpot:${foundationsId}:${name}`);
     const ctx: ShapeContext = {
       fileId,
       fontIds: shared.fontIds,
+      text: { measure, metrics: shared.metrics },
       shapeId: (path) => uuidFromName(`feitio-penpot:${fileId}:shape:${path.join('/')}`),
       shapeIdIn: (other, path) => uuidFromName(`feitio-penpot:${other}:shape:${path.join('/')}`),
       component: (key) => {
@@ -159,20 +214,11 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
       defs.filter((d) => d.definition.name === name),
     );
     const allSets = ordered.flatMap((d) => d.sets);
-    const pages: PagePlan[] = [
-      coverPage(
-        theme,
-        file,
-        file.slug === 'foundations' ? [] : allSets,
-        measure,
-        ctx,
-        id('page:cover'),
-      ),
-    ];
-    if (file.slug === 'foundations')
+    const pages: PagePlan[] = [coverPage(theme, file, allSets, measure, ctx, id('page:cover'))];
+    if (file.slug === 'foundations' && !options.coversOnly)
       pages.push(...foundationPages(library.sets, theme, measure, ctx, (k) => id(`page:${k}`)));
     const components: ComponentRecord[] = [];
-    for (const { definition, sets } of ordered) {
+    for (const { definition, sets } of options.coversOnly ? [] : ordered) {
       const doc = shared.docs.get(definition.name);
       const images = doc && options.docImages ? await options.docImages(fileId, doc) : undefined;
       const notes = doc ? docBoards(theme, doc, images) : [];
@@ -203,38 +249,38 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
     const plan: LibraryPlan = {
       pages,
       components,
-      tokenSets: isFoundations
-        ? library.sets.map((set) => ({
-            id: id(`token-set:${set.name}`),
-            name: set.name,
-            tokens: set.tokens.map((t) => ({
-              id: id(`token:${set.name}:${t.name}`),
+      tokenSets:
+        isFoundations && !options.coversOnly
+          ? library.sets.map((set) => ({
+              id: id(`token-set:${set.name}`),
+              name: set.name,
+              tokens: set.tokens.map((t) => ({
+                id: id(`token:${set.name}:${t.name}`),
+                name: t.name,
+                type: t.type,
+                value: t.value,
+                description: t.description,
+              })),
+            }))
+          : [],
+      tokenThemes:
+        isFoundations && !options.coversOnly
+          ? library.themes.map((t) => ({
+              id: id(`token-theme:${t.group}/${t.name}`),
+              group: t.group,
               name: t.name,
-              type: t.type,
-              value: t.value,
-              description: t.description,
-            })),
-          }))
-        : [],
-      tokenThemes: isFoundations
-        ? library.themes.map((t) => ({
-            id: id(`token-theme:${t.group}/${t.name}`),
-            group: t.group,
-            name: t.name,
-            sets: t.sets,
-          }))
-        : [],
-      ...(isFoundations
-        ? {
-            activeTheme: {
-              themeIds: [id(`token-theme:${library.themes[0]?.group}/${library.themes[0]?.name}`)],
-              setIds: (library.themes[0]?.sets ?? []).map((name) => id(`token-set:${name}`)),
-            },
-          }
-        : { tokensSource: { fileId, libraryId: foundationsId } }),
-      typographies: isFoundations ? assets.typographies : [],
-      colors: isFoundations ? assets.colors : [],
-      assetPath: 'Feitio',
+              sets: t.sets,
+            }))
+          : [],
+      // A file that takes Foundations' tokens also takes its active theme (Penpot copies it so).
+      activeTheme: {
+        themeIds: [fid(`token-theme:${library.themes[0]?.group}/${library.themes[0]?.name}`)],
+        setIds: (library.themes[0]?.sets ?? []).map((name) => fid(`token-set:${name}`)),
+      },
+      ...(isFoundations ? {} : { tokensSource: { fileId, libraryId: foundationsId } }),
+      typographies: isFoundations && !options.coversOnly ? assets.typographies : [],
+      colors: isFoundations && !options.coversOnly ? assets.colors : [],
+      assetPath: options.coversOnly ? '\u0000' : 'Feitio',
     };
     if (!isFoundations) {
       const used = (await rpc.call<Json[]>('get-file-libraries', { fileId })).map((l) =>
@@ -252,6 +298,11 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
       vern: current.vern,
       changes,
     });
+    await clearFrameThumbnails(
+      rpc,
+      fileId,
+      plan.pages.map((p) => p.id),
+    );
     const after = summarizeFile(await rpc.call<Json>('get-file', { id: fileId }), tokenIds);
     const missing = plan.pages.filter(
       (p) => after.pages.find((a) => a.id === p.id)?.objects !== p.shapes.length + 1,

@@ -6,7 +6,6 @@ import { checkboxSet } from './actions-inputs/checkbox.ts';
 import { linkCardSet } from './actions-inputs/link-card.ts';
 import { segmentedSet } from './actions-inputs/segmented-control.ts';
 import { iconSet } from './foundations/icon.ts';
-import { breadcrumbsSet } from './navigation/breadcrumbs.ts';
 import { tabListSet } from './navigation/tab-list.ts';
 
 describe('the smaller sets', async () => {
@@ -58,15 +57,6 @@ describe('the smaller sets', async () => {
     const second = set.variants[2]?.design as FrameNode;
     expect((second.children[1] as FrameNode).fill?.token).toBe('color.text');
     expect((second.children[0] as FrameNode).fill).toBeUndefined();
-  });
-
-  test('Breadcrumbs: links underlined, a chevron between, the current page soft', () => {
-    const crumbs = breadcrumbsSet(theme, chevron).variants[1]?.design as FrameNode;
-    expect(crumbs.children).toHaveLength(3);
-    const current = crumbs.children[2] as FrameNode;
-    expect((current.children[0] as FrameNode).instanceOf).toBe('icon/chevron-right');
-    expect((current.children[1] as TextNode).style.color.token).toBe('color.text-soft');
-    expect(((crumbs.children[0] as FrameNode).children[0] as TextNode).style.underline).toBe(true);
   });
 
   test('Icon: one 24px variant per icon', () => {

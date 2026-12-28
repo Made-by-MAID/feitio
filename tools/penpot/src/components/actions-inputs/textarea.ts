@@ -10,7 +10,7 @@ import {
   boxStates,
   inputBox,
   styleAttr,
-} from './input-box.ts';
+} from './typed-box.ts';
 
 const rows = 3;
 const sample = 'Bring the documents and confirm the time with the office.';

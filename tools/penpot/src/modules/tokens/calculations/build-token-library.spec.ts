@@ -41,4 +41,19 @@ describe('buildTokenLibrary', () => {
       { group: 'casa', name: 'night', sets: ['base', 'casa/night'] },
     ]);
   });
+
+  test("Feitio's own typography tokens win over the toolkit's of the same name", () => {
+    const withType = {
+      ...base,
+      typography: {
+        $type: 'typography',
+        body: { $value: { fontFamily: '{font.ui}', fontSize: '1rem', fontWeight: 500 } },
+      },
+    };
+    const lib = buildTokenLibrary({ base: withType, themes: [], baseCss });
+    const bodies = lib.sets[0]?.tokens.filter((t) => t.name === 'typography.body') ?? [];
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]?.value).toMatchObject({ fontFamily: ['{font.ui}'] });
+    expect(lib.sets[0]?.tokens.map((t) => t.name)).toContain('typography.tag');
+  });
 });

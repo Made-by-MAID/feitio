@@ -57,8 +57,10 @@ describe('referenceMarkup', () => {
     expect(referenceMarkup('segmented-control', ['2', 'default'])).toContain(
       'aria-pressed="true">Week',
     );
-    expect(referenceMarkup('breadcrumbs', ['3'])).toContain('Projects</a>');
-    expect(referenceMarkup('breadcrumbs', ['2'])).toContain('aria-current="page">Projects');
+    expect(referenceMarkup('breadcrumbs', ['3', 'default'])).toContain('Projects</a>');
+    expect(referenceMarkup('breadcrumbs', ['2', 'default'])).toContain(
+      'aria-current="page">Projects',
+    );
     expect(referenceMarkup('icon', ['info'])).toContain('#feitio-info');
   });
 

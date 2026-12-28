@@ -3,6 +3,7 @@ import type { FrameNode, TextNode } from '../../modules/design/data/node.ts';
 import { flex, frame, px, text } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
+import { inputWidth } from './text-input.ts';
 import {
   boxInk,
   boxStateAttrs,
@@ -10,8 +11,7 @@ import {
   boxStates,
   inputBox,
   styleAttr,
-} from './input-box.ts';
-import { inputWidth } from './text-input.ts';
+} from './typed-box.ts';
 
 /** The number with no unit, with one before it (money) and one after it (a share). */
 const units: Record<string, { prefix?: string; suffix?: string; value: string; width: string }> = {

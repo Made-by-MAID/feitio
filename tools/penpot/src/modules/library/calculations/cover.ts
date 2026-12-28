@@ -1,5 +1,6 @@
 import type { LibraryFile } from '../../catalog/data/library-files.ts';
-import type { DesignNode, FrameNode } from '../../design/data/node.ts';
+import type { Measure } from '../../design/calculations/lay-out.ts';
+import type { DesignNode, FrameNode, TextStyle } from '../../design/data/node.ts';
 import { corners, flex, frame, line, px, text } from '../../feitio/calculations/build.ts';
 import type { Theme } from '../../feitio/calculations/make-theme.ts';
 
@@ -9,38 +10,74 @@ export type Hero = {
   readonly at: { readonly x: number; readonly y: number };
 };
 
+/** The largest size, up to `max`, at which every line of the name fits `width`. */
+function fitting(
+  lines: readonly string[],
+  style: TextStyle,
+  width: number,
+  max: number,
+  measure: Measure,
+): number {
+  const at = (size: number) =>
+    Math.max(...lines.map((l) => measure(l, { ...style, size, letterSpacing: -0.02 * size })));
+  let size = max;
+  while (size > 60 && at(size) > width) size -= 4;
+  return size;
+}
+
 /**
- * A file's cover, 1920×1080 and the file's thumbnail: warm paper with the name in big ink on the left,
- * the file's colour as a field of hand-cut paper on the right, and real pieces of the file laid on it,
- * enlarged and cropped by the edge. Made to read at the size of a dashboard thumbnail.
+ * A file's cover, 1920×1080 and the file's thumbnail: warm paper, the name in big ink on the left, and on
+ * the right a sheet of the file's colour, hand-cut and lifted on its hard ink shadow, with real pieces of
+ * the file laid on it, enlarged and cropped by its edge. Made to read at the size of a dashboard thumbnail.
  */
-export function cover(theme: Theme, file: LibraryFile, heroes: readonly Hero[]): FrameNode {
-  const short = file.name.replace(/^Feitio · /, '');
-  const big = {
-    ...theme.text('h1', 'text'),
-    size: short.length > 14 ? 132 : 168,
-    lineHeight: 0.98,
-    letterSpacing: -3,
-    typography: undefined,
-  };
+export function cover(
+  theme: Theme,
+  file: LibraryFile,
+  heroes: readonly Hero[],
+  measure: Measure,
+): FrameNode {
+  const lines = file.name
+    .replace(/^Feitio · /, '')
+    .split(' & ')
+    .map((l, i, all) => (i < all.length - 1 ? `${l} &` : l));
+  const base = { ...theme.text('h1', 'text'), lineHeight: 1, typography: undefined };
+  const size = fitting(lines, base, 760, 190, measure);
+  const name = { ...base, size, letterSpacing: -0.02 * size };
+  const scale = (r: { value: number }) => px(r.value * 6);
   const words = frame(
     'words',
     'words',
     [
-      text('brand', 'Feitio', {
-        ...theme.text('h2', 'text-soft'),
-        size: 56,
-        typography: undefined,
-      }),
-      text('name', short.replace(' & ', ' &\n'), big),
+      frame(
+        'brand',
+        'brand',
+        [
+          frame('chip', 'chip', [], {
+            h: 'fix',
+            v: 'fix',
+            width: 44,
+            height: 44,
+            fill: theme.color(file.colour),
+            stroke: line(theme, theme.color('text')),
+            radius: corners(theme),
+          }),
+          text('feitio', 'Feitio', {
+            ...theme.text('h2', 'text'),
+            size: 56,
+            typography: undefined,
+          }),
+        ],
+        { layout: flex('row', px(20), [px(0), px(0), px(0), px(0)], { align: 'center' }) },
+      ),
+      text('name', lines.join('\n'), name),
       text(
         'tagline',
         file.tagline,
-        { ...theme.text('body', 'text-soft'), size: 36, lineHeight: 1.3, typography: undefined },
-        { h: 'fix', width: 680 },
+        { ...theme.text('body', 'text-soft'), size: 38, lineHeight: 1.3, typography: undefined },
+        { h: 'fix', width: 700 },
       ),
     ],
-    { layout: flex('column', px(28), [px(0), px(0), px(0), px(0)]), at: { x: 120, y: 150 } },
+    { layout: flex('column', px(40), [px(0), px(0), px(0), px(0)]), at: { x: 110, y: 120 } },
   );
   const field = frame(
     'field',
@@ -49,22 +86,25 @@ export function cover(theme: Theme, file: LibraryFile, heroes: readonly Hero[]):
     {
       h: 'fix',
       v: 'fix',
-      width: 1000,
-      height: 1180,
-      at: { x: 900, y: -50 },
+      width: 830,
+      height: 920,
+      at: { x: 990, y: 70 },
       fill: theme.color(file.colour),
-      stroke: line(theme, theme.color('text')),
-      radius: corners(theme)?.map((r) => px(r.value * 8)) as FrameNode['radius'],
+      stroke: { ...line(theme, theme.color('text')), width: px(4) },
+      radius: corners(theme)?.map(scale) as FrameNode['radius'],
+      shadows: [{ value: { ...theme.shadow('lift').value, x: 26, y: 30 } }],
       clip: true,
     },
   );
   const foot = text(
     'foot',
-    'Penpot library · tokens from Feitio · Foundations',
+    'A Penpot library of Feitio · its tokens live in Feitio · Foundations',
     { ...theme.text('ui-small-bold', 'text-soft'), size: 26, typography: undefined },
-    { at: { x: 120, y: 980 } },
+    {
+      at: { x: 110, y: 966 },
+    },
   );
-  return frame('cover', `${file.name} — cover`, [field, words, foot], {
+  return frame('cover', `${file.name} — cover`, [words, foot, field], {
     h: 'fix',
     v: 'fix',
     width: 1920,

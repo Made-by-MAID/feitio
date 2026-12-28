@@ -26,7 +26,7 @@ export async function renderPenpotObjects(options: {
   try {
     const context = await browser.newContext({
       deviceScaleFactor: options.scale,
-      viewport: { width: 1600, height: 1200 },
+      viewport: { width: 2000, height: 1400 },
     });
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url());

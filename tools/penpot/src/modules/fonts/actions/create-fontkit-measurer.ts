@@ -18,6 +18,10 @@ export function createFontkitMeasurer(fontsDir: string, faces: readonly FontFace
   }
 
   return {
+    metrics(key) {
+      const f = font(key);
+      return { ascent: f.ascent / f.unitsPerEm, descent: -f.descent / f.unitsPerEm };
+    },
     width(text, key, size, letterSpacing) {
       const f = font(key);
       const run = f.layout(text);

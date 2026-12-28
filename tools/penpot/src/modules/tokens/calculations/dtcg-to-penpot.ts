@@ -50,6 +50,21 @@ function shadow(value: unknown): PenpotToken['value'] {
 }
 
 /**
+ * A typography as Penpot keeps it: the families as a list, sizes with their unit. Without a line height
+ * the text keeps its font's own line (CSS normal): 1.2 for Alegreya Sans, the face Feitio sets UI in.
+ */
+function typography(value: unknown): PenpotToken['value'] {
+  const v = value as Record<string, unknown>;
+  return {
+    fontFamily: [String(v.fontFamily)],
+    fontSize: dimension(v.fontSize),
+    fontWeight: String(v.fontWeight),
+    lineHeight: v.lineHeight === undefined ? '1.2' : String(v.lineHeight),
+    ...(v.letterSpacing === undefined ? {} : { letterSpacing: dimension(v.letterSpacing) }),
+  };
+}
+
+/**
  * A Feitio token as a Penpot token, or undefined when Penpot has no type for it (durations, easings)
  * or the value is in a form Feitio does not use.
  */
@@ -72,6 +87,8 @@ export function dtcgToPenpot(token: DtcgToken): PenpotToken | undefined {
       return { ...base, type: 'number', value: String(token.value) };
     case 'shadow':
       return { ...base, type: 'shadow', value: shadow(token.value) };
+    case 'typography':
+      return { ...base, type: 'typography', value: typography(token.value) };
     default:
       return undefined;
   }

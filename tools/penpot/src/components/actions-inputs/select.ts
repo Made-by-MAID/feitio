@@ -7,7 +7,7 @@ import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
 import { focusStyle, iconMarkup } from '../../modules/render/calculations/markup.ts';
 import { focusRing } from './focus-ring.ts';
-import { inputBox } from './input-box.ts';
+import { inputBox } from './typed-box.ts';
 
 const options = ['São Paulo (UTC−3)', 'Lisbon (UTC+0)', 'New York (UTC−5)', 'Tokyo (UTC+9)'];
 const empty = 'Choose a time zone';

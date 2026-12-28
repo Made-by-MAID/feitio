@@ -10,7 +10,7 @@ props) read from Feitio's English docs.
 Not a published package: a tool for the people who design with Feitio in Penpot.
 
 ```sh
-bun run penpot:sync                    # every file; or: bun run --filter '@feitio/penpot' sync navigation
+bun run penpot:sync                    # every file; or: bun run --filter feitio-penpot sync navigation
 bun run penpot:compare                 # Penpot's drawing beside Feitio's CSS, per file (OUT=dir)
 ```
 
@@ -22,6 +22,13 @@ bun run penpot:compare                 # Penpot's drawing beside Feitio's CSS, p
   request that is not to it.
 - Google Chrome for `compare` (`CHROME`).
 - Team, project and public URL: `PENPOT_TEAM_ID`, `PENPOT_PROJECT_ID`, `PENPOT_PUBLIC_URL` (see `src/main.ts`).
+
+## Fonts
+
+`fonts/` holds Alegreya and Alegreya Sans complete (Latin Extended, Greek, Cyrillic, Vietnamese), in the
+weights Feitio uses, from the Google Fonts repository (SIL Open Font License 1.1, `fonts/OFL-*.txt`).
+They have the same metrics and kerning as the Latin subsets Feitio serves; Penpot takes one file per
+weight and style, so the sync uploads these as team fonts (and replaces an older upload of a face).
 
 ## How it is built
 

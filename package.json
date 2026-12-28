@@ -26,8 +26,8 @@
     "test:docs": "FEITIO_PARITY=1 bun run docs:build && bun apps/docs/tests/run.ts && bun apps/docs/tests/lighthouse.ts && bun run test:parity",
     "test:parity": "bun packages/react/parity/run.tsx && bun packages/react/parity/browser.tsx",
     "release": "bun run --filter '@feitio/*' build && bun scripts/release.ts",
-    "penpot:sync": "bun run --filter '@feitio/penpot' sync",
-    "penpot:compare": "bun run --filter '@feitio/penpot' compare"
+    "penpot:sync": "bun run --filter feitio-penpot sync",
+    "penpot:compare": "bun run --filter feitio-penpot compare"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",

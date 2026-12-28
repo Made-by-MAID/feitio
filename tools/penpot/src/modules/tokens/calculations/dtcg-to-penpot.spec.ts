@@ -97,4 +97,27 @@ describe('dtcgToPenpot', () => {
       dtcgToPenpot(token('color.odd', 'color', { colorSpace: 'srgb', components: [1, 1, 1] })),
     ).toBeUndefined();
   });
+
+  test('a typography: families as a list, the line of the font when it has none', () => {
+    const value = {
+      fontFamily: '{font.ui}',
+      fontSize: '{font-size.small}',
+      fontWeight: '{font-weight.bold}',
+    };
+    expect(dtcgToPenpot(token('typography.label', 'typography', value))?.value).toEqual({
+      fontFamily: ['{font.ui}'],
+      fontSize: '{font-size.small}',
+      fontWeight: '{font-weight.bold}',
+      lineHeight: '1.2',
+    });
+    const spaced = {
+      ...value,
+      lineHeight: '{line-height.heading}',
+      letterSpacing: { value: -0.055, unit: 'rem' },
+    };
+    expect(dtcgToPenpot(token('typography.h1', 'typography', spaced))?.value).toMatchObject({
+      lineHeight: '{line-height.heading}',
+      letterSpacing: '-0.055rem',
+    });
+  });
 });

@@ -6,7 +6,7 @@ import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
 import { focusStyle } from '../../modules/render/calculations/markup.ts';
 import { buttonDesign } from './button.ts';
-import { inputBox } from './input-box.ts';
+import { inputBox } from './typed-box.ts';
 
 /** Alegreya Sans' ascent and descent per px of font size: where its baseline sits in a line box. */
 const ascent = 0.9;
