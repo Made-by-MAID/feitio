@@ -68,7 +68,14 @@ function wayBack(theme: Theme, icons: ReadonlyMap<string, Icon>, kind: Kind): De
     ];
   }
   return [
-    { ...find(breadcrumbsSet(theme, icons.get('chevron-right') as Icon), '3'), key: 'trail' },
+    {
+      ...find(
+        breadcrumbsSet(theme, icons.get('chevron-right') as Icon, icons.get('arrow-left') as Icon),
+        '3',
+        'default',
+      ),
+      key: 'trail',
+    },
   ];
 }
 
