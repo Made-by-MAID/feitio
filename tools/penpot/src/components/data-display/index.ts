@@ -1,6 +1,10 @@
 import type { ComponentDefinition } from '../../modules/catalog/data/component-definition.ts';
 import { avatarComponent } from './avatar.ts';
+import { paginationComponent } from './pagination.ts';
 import { statusDotComponent } from './status-dot.ts';
+import { stepperComponent } from './stepper.ts';
+import { summaryListComponent } from './summary-list.ts';
+import { taskListComponent } from './task-list.ts';
 import { thumbnailComponent } from './thumbnail.ts';
 import { timestampComponent } from './timestamp.ts';
 
@@ -10,4 +14,8 @@ export const definitions: readonly ComponentDefinition[] = [
   avatarComponent,
   timestampComponent,
   thumbnailComponent,
+  paginationComponent,
+  stepperComponent,
+  summaryListComponent,
+  taskListComponent,
 ];

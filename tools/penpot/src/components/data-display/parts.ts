@@ -65,3 +65,25 @@ export function focusRing(theme: Theme): Pick<FrameNode, 'halo' | 'shadows'> {
     ],
   };
 }
+
+/** A hairline across its list: a CSS border between rows, drawn as a 1px board of the line colour. */
+export function hairline(theme: Theme, key: string): FrameNode {
+  return {
+    kind: 'frame',
+    key,
+    name: 'hairline',
+    h: 'fill',
+    v: 'fix',
+    height: theme.num('border.width').value,
+    fill: theme.color('line'),
+    children: [],
+  };
+}
+
+/** Rows with a hairline above the first and below each, as the lists' borders draw them. */
+export function ruled(theme: Theme, rows: readonly FrameNode[]): FrameNode[] {
+  return [
+    hairline(theme, 'rule-0'),
+    ...rows.flatMap((row, i) => [row, hairline(theme, `rule-${i + 1}`)]),
+  ];
+}
