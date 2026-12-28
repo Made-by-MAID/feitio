@@ -1,5 +1,13 @@
 # @feitio/astro
 
+## 0.12.0
+
+### Patch Changes
+
+- Updated dependencies [9bdf8ba]
+  - @feitio/core@0.12.0
+  - @feitio/vanilla@0.12.0
+
 ## 0.11.0
 
 ### Minor Changes
