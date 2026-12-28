@@ -73,7 +73,7 @@ function box(theme: Theme, state: string, i: number): FrameNode {
 }
 
 function otp(theme: Theme, state: string): FrameNode {
-  const border = theme.num('border.width').value;
+  const _border = theme.num('border.width').value;
   return frame(
     'otp',
     'OtpField',

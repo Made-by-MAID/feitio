@@ -1,6 +1,5 @@
 import type { ComponentDefinition, Kit } from '../../modules/catalog/data/component-definition.ts';
 import type { FrameNode } from '../../modules/design/data/node.ts';
-import { flex, frame, px } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
