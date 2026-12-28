@@ -3,9 +3,12 @@ import type { FrameNode } from '../../modules/design/data/node.ts';
 import { flex, frame, px, text } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
+import { focusStyle } from '../../modules/render/calculations/markup.ts';
+import { focusRing } from './focus-ring.ts';
 
 /** Chrome's own checkbox, which Feitio keeps (accent-color: the ink): a 1.15rem box, white with a grey line, or inked with a white tick. */
-function box(theme: Theme, checked: boolean, disabled: boolean): FrameNode {
+export function box(theme: Theme, checked: boolean, state: string): FrameNode {
+  const disabled = state === 'disabled';
   const size = 18.4;
   const white = { value: { hex: '#ffffff', opacity: 1 } };
   const ink = theme.color('text');
@@ -47,16 +50,18 @@ function box(theme: Theme, checked: boolean, disabled: boolean): FrameNode {
       radius: [px(3), px(3), px(3), px(3)],
       // Chrome greys a disabled box out.
       ...(disabled ? { opacity: 0.4 } : {}),
+      ...(state === 'focus' ? focusRing(theme, false) : {}),
     },
   );
 }
 
-function checkbox(theme: Theme, checked: boolean, disabled: boolean): FrameNode {
+function checkbox(theme: Theme, checked: boolean, state: string): FrameNode {
+  const disabled = state === 'disabled';
   return frame(
     'checkbox',
     'Checkbox',
     [
-      box(theme, checked, disabled),
+      box(theme, checked, state),
       text('label', 'Notify me by email', theme.text('ui-body', disabled ? 'text-soft' : 'text')),
     ],
     {
@@ -66,12 +71,12 @@ function checkbox(theme: Theme, checked: boolean, disabled: boolean): FrameNode 
   );
 }
 
-/** Checkbox with its label: unchecked or checked, enabled or disabled. */
+/** Checkbox with its label: unchecked or checked; at rest, focused (the ring around the box) or disabled. */
 export function checkboxSet(theme: Theme): ComponentSet {
   const variants = ['no', 'yes'].flatMap((checked) =>
-    ['default', 'disabled'].map((state) => ({
+    ['default', 'focus', 'disabled'].map((state) => ({
       props: [checked, state],
-      design: checkbox(theme, checked === 'yes', state === 'disabled'),
+      design: checkbox(theme, checked === 'yes', state),
     })),
   );
   return {
@@ -86,7 +91,11 @@ export function checkboxSet(theme: Theme): ComponentSet {
 // The HTML Feitio renders for each variant, for the comparison with Feitio's CSS.
 
 function checkboxMarkup([checked, state]: readonly string[]): string {
-  const attrs = `${checked === 'yes' ? ' checked' : ''}${state === 'disabled' ? ' disabled' : ''}`;
+  const attrs = [
+    checked === 'yes' ? ' checked' : '',
+    state === 'disabled' ? ' disabled' : '',
+    state === 'focus' ? ` style="${focusStyle}"` : '',
+  ].join('');
   return `<label class="feitio-choice" data-ref><input type="checkbox"${attrs}>Notify me by email</label>`;
 }
 
