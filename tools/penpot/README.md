@@ -33,8 +33,9 @@ weight and style, so the sync uploads these as team fonts (and replaces an older
 ## How it is built
 
 - `modules/tokens`: Feitio's DTCG files mapped to Penpot token types (a dimension's type comes from its
-  group: `space.*` spacing, `radius.*` borderRadius...), OKLCH turned into sRGB, the control sizes of
-  `base.css` and the typography combinations added. Durations and easings have no Penpot type.
+  group: `space.*` spacing, `radius.*` borderRadius...), OKLCH turned into sRGB, Feitio's typography
+  tokens as Penpot typography tokens (one without a line height keeps the font's own line, CSS
+  `normal`), and the control sizes of `base.css` added. Durations and easings have no Penpot type.
 - `modules/design`: a small design tree (boards with flex layout, texts, paths, pictures) where each value
   carries the token it comes from, and a layout that places it the way Penpot's flex layout does
   (checked against Penpot's own: heights match, text widths within 1–2px, which Penpot heals on open).

@@ -1,3 +1,4 @@
+import { normalLineHeight } from '../../feitio/calculations/make-theme.ts';
 import type { Resolved } from '../../tokens/calculations/resolve-tokens.ts';
 import type { TokenSet } from '../../tokens/data/token.ts';
 
@@ -11,6 +12,7 @@ export function libraryAssets(
   fontIds: ReadonlyMap<string, string>,
   idOf: (name: string) => string,
   assetPath: string,
+  fontMetrics: (family: string) => { ascent: number; descent: number },
 ): { colors: Record<string, unknown>[]; typographies: Record<string, unknown>[] } {
   const colors = sets.flatMap((set) => {
     const resolved = resolvedBySet.get(set.name);
@@ -50,7 +52,7 @@ export function libraryAssets(
           fontSize: String(t.size),
           fontWeight: String(t.weight),
           fontStyle: 'normal',
-          lineHeight: String(t.lineHeight),
+          lineHeight: String(t.lineHeight ?? normalLineHeight(fontMetrics(t.family), t.size)),
           letterSpacing: String(t.letterSpacing),
           textTransform: 'none',
         },

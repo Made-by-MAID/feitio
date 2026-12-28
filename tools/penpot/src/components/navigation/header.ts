@@ -4,20 +4,15 @@ import { corners, flex, frame, line, px, text } from '../../modules/feitio/calcu
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import { focusStyle, iconMarkup } from '../../modules/render/calculations/markup.ts';
-import { button, clear, none, outlineRing, restyle, rule } from './parts.ts';
+import { button, clear, none, outlineRing, rule } from './parts.ts';
 
 const areas = ['Design', 'Development', 'Components', 'Resources'];
 
 /** The brand: the name in the heading size, bold, the line as tall as the font's own. */
 export function brand(theme: Theme, word: string): FrameNode {
-  return frame(
-    'brand',
-    'brand',
-    [text('name', word, restyle(theme.text('h3', 'text'), { lineHeight: 1.2 }))],
-    {
-      layout: flex('row', theme.num('space.2'), none(), { align: 'center' }),
-    },
-  );
+  return frame('brand', 'brand', [text('name', word, theme.text('ui-h3-bold', 'text'))], {
+    layout: flex('row', theme.num('space.2'), none(), { align: 'center' }),
+  });
 }
 
 /** A big area: bold small words, a line nobody sees at rest, placed paper with an ink line when current. */

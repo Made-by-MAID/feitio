@@ -22,7 +22,7 @@ const resolved = new Map<string, Resolved>([
 ]);
 
 describe('makeTheme', () => {
-  const theme = makeTheme(resolved);
+  const theme = makeTheme(resolved, () => ({ ascent: 0.9, descent: 0.3 }));
 
   test('values come bound to the token they were read from', () => {
     expect(theme.color('text')).toEqual({

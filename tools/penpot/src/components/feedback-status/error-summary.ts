@@ -53,8 +53,8 @@ function errorItem(theme: Theme, index: number, words: string): FrameNode {
 }
 
 function errorSummary(theme: Theme, close: Icon, state: string): FrameNode {
-  // The heading: h3's size, bold, at the "normal" line height (the CSS sets the font shorthand).
-  const heading = { ...theme.text('h3', 'error'), lineHeight: 1.2, typography: undefined };
+  // The heading: h3's size, bold, at the font's own line (Feitio's ui-h3-bold).
+  const heading = theme.text('ui-h3-bold', 'error');
   const inset = theme.num('space.4');
   return frame(
     'error-summary',

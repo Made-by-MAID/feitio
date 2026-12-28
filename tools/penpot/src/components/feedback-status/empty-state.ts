@@ -76,7 +76,7 @@ function emptyState(theme: Theme, art: string, size: string): FrameNode {
   const [title, sentence, next] = copy[art] ?? ['', '', undefined];
   const children: DesignNode[] = [
     ...(art === 'none' ? [] : [illustration(theme, art)]),
-    text('title', title, { ...theme.text('h3', 'text'), lineHeight: 1.2, typography: undefined }),
+    text('title', title, theme.text('ui-h3-bold', 'text')),
     text('text', sentence, theme.text('caption', 'text-soft')),
     ...(next ? [action(theme, next)] : []),
   ];

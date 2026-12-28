@@ -5,7 +5,8 @@ export type Typography = {
   readonly family: string;
   readonly size: number;
   readonly weight: number;
-  readonly lineHeight: number;
+  /** Absent: the font's own line (CSS normal). */
+  readonly lineHeight?: number;
   readonly letterSpacing: number;
 };
 
@@ -97,7 +98,7 @@ export function resolveTokens(
           family: family(v.fontFamily),
           size: num(v.fontSize),
           weight: num(v.fontWeight),
-          lineHeight: num(v.lineHeight),
+          ...(v.lineHeight === undefined ? {} : { lineHeight: num(v.lineHeight) }),
           letterSpacing: num(v.letterSpacing ?? '0'),
         },
       };

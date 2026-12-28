@@ -48,8 +48,9 @@ export type SyncOptions = {
 
 /** Everything the files share: the tokens, the theme, the fonts, the measure, the icons and the docs. */
 async function prepare(options: SyncOptions) {
-  const { library, resolvedBySet, kit } = await loadKit(options.feitioCore);
   const fontsDir = join(import.meta.dir, '..', '..', 'fonts');
+  const { library, resolvedBySet, kit, fontMetrics } = await loadKit(options.feitioCore, fontsDir);
+
   const faces = bundledFontFaces([...new Bun.Glob('*.woff2').scanSync(fontsDir)]);
   const fontIds = await ensureTeamFonts(options.rpc, options.teamId, fontsDir, faces);
   const measurer = createFontkitMeasurer(fontsDir, faces);
@@ -71,7 +72,17 @@ async function prepare(options: SyncOptions) {
       style: style.italic ? 'italic' : 'normal',
     });
   }
-  return { library, resolvedBySet, theme: kit.theme, fontIds, measure, metrics, kit, docs };
+  return {
+    library,
+    resolvedBySet,
+    theme: kit.theme,
+    fontIds,
+    measure,
+    metrics,
+    fontMetrics,
+    kit,
+    docs,
+  };
 }
 
 const coverIcons = [
@@ -277,7 +288,14 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
       set: (name: string) => id(`token-set:${name}`),
       theme: (group: string, name: string) => id(`token-theme:${group}/${name}`),
     };
-    const assets = libraryAssets(library.sets, shared.resolvedBySet, shared.fontIds, id, 'Feitio');
+    const assets = libraryAssets(
+      library.sets,
+      shared.resolvedBySet,
+      shared.fontIds,
+      id,
+      'Feitio',
+      shared.fontMetrics,
+    );
     const plan: LibraryPlan = {
       pages,
       components,

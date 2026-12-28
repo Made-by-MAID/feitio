@@ -31,9 +31,7 @@ function halfCorners(theme: Theme): FrameNode['radius'] {
 /** The row's words: the name, with the letters the filter matched on the warn surface. */
 function name(theme: Theme, row: Row): DesignNode {
   const style =
-    row.state === 'current'
-      ? restyle(theme.text('ui-small', 'text'), { weight: 800 })
-      : theme.text('ui-small', 'text');
+    row.state === 'current' ? theme.text('ui-small-heavy', 'text') : theme.text('ui-small', 'text');
   if (!row.mark || !row.name.includes(row.mark)) return text('name', row.name, style);
   const [before, after] = row.name.split(row.mark) as [string, string];
   const mark = frame('mark', 'mark', [text('letters', row.mark, style)], {

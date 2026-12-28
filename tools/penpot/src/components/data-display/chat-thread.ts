@@ -86,12 +86,8 @@ function bubble(
   const inline = theme.num('space.3');
   const block = theme.num('space.2');
   const head: DesignNode[] = [
-    // The who line is set with the font shorthand: its line is the face's own (1.2), the name heavy.
-    text(
-      'who',
-      message.who ?? '',
-      restyled(theme, 'ui-small-bold', 'text', { weight: theme.num('font-weight.heavy').value }),
-    ),
+    // The who line: small, heavy, at the face's own line (Feitio's ui-small-heavy).
+    text('who', message.who ?? '', theme.text('ui-small-heavy', 'text')),
     ...(message.time
       ? [text('time', ` · ${message.time}`, theme.text('ui-small', 'text-soft'))]
       : []),

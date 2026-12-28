@@ -43,7 +43,10 @@ const colours = (hex: string): TokenSet => ({
     t(`color.${n}`, 'color', hex),
   ),
 });
-const theme = makeTheme(resolveTokens([...base.tokens, ...colours('#111111').tokens], 16));
+const theme = makeTheme(resolveTokens([...base.tokens, ...colours('#111111').tokens], 16), () => ({
+  ascent: 0.9,
+  descent: 0.3,
+}));
 const ctx: ShapeContext = {
   fileId: 'f',
   fontIds: new Map([['Sans', 'custom-1']]),
