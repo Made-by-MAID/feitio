@@ -38,6 +38,8 @@ export type SyncOptions = {
   /** The slugs of the files to sync; all when empty. */
   readonly only: readonly string[];
   readonly log: (line: string) => void;
+  /** Only the covers: the other pages are left as they are. */
+  readonly coversOnly?: boolean;
   /** Pictures of the docs' demos for a component page, uploaded to the file (none when absent). */
   readonly docImages?: (fileId: string, doc: ComponentDoc) => Promise<DocImages>;
 };
@@ -67,22 +69,69 @@ async function prepare(options: SyncOptions) {
   return { library, resolvedBySet, theme: kit.theme, fontIds, measure, kit, docs };
 }
 
-/** The cover's hero: the first variant of up to five of the file's sets, enlarged, laid down the colour field. */
-function heroes(sets: readonly ComponentSet[], measure: Measure): Hero[] {
-  const picked = sets.slice(0, 5);
-  let y = 110;
-  return picked.flatMap((set, i) => {
-    const variant = set.variants[0];
+const coverIcons = [
+  'palette',
+  'edit',
+  'calendar',
+  'idea',
+  'chat',
+  'check',
+  'bell',
+  'image',
+  'home',
+];
+
+/** Foundations' hero: a few of the hand-drawn icons, very large, in a loose grid. */
+function iconHeroes(set: ComponentSet): Hero[] {
+  return coverIcons.flatMap((name, i) => {
+    const variant = set.variants.find((v) => v.props[0] === name);
     if (!variant) return [];
-    const scale = i === 0 ? 3 : 2.4;
+    const design = {
+      ...scaleDesign(variant.design, 9),
+      key: `hero-${i + 1}`,
+      instanceOf: componentKey(set, variant.props),
+    } as DesignNode;
+    return [
+      {
+        design,
+        at: {
+          x: 70 + (i % 3) * 250 + (Math.floor(i / 3) % 2) * 50,
+          y: 110 + Math.floor(i / 3) * 280,
+        },
+      },
+    ];
+  });
+}
+
+/** How wide each hero piece is drawn on the cover's field, and where its left edge sits. */
+const heroSlots = [
+  { width: 900, x: 60 },
+  { width: 560, x: 200 },
+  { width: 640, x: 40 },
+  { width: 480, x: 300 },
+  { width: 600, x: 120 },
+];
+
+/**
+ * The cover's hero: the first variant of up to five of the file's sets, enlarged to fill the colour
+ * field (the first one wider than the field, cropped by its edge), staggered down it.
+ */
+function heroes(sets: readonly ComponentSet[], measure: Measure): Hero[] {
+  if (sets.length === 1 && sets[0]?.key === 'icon') return iconHeroes(sets[0]);
+  let y = 90;
+  return sets.slice(0, heroSlots.length).flatMap((set, i) => {
+    const variant = set.variants[0];
+    const slot = heroSlots[i];
+    if (!variant || !slot) return [];
+    const natural = layOut(variant.design, { x: 0, y: 0 }, measure).box;
+    const scale = Math.min(4, Math.max(1.6, slot.width / natural.w));
     const design = {
       ...scaleDesign(variant.design, scale),
       key: `hero-${i + 1}`,
       instanceOf: componentKey(set, variant.props),
     } as DesignNode;
-    const h = layOut(design, { x: 0, y: 0 }, measure).box.h;
-    const hero = { design, at: { x: 110 + (i % 2) * 140, y } };
-    y += h + 70;
+    const hero = { design, at: { x: slot.x, y } };
+    y += natural.h * scale + 56;
     return [hero];
   });
 }
@@ -95,7 +144,7 @@ function coverPage(
   ctx: ShapeContext,
   id: string,
 ): PagePlan {
-  const laid = layOut(cover(theme, file, heroes(sets, measure)), { x: 0, y: 0 }, measure);
+  const laid = layOut(cover(theme, file, heroes(sets, measure), measure), { x: 0, y: 0 }, measure);
   return {
     id,
     name: 'Cover',
@@ -159,20 +208,11 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
       defs.filter((d) => d.definition.name === name),
     );
     const allSets = ordered.flatMap((d) => d.sets);
-    const pages: PagePlan[] = [
-      coverPage(
-        theme,
-        file,
-        file.slug === 'foundations' ? [] : allSets,
-        measure,
-        ctx,
-        id('page:cover'),
-      ),
-    ];
-    if (file.slug === 'foundations')
+    const pages: PagePlan[] = [coverPage(theme, file, allSets, measure, ctx, id('page:cover'))];
+    if (file.slug === 'foundations' && !options.coversOnly)
       pages.push(...foundationPages(library.sets, theme, measure, ctx, (k) => id(`page:${k}`)));
     const components: ComponentRecord[] = [];
-    for (const { definition, sets } of ordered) {
+    for (const { definition, sets } of options.coversOnly ? [] : ordered) {
       const doc = shared.docs.get(definition.name);
       const images = doc && options.docImages ? await options.docImages(fileId, doc) : undefined;
       const notes = doc ? docBoards(theme, doc, images) : [];
@@ -203,27 +243,29 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
     const plan: LibraryPlan = {
       pages,
       components,
-      tokenSets: isFoundations
-        ? library.sets.map((set) => ({
-            id: id(`token-set:${set.name}`),
-            name: set.name,
-            tokens: set.tokens.map((t) => ({
-              id: id(`token:${set.name}:${t.name}`),
+      tokenSets:
+        isFoundations && !options.coversOnly
+          ? library.sets.map((set) => ({
+              id: id(`token-set:${set.name}`),
+              name: set.name,
+              tokens: set.tokens.map((t) => ({
+                id: id(`token:${set.name}:${t.name}`),
+                name: t.name,
+                type: t.type,
+                value: t.value,
+                description: t.description,
+              })),
+            }))
+          : [],
+      tokenThemes:
+        isFoundations && !options.coversOnly
+          ? library.themes.map((t) => ({
+              id: id(`token-theme:${t.group}/${t.name}`),
+              group: t.group,
               name: t.name,
-              type: t.type,
-              value: t.value,
-              description: t.description,
-            })),
-          }))
-        : [],
-      tokenThemes: isFoundations
-        ? library.themes.map((t) => ({
-            id: id(`token-theme:${t.group}/${t.name}`),
-            group: t.group,
-            name: t.name,
-            sets: t.sets,
-          }))
-        : [],
+              sets: t.sets,
+            }))
+          : [],
       ...(isFoundations
         ? {
             activeTheme: {
@@ -232,9 +274,9 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
             },
           }
         : { tokensSource: { fileId, libraryId: foundationsId } }),
-      typographies: isFoundations ? assets.typographies : [],
-      colors: isFoundations ? assets.colors : [],
-      assetPath: 'Feitio',
+      typographies: isFoundations && !options.coversOnly ? assets.typographies : [],
+      colors: isFoundations && !options.coversOnly ? assets.colors : [],
+      assetPath: options.coversOnly ? '\u0000' : 'Feitio',
     };
     if (!isFoundations) {
       const used = (await rpc.call<Json[]>('get-file-libraries', { fileId })).map((l) =>
