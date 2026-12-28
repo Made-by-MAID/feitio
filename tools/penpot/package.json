@@ -1,0 +1,19 @@
+{
+  "name": "@feitio/penpot",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Builds Feitio as Penpot libraries: tokens, typographies, colours and components, through Penpot's RPC API.",
+  "scripts": {
+    "sync": "bun src/main.ts sync",
+    "compare": "bun src/main.ts compare"
+  },
+  "dependencies": {
+    "fontkit": "2.0.4",
+    "playwright-core": "1.65.0",
+    "svgpath": "2.8.0"
+  },
+  "devDependencies": {
+    "@types/fontkit": "2.0.9"
+  }
+}
