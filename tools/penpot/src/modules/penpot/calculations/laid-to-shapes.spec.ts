@@ -441,6 +441,12 @@ describe('laidToShapes', () => {
       { parentId: rootId, frameId: rootId, inLayout: false },
       measured,
     );
-    expect((shape?.positionData as { text: string }[])[0]?.text).toBe('Salvar');
+    expect(
+      (
+        (shape as unknown as { positionData: { text: string }[] }).positionData[0] as {
+          text: string;
+        }
+      ).text,
+    ).toBe('Salvar');
   });
 });
