@@ -49,9 +49,11 @@ function cell(
   const inline = padding.inline;
   const end = column.pad?.end ?? inline;
   const children: readonly DesignNode[] =
-    typeof content === 'string'
-      ? [text('value', content, cellText(theme, head ? 'text-soft' : 'text', head))]
-      : content;
+    content === ''
+      ? [] // A header with only hidden words (the actions', the boxes') takes no line.
+      : typeof content === 'string'
+        ? [text('value', content, cellText(theme, head ? 'text-soft' : 'text', head))]
+        : content;
   return frame(key, column.label || 'actions', [...children], {
     h: 'fix',
     width: column.width,

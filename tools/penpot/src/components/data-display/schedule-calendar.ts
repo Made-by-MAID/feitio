@@ -13,6 +13,8 @@ import { inherited, restyled, round } from './parts.ts';
 /** Wide enough that a weekend's name and date stay on one line, as they do in the CSS at this width. */
 const width = 1140;
 const today = '2026-12-23';
+/** A phone: under 40rem the days of the weeks stack. */
+const narrowWidth = 360;
 const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -163,7 +165,7 @@ function legend(theme: Theme): FrameNode {
   );
 }
 
-function tools(theme: Theme, icons: Icons, month: boolean): FrameNode {
+function tools(theme: Theme, icons: Icons, month: boolean, narrow: boolean): FrameNode {
   const range = text(
     'range',
     month ? 'December 2026' : 'Dec 20 – Jan 2',
@@ -175,7 +177,8 @@ function tools(theme: Theme, icons: Icons, month: boolean): FrameNode {
     [
       stepButton(theme, icons, 'Earlier', true),
       frame('range', 'range', [range], {
-        minW: 176,
+        // Under 40rem the range is as wide as its words.
+        minW: narrow ? 0 : 176,
         layout: flex('row', px(0), [px(0), px(0), px(0), px(0)], { justify: 'center' }),
       }),
       stepButton(theme, icons, 'Later', false),
@@ -184,12 +187,15 @@ function tools(theme: Theme, icons: Icons, month: boolean): FrameNode {
       layout: flex('row', theme.num('space.2'), [px(0), px(0), px(0), px(0)], { align: 'center' }),
     },
   );
+  // Narrow, the switch and the nav do not fit on one line: the nav wraps under the switch.
   const top = frame('bar', 'bar', [segmented(theme, month ? 1 : 0), nav], {
     h: 'fill',
-    layout: flex('row', theme.num('space.3'), [px(0), px(0), px(0), px(0)], {
-      align: 'center',
-      justify: 'space-between',
-    }),
+    layout: narrow
+      ? flex('column', theme.num('space.2'), [px(0), px(0), px(0), px(0)])
+      : flex('row', theme.num('space.3'), [px(0), px(0), px(0), px(0)], {
+          align: 'center',
+          justify: 'space-between',
+        }),
   });
   return frame('tools', 'tools', [top, legend(theme)], {
     h: 'fill',
@@ -366,9 +372,9 @@ export function dayWidths(total: number, gap: number): { weekday: number; weeken
   return { weekday: fr, weekend: fr * 0.55 };
 }
 
-function weeks(theme: Theme, icons: Icons): FrameNode {
+function weeks(theme: Theme, icons: Icons, narrow: boolean): FrameNode {
   const gap = theme.num('space.2').value;
-  const sizes = dayWidths(width, gap);
+  const sizes = narrow ? { weekday: narrowWidth, weekend: narrowWidth } : dayWidths(width, gap);
   const start = '2026-12-20';
   return frame(
     'weeks',
@@ -382,7 +388,11 @@ function weeks(theme: Theme, icons: Icons): FrameNode {
           return day(theme, icons, date, i === 0 || i === 6 ? sizes.weekend : sizes.weekday);
         }),
         // The lines sit outside the days: the week's padding holds them, the gap is wider by both.
-        { h: 'fill', layout: flex('row', px(gap + 2), [px(1), px(1), px(1), px(1)]) },
+        // Narrow, the days stack.
+        {
+          h: 'fill',
+          layout: flex(narrow ? 'column' : 'row', px(gap + 2), [px(1), px(1), px(1), px(1)]),
+        },
       ),
     ),
     {
@@ -546,30 +556,37 @@ function month(theme: Theme): FrameNode {
   });
 }
 
-function schedule(theme: Theme, icons: Icons, view: string): FrameNode {
+function schedule(theme: Theme, icons: Icons, view: string, narrow: boolean): FrameNode {
   const monthView = view === 'month';
   return frame(
     'schedule',
     'ScheduleCalendar',
-    [tools(theme, icons, monthView), monthView ? month(theme) : weeks(theme, icons)],
+    [
+      tools(theme, icons, monthView, narrow),
+      monthView ? month(theme) : weeks(theme, icons, narrow),
+    ],
     {
       h: 'fix',
-      width,
+      width: narrow ? narrowWidth : width,
       layout: flex('column', theme.num('space.4'), [px(0), px(0), px(0), px(0)]),
     },
   );
 }
 
-/** ScheduleCalendar: two weeks of days (weekends narrower, past days off the paper, today in ink, slots dashed, items lifted with their kind) or the month (one line per item, today ringed). */
+/** ScheduleCalendar: two weeks of days (weekends narrower, past days off the paper, today in ink, slots dashed, items lifted with their kind) or the month (one line per item, today ringed); on a phone, the days stacked. */
 export function scheduleCalendarSet(theme: Theme, icons: Icons): ComponentSet {
-  const variants = ['weeks', 'month'].map((view) => ({
-    props: [view],
-    design: schedule(theme, icons, view),
+  const variants = [
+    ['weeks', 'wide'],
+    ['month', 'wide'],
+    ['weeks', 'narrow'],
+  ].map(([view, size]) => ({
+    props: [view as string, size as string],
+    design: schedule(theme, icons, view as string, size === 'narrow'),
   }));
   return {
     key: 'schedule-calendar',
     name: 'ScheduleCalendar',
-    properties: ['View'],
+    properties: ['View', 'Width'],
     variants,
     width: 2400,
   };
@@ -632,13 +649,13 @@ function monthMarkup(): string {
   return `<table class="month"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function scheduleMarkup([view = 'weeks']: readonly string[]): string {
+function scheduleMarkup([view = 'weeks', size]: readonly string[]): string {
   const monthView = view === 'month';
   const legendHtml = kinds
     .map((k) => `<li><span class="swatch" data-tone="${k.tone}"></span>${k.label}</li>`)
     .join('');
   const toolsHtml = `<div class="tools"><div class="feitio-segmented" role="group" aria-label="Show"><button type="button" aria-pressed="${!monthView}">Two weeks</button><button type="button" aria-pressed="${monthView}">Month</button></div><div class="nav"><button type="button" class="feitio-button" data-size="small" data-go="earlier">${iconMarkup('chevron-left')}Earlier</button><strong class="range">${monthView ? 'December 2026' : 'Dec 20 – Jan 2'}</strong><button type="button" class="feitio-button" data-size="small" data-go="later">Later${iconMarkup('chevron-right')}</button></div><ul class="legend">${legendHtml}</ul></div>`;
-  return `<div class="feitio-schedule" data-ref role="group" aria-label="Posts" data-view="${view}" style="width: ${width}px">${toolsHtml}${monthView ? monthMarkup() : `<div class="weeks">${weeksMarkup()}</div>`}</div>`;
+  return `<div class="feitio-schedule" data-ref role="group" aria-label="Posts" data-view="${view}" style="width: ${size === 'narrow' ? narrowWidth : width}px">${toolsHtml}${monthView ? monthMarkup() : `<div class="weeks">${weeksMarkup()}</div>`}</div>`;
 }
 
 function scheduleSets(kit: Kit) {

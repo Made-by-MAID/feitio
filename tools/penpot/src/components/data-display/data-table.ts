@@ -13,8 +13,8 @@ import { type Cell, type Column, cellPadding, cellText, tableRows, tagMarkup } f
 // Wide enough that the table inside its paper (less the line) stays a table: under 40rem it turns into cards.
 const width = 720;
 const columns: readonly Column[] = [
-  // The box sits on the line's middle (vertical-align): the line box grows to 24.8, and the row with it.
-  { label: '', width: 32, pad: { end: 0, block: 13.6 + (24.8 - 17.6) / 2 } },
+  // The box sits on the line's middle (vertical-align): the line box grows, and the row is 53.2 tall in Chrome.
+  { label: '', width: 32, pad: { end: 0, block: (53.2 - 17.6) / 2 } },
   { label: 'Title', width: 330 },
   { label: 'Status', width: 150 },
   { label: 'Updated', width: 144, align: 'end' },

@@ -20,7 +20,11 @@ describe('scheduleCalendarSet', async () => {
     right: icons.get('chevron-right') as Icon,
     all: icons,
   });
-  const [weeks, month] = set.variants.map((v) => v.design) as [FrameNode, FrameNode];
+  const [weeks, month, narrow] = set.variants.map((v) => v.design) as [
+    FrameNode,
+    FrameNode,
+    FrameNode,
+  ];
 
   test('days, labels and rows', () => {
     expect(addDays('2026-12-31', 2)).toBe('2027-01-02');
@@ -74,7 +78,17 @@ describe('scheduleCalendarSet', async () => {
     expect((thursday.children[1] as FrameNode).fill?.token).toBe('color.ok-surface');
   });
 
+  test('on a phone the days stack, the nav under the switch', () => {
+    expect(narrow.width).toBe(360);
+    const week = (narrow.children[1] as FrameNode).children[0] as FrameNode;
+    expect(week.layout?.dir).toBe('column');
+    expect(((narrow.children[0] as FrameNode).children[0] as FrameNode).layout?.dir).toBe('column');
+  });
+
   test('the reference', () => {
+    expect(scheduleCalendarComponent.reference('schedule-calendar', ['weeks', 'narrow'])).toContain(
+      'width: 360px',
+    );
     expect(scheduleCalendarComponent.reference('schedule-calendar', ['weeks'])).toContain(
       'data-slot',
     );
