@@ -27,9 +27,12 @@ export function buildTokenLibrary(files: FeitioTokenFiles): {
   sets: TokenSet[];
   themes: TokenTheme[];
 } {
+  const own = penpotTokens(files.base);
+  // Feitio's own typographies win; the toolkit's fill in the names Feitio does not have (yet).
+  const extra = typographies.filter((t) => !own.some((o) => o.name === t.name));
   const base: TokenSet = {
     name: 'base',
-    tokens: [...penpotTokens(files.base), ...controlTokens(files.baseCss), ...typographies],
+    tokens: [...own, ...controlTokens(files.baseCss), ...extra],
   };
   const themed = files.themes.map((theme) => ({
     set: { name: `${theme.name}/${theme.mode}`, tokens: penpotTokens(theme.file) },
