@@ -20,6 +20,8 @@
     "packages/*/parity/**/*",
     "packages/*/scripts/**/*",
     "scripts/**/*",
-    "e2e/**/*"
+    "e2e/**/*",
+    "tools/*/src/**/*",
+    "tools/*/test-support/**/*"
   ]
 }

@@ -5,4 +5,4 @@ exact = true
 [test]
 coverageThreshold = { lines = 1.0, functions = 1.0 }
 coverageSkipTestFiles = true
-coveragePathIgnorePatterns = ["packages/*/src/**/actions/**", "packages/*/src/flows/**", "e2e/**"]
+coveragePathIgnorePatterns = ["packages/*/src/**/actions/**", "packages/*/src/flows/**", "e2e/**", "tools/*/src/**/actions/**", "tools/*/src/flows/**", "tools/*/src/main.ts"]
