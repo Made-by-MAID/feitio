@@ -192,6 +192,7 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
   for (const file of selected) {
     const fileId = fileIds.get(file.slug) as string;
     const id = (name: string) => uuidFromName(`feitio-penpot:${fileId}:${name}`);
+    const fid = (name: string) => uuidFromName(`feitio-penpot:${foundationsId}:${name}`);
     const ctx: ShapeContext = {
       fileId,
       fontIds: shared.fontIds,
@@ -271,14 +272,12 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
               sets: t.sets,
             }))
           : [],
-      ...(isFoundations
-        ? {
-            activeTheme: {
-              themeIds: [id(`token-theme:${library.themes[0]?.group}/${library.themes[0]?.name}`)],
-              setIds: (library.themes[0]?.sets ?? []).map((name) => id(`token-set:${name}`)),
-            },
-          }
-        : { tokensSource: { fileId, libraryId: foundationsId } }),
+      // A file that takes Foundations' tokens also takes its active theme (Penpot copies it so).
+      activeTheme: {
+        themeIds: [fid(`token-theme:${library.themes[0]?.group}/${library.themes[0]?.name}`)],
+        setIds: (library.themes[0]?.sets ?? []).map((name) => fid(`token-set:${name}`)),
+      },
+      ...(isFoundations ? {} : { tokensSource: { fileId, libraryId: foundationsId } }),
       typographies: isFoundations && !options.coversOnly ? assets.typographies : [],
       colors: isFoundations && !options.coversOnly ? assets.colors : [],
       assetPath: options.coversOnly ? '\u0000' : 'Feitio',

@@ -10,5 +10,71 @@
     "width": 392,
     "height": 64,
     "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:3f645cec351566c660d6cb113621f8b724ffe318": {
+    "id": "08ad2161-b177-804a-8009-29ecdc3626cb",
+    "width": 366,
+    "height": 122,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:1e3976e27ce88ed50eb30dff47c7aa1b90312f13": {
+    "id": "08ad2161-b177-804a-8009-29ecdc7a9348",
+    "width": 208,
+    "height": 110,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:af7a72e9021d2cbefd8af6936a5dbc9b935cf030": {
+    "id": "08ad2161-b177-804a-8009-29ecdcb7cf86",
+    "width": 338,
+    "height": 50,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:b14738c009d7c000fa12add97a472dab59849028": {
+    "id": "08ad2161-b177-804a-8009-29ecdcc25d29",
+    "width": 338,
+    "height": 50,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:caee6e635a92b002b2c3ab0f78d558af4f580f5e": {
+    "id": "08ad2161-b177-804a-8009-29ecdd9d84fc",
+    "width": 958,
+    "height": 64,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:6e78a434332e3280e4ed66cd5bfa5cfc811084e8": {
+    "id": "08ad2161-b177-804a-8009-29ecddab821c",
+    "width": 960,
+    "height": 128,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:de8ff652105c7aacbcc14cbf5ba6aa7f38ee717b": {
+    "id": "08ad2161-b177-804a-8009-29ecdec48ce6",
+    "width": 864,
+    "height": 296,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:bcb77ab034f4bd7137a86f5777cc089fe5344a2a": {
+    "id": "08ad2161-b177-804a-8009-29ecdef0df2f",
+    "width": 356,
+    "height": 704,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:3716e9f55414dfa99feae7541fa06f24cc31dc7d": {
+    "id": "08ad2161-b177-804a-8009-29ecdfe196aa",
+    "width": 536,
+    "height": 64,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:cdb0f439b25cee5bc57018fd0bb10f1468fdfd62": {
+    "id": "08ad2161-b177-804a-8009-29ecdfedb81c",
+    "width": 820,
+    "height": 64,
+    "mtype": "image/png"
+  },
+  "08ad2161-b177-804a-8009-29e5582984f7:f79a4f4b9a232aaf666ce6543657f0d6873c36bd": {
+    "id": "08ad2161-b177-804a-8009-29ece210e552",
+    "width": 298,
+    "height": 238,
+    "mtype": "image/png"
   }
 }
