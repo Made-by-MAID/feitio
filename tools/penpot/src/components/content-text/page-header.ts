@@ -151,7 +151,11 @@ export function pageHeader(
   const stacked = narrow(width);
   const none = noPadding();
   const heading = text('title', title, theme.text('h1', 'text'));
-  const status = relabel(find(tagSet(theme, icons), 'ok', 'medium', 'no'), 'status', 'Active');
+  const status = relabel(
+    find(tagSet(theme, icons), 'ok', 'medium', 'no', 'default'),
+    'status',
+    'Active',
+  );
   const ledeText = text('lede', lede, theme.text('ui-small', 'text-soft'), { h: 'fill' });
   // The lede takes a whole line (flex-basis 100%) capped at the reading measure: with no actions beside
   // it and room for the title, the status and 46rem (this title and tag: from about 950px), the browser
