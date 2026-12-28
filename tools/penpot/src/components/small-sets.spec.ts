@@ -16,11 +16,13 @@ describe('the smaller sets', async () => {
     const set = checkboxSet(theme);
     expect(set.variants.map((v) => v.props.join())).toEqual([
       'no,default',
+      'no,focus',
       'no,disabled',
       'yes,default',
+      'yes,focus',
       'yes,disabled',
     ]);
-    const checked = (set.variants[3] as { design: FrameNode }).design.children[0] as FrameNode;
+    const checked = (set.variants[5] as { design: FrameNode }).design.children[0] as FrameNode;
     expect(checked).toMatchObject({ fill: { token: 'color.text' }, opacity: 0.4 });
     expect(checked.children).toHaveLength(1);
     expect(
@@ -52,7 +54,7 @@ describe('the smaller sets', async () => {
 
   test('SegmentedControl: the pressed option inked', () => {
     const set = segmentedSet(theme);
-    const second = set.variants[1]?.design as FrameNode;
+    const second = set.variants[2]?.design as FrameNode;
     expect((second.children[1] as FrameNode).fill?.token).toBe('color.text');
     expect((second.children[0] as FrameNode).fill).toBeUndefined();
   });

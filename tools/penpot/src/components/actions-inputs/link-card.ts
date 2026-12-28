@@ -5,9 +5,10 @@ import { iconDesign } from '../../modules/feitio/calculations/icon-design.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
-import { iconMarkup, liftStyle } from '../../modules/render/calculations/markup.ts';
+import { focusStyle, iconMarkup, liftStyle } from '../../modules/render/calculations/markup.ts';
+import { focusRing } from './focus-ring.ts';
 
-function card(theme: Theme, arrow: Icon, hover: boolean): FrameNode {
+function card(theme: Theme, arrow: Icon, state: string): FrameNode {
   const inset = theme.num('space.4');
   const title = frame(
     'title',
@@ -38,23 +39,30 @@ function card(theme: Theme, arrow: Icon, hover: boolean): FrameNode {
     fill: theme.color('surface-top'),
     stroke: line(theme, theme.color('text')),
     radius: corners(theme),
-    ...(hover ? { shadows: [theme.shadow('lift')] } : {}),
+    ...(state === 'hover' ? { shadows: [theme.shadow('lift')] } : {}),
+    ...(state === 'focus' ? focusRing(theme) : {}),
   });
 }
 
-/** LinkCard: a door to another area, with a title, a sentence and the arrow; at rest and hovered (lifted). */
+/** LinkCard: a door to another area, with a title, a sentence and the arrow; at rest, hovered (lifted), focused. */
 export function linkCardSet(theme: Theme, arrow: Icon): ComponentSet {
-  const variants = ['default', 'hover'].map((state) => ({
+  const variants = ['default', 'hover', 'focus'].map((state) => ({
     props: [state],
-    design: card(theme, arrow, state === 'hover'),
+    design: card(theme, arrow, state),
   }));
   return { key: 'link-card', name: 'LinkCard', properties: ['State'], variants, width: 760 };
 }
 
 // The HTML Feitio renders for each variant, for the comparison with Feitio's CSS.
 
+function stateStyle(state: string | undefined): string {
+  if (state === 'hover') return `; ${liftStyle}`;
+  if (state === 'focus') return `; ${focusStyle}`;
+  return '';
+}
+
 function linkCardMarkup([state]: readonly string[]): string {
-  return `<a class="feitio-link-card" href="#" data-ref style="width: 320px${state === 'hover' ? `; ${liftStyle}` : ''}"><strong>Schedule${iconMarkup('chevron-right')}</strong><span>What is coming this week: meetings, deadlines and reminders.</span></a>`;
+  return `<a class="feitio-link-card" href="#" data-ref style="width: 320px${stateStyle(state)}"><strong>Schedule${iconMarkup('chevron-right')}</strong><span>What is coming this week: meetings, deadlines and reminders.</span></a>`;
 }
 
 function linkCardSets(kit: Kit) {

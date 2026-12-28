@@ -1,113 +1,82 @@
 import type { ComponentDefinition, Kit } from '../../modules/catalog/data/component-definition.ts';
-import type { DesignNode, FrameNode } from '../../modules/design/data/node.ts';
-import { corners, flex, frame, line, px, text } from '../../modules/feitio/calculations/build.ts';
-import { iconDesign } from '../../modules/feitio/calculations/icon-design.ts';
+import type { FrameNode } from '../../modules/design/data/node.ts';
+import { text } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
-import type { Icon } from '../../modules/feitio/data/icon.ts';
-import { focusStyle, iconMarkup } from '../../modules/render/calculations/markup.ts';
+import {
+  boxInk,
+  boxStateAttrs,
+  boxStateStyle,
+  boxStates,
+  chPerPx,
+  inputBox,
+  styleAttr,
+} from './typed-box.ts';
 
-function field(theme: Theme, close: Icon, state: string): FrameNode {
-  const disabled = state === 'disabled';
-  const error = state === 'error';
-  const border = theme.num('border.width').value;
-  const focus = theme.num('focus.width').value;
-  const offset = theme.num('focus.offset').value;
-  const inset = theme.num('space.3');
-  const input = frame(
-    'input',
-    'input',
-    [text('value', 'you@example.com', theme.text('ui-body', 'text-soft'))],
-    {
-      h: 'fill',
-      layout: flex('row', px(0), [px(0), inset, px(0), inset], { align: 'center' }),
-      minH: theme.num('control.min-size').value - 2 * border,
-      fill: theme.color(disabled ? 'surface-raised' : 'surface-top'),
-      stroke: line(theme, theme.color(error ? 'error' : 'text'), disabled ? 'dashed' : 'solid'),
-      radius: corners(theme),
-      // The focus ring: a line of the page's colour fills the offset, the accent is a hard spread beyond it.
-      ...(state === 'focus'
-        ? {
-            halo: {
-              paint: theme.color('surface'),
-              width: px(border + offset),
-              style: 'solid' as const,
-              align: 'outer' as const,
-            },
-            shadows: [
-              {
-                value: {
-                  x: 0,
-                  y: 0,
-                  blur: 0,
-                  spread: border + offset + focus,
-                  color: theme.color('accent').value,
-                },
-              },
-            ],
-          }
-        : {}),
-    },
-  );
-  const message: DesignNode[] = error
-    ? [
-        frame(
-          'error',
-          'error message',
-          [
-            iconDesign(close, 21.6, theme.color('error'), { instance: true }),
-            text('message', 'Enter a valid email', theme.text('ui-small-bold', 'error')),
-          ],
-          {
-            layout: flex('row', theme.num('space.1'), [px(0), px(0), px(0), px(0)], {
-              align: 'center',
-            }),
-          },
-        ),
-      ]
-    : [];
-  return frame(
-    'field',
-    'Input',
-    [text('label', 'Email', theme.text('ui-small-bold', 'text')), input, ...message],
-    {
-      h: 'fix',
-      width: 320,
-      layout: flex('column', theme.num('space.1'), [px(0), px(0), px(0), px(0)]),
-    },
-  );
+/** The widths a TextInput is meant for, in characters; full is the whole line (320px here). */
+export const inputWidths = ['full', '2', '4', '10', '20', '40'] as const;
+
+/** A sample that fits each width: the placeholder when empty, the value once typed. */
+const samples: Record<string, string> = {
+  full: 'you@example.com',
+  '2': '42',
+  '4': '2026',
+  '10': '01310-100',
+  '20': 'Ana Souza',
+  '40': 'you@example.com',
+};
+
+/** The board's width: the CSS one (characters, the insets and the line) less the line outside it. */
+export function inputWidth(theme: Theme, width: string): number {
+  if (width === 'full') return 318;
+  const size = theme.text('ui-body', 'text').size;
+  return Number(width) * chPerPx * size + 2 * theme.num('space.3').value;
 }
 
-/** Input with its label (Field + TextInput): at rest with the placeholder, focused, with an error, disabled. */
-export function inputSet(theme: Theme, close: Icon): ComponentSet {
-  const variants = ['default', 'focus', 'error', 'disabled'].map((state) => ({
-    props: [state],
-    design: field(theme, close, state),
-  }));
-  return { key: 'input', name: 'Input', properties: ['State'], variants, width: 760 };
+/** TextInput, the bare box: the value or the placeholder in the body size, at a width. */
+export function textInput(theme: Theme, width: string, state: string): FrameNode {
+  const word = text('value', samples[width] ?? '', theme.text('ui-body', boxInk(state)));
+  return {
+    ...inputBox(theme, state, [word], { h: 'fix', width: inputWidth(theme, width) }),
+    key: 'text-input',
+    name: 'TextInput',
+  };
+}
+
+/** TextInput: every width it is meant for, empty (placeholder), filled, hovered, focused, wrong, disabled. */
+export function textInputSet(theme: Theme): ComponentSet {
+  const variants = inputWidths.flatMap((width) =>
+    boxStates.map((state) => ({
+      props: [width, state],
+      design: textInput(theme, width, state),
+    })),
+  );
+  return {
+    key: 'text-input',
+    name: 'TextInput',
+    properties: ['Width', 'State'],
+    variants,
+    width: 1400,
+  };
 }
 
 // The HTML Feitio renders for each variant, for the comparison with Feitio's CSS.
 
-function inputMarkup([state]: readonly string[]): string {
-  const attrs = [
-    state === 'error' ? ' aria-invalid="true"' : '',
-    state === 'disabled' ? ' disabled' : '',
-    state === 'focus' ? ` style="${focusStyle}"` : '',
-  ].join('');
-  const error =
-    state === 'error'
-      ? `<span class="feitio-error-message">${iconMarkup('close')}Enter a valid email</span>`
-      : '';
-  return `<div class="feitio-field" data-ref style="width: 320px"><label class="feitio-label">Email</label><input class="feitio-input" placeholder="you@example.com"${attrs}>${error}</div>`;
+/** The input as Feitio writes it: the sample as the placeholder when empty, as the value otherwise. */
+export function inputMarkup(width: string, state: string, extraStyle = ''): string {
+  const sample = samples[width] ?? '';
+  const content = state === 'empty' ? `placeholder="${sample}"` : `value="${sample}"`;
+  const size = width === 'full' ? '' : ` data-width="${width}"`;
+  const style = styleAttr(width === 'full' ? 'width: 320px' : '', extraStyle, boxStateStyle(state));
+  return `<input class="feitio-input" data-ref${size} ${content}${boxStateAttrs(state)}${style}>`;
 }
 
 function textInputSets(kit: Kit) {
-  return [inputSet(kit.theme, kit.icon('close'))];
+  return [textInputSet(kit.theme)];
 }
 
-function textInputReference(setKey: string, props: readonly string[]): string | undefined {
-  return setKey === 'input' ? inputMarkup(props) : undefined;
+function textInputReference(setKey: string, [width, state]: readonly string[]): string | undefined {
+  return setKey === 'text-input' ? inputMarkup(width ?? 'full', state ?? 'empty') : undefined;
 }
 
 export const textInputComponent: ComponentDefinition = {
