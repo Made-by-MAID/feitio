@@ -1,12 +1,12 @@
 import type { ComponentDefinition, Kit } from '../../modules/catalog/data/component-definition.ts';
-import type { DesignNode, FrameNode } from '../../modules/design/data/node.ts';
+import type { FrameNode } from '../../modules/design/data/node.ts';
 import { flex, frame, px, text } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
 import { iconMarkup } from '../../modules/render/calculations/markup.ts';
-import { tagSet } from '../feedback-status/tag.ts';
-import { lineRoom, ruled } from './parts.ts';
+import { statusTag } from './controls.ts';
+import { ruled } from './parts.ts';
 
 const width = 560;
 const tasks = [
@@ -15,22 +15,6 @@ const tasks = [
   { name: 'Write the caption', detail: 'You', status: 'info', word: 'Open' },
   { name: 'Book the studio', detail: 'Done on Nov 3', status: 'ok', word: 'Done' },
 ] as const;
-
-/** Feitio's medium Tag of a status, with the task's own word. */
-function statusTag(
-  theme: Theme,
-  icons: ReadonlyMap<string, Icon>,
-  status: string,
-  word: string,
-): FrameNode {
-  const tag = tagSet(theme, icons).variants.find((v) => v.props.join() === `${status},medium,no`)
-    ?.design as FrameNode;
-  const children = tag.children.map(
-    (child): DesignNode => (child.kind === 'text' ? { ...child, text: word } : child),
-  );
-  // Its line sits outside the board: in the row it takes its room, as the CSS border does.
-  return { ...tag, children, margin: lineRoom(theme.num('border.width').value) };
-}
 
 function task(
   theme: Theme,

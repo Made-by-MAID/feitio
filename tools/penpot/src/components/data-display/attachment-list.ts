@@ -1,10 +1,10 @@
 import type { ComponentDefinition, Kit } from '../../modules/catalog/data/component-definition.ts';
-import type { DesignNode, FrameNode } from '../../modules/design/data/node.ts';
+import type { FrameNode } from '../../modules/design/data/node.ts';
 import { corners, flex, frame, line, px, text } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
-import { buttonSet } from '../actions-inputs/button.ts';
+import { smallButton } from './controls.ts';
 import { hairline, inherited, lineRoom, restyled } from './parts.ts';
 import { thumbnailBox } from './thumbnail.ts';
 
@@ -36,20 +36,6 @@ const files: readonly File[] = [
   },
 ];
 const actions = { done: 'Remove', uploading: 'Stop', error: 'Try again' } as const;
-
-/** Feitio's small default Button with its own word, its line given its room in the row. */
-function smallButton(theme: Theme, check: Icon, word: string): FrameNode {
-  const button = buttonSet(theme, check).variants.find(
-    (v) => v.props.join() === 'default,small,no,default',
-  )?.design as FrameNode;
-  return {
-    ...button,
-    children: button.children.map(
-      (c): DesignNode => (c.kind === 'text' ? { ...c, text: word } : c),
-    ),
-    margin: lineRoom(theme.num('border.width').value),
-  };
-}
 
 /** The small ProgressBar: a rail of space.1 × 1.5 in the line colour, the part done in ink, a column wide at most. */
 function progress(theme: Theme, value: number): FrameNode {
