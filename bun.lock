@@ -78,7 +78,7 @@
       },
     },
     "tools/penpot": {
-      "name": "@feitio/penpot",
+      "name": "feitio-penpot",
       "version": "0.0.0",
       "dependencies": {
         "fontkit": "2.0.4",
@@ -228,8 +228,6 @@
     "@feitio/core": ["@feitio/core@workspace:packages/core"],
 
     "@feitio/docs": ["@feitio/docs@workspace:apps/docs"],
-
-    "@feitio/penpot": ["@feitio/penpot@workspace:tools/penpot"],
 
     "@feitio/react": ["@feitio/react@workspace:packages/react"],
 
@@ -726,6 +724,8 @@
     "fast-wrap-ansi": ["fast-wrap-ansi@0.2.2", "", { "dependencies": { "fast-string-width": "^3.0.2" } }, "sha512-7F2Fl+TjRSenLqlU3UjSH0iyqopqoZIu7eZVpEirP2g1GtWa2G/ecEmBdgz31+Mxr+ELclgg6sokpSFIQiZ02Q=="],
 
     "fdir": ["fdir@6.5.0", "", { "peerDependencies": { "picomatch": "^3 || ^4" }, "optionalPeers": ["picomatch"] }, "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg=="],
+
+    "feitio-penpot": ["feitio-penpot@workspace:tools/penpot"],
 
     "fflate": ["fflate@0.7.3", "", {}, "sha512-0Zz1jOzJWERhyhsimS54VTqOteCNwRtIlh8isdL0AXLo0g7xNTfTL7oWrkmCnPhZGocKIkWHBistBrrpoNH3aw=="],
 

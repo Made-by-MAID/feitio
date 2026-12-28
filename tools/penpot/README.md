@@ -10,7 +10,7 @@ props) read from Feitio's English docs.
 Not a published package: a tool for the people who design with Feitio in Penpot.
 
 ```sh
-bun run penpot:sync                    # every file; or: bun run --filter '@feitio/penpot' sync navigation
+bun run penpot:sync                    # every file; or: bun run --filter feitio-penpot sync navigation
 bun run penpot:compare                 # Penpot's drawing beside Feitio's CSS, per file (OUT=dir)
 ```
 
