@@ -5,7 +5,8 @@ import { iconDesign } from '../../modules/feitio/calculations/icon-design.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
-import { iconMarkup } from '../../modules/render/calculations/markup.ts';
+import { focusStyle, iconMarkup } from '../../modules/render/calculations/markup.ts';
+import { focusRing } from './focus-ring.ts';
 
 const statuses = { info: 'info', ok: 'check', warn: 'warn', error: 'close' } as const;
 const words: Record<string, string> = {
@@ -35,6 +36,7 @@ function tag(
   kind: string,
   size: string,
   link: boolean,
+  state = 'default',
 ): FrameNode {
   const small = size === 'small';
   const status = kind in statuses && kind !== 'info' ? kind : undefined;
@@ -71,24 +73,45 @@ function tag(
         align: 'center',
       }),
       fill: theme.color(plain ? 'surface-raised' : status ? `${status}-surface` : 'surface-top'),
-      // A plain tag's border is transparent in the CSS: its ground shows through it.
-      stroke: line(theme, theme.color(plain ? 'surface-raised' : (status ?? 'text-soft'))),
+      // A plain tag's border is transparent in the CSS: its ground shows through it. A link under the
+      // pointer turns its line to ink, whatever its kind.
+      stroke: line(
+        theme,
+        theme.color(
+          state === 'hover' ? 'text' : plain ? 'surface-raised' : (status ?? 'text-soft'),
+        ),
+      ),
       radius: corners(theme),
+      ...(state === 'focus' ? focusRing(theme, true) : {}),
     },
   );
 }
 
-/** Tag: a status (info, ok, warn, error) with icon and word, a plain kind, or a group dot (1 to 6); medium or small; a link or not. */
+/** A tag at rest; a link also under the pointer (its line in ink) and with the focus ring. */
+const linkStates = [
+  ['no', 'default'],
+  ['yes', 'default'],
+  ['yes', 'hover'],
+  ['yes', 'focus'],
+] as const;
+
+/** Tag: a status (info, ok, warn, error) with icon and word, a plain kind, or a group dot (1 to 6); medium or small; a link or not, at rest, hovered or focused. */
 export function tagSet(theme: Theme, icons: ReadonlyMap<string, Icon>): ComponentSet {
   const variants = kinds.flatMap((kind) =>
     ['medium', 'small'].flatMap((size) =>
-      ['no', 'yes'].map((link) => ({
-        props: [kind, size, link],
-        design: tag(theme, icons, kind, size, link === 'yes'),
+      linkStates.map(([link, state]) => ({
+        props: [kind, size, link, state],
+        design: tag(theme, icons, kind, size, link === 'yes', state),
       })),
     ),
   );
-  return { key: 'tag', name: 'Tag', properties: ['Kind', 'Size', 'Link'], variants, width: 720 };
+  return {
+    key: 'tag',
+    name: 'Tag',
+    properties: ['Kind', 'Size', 'Link', 'State'],
+    variants,
+    width: 960,
+  };
 }
 
 // The HTML Feitio renders for each variant, for the comparison with Feitio's CSS.
@@ -108,7 +131,12 @@ const tagWords: Record<string, string> = {
   plain: 'New',
 };
 
-function tagMarkup([kind = '', size, link]: readonly string[]): string {
+const stateStyles: Record<string, string> = {
+  hover: ' style="border-color: var(--feitio-color-text); text-decoration-color: currentColor"',
+  focus: ` style="${focusStyle}"`,
+};
+
+function tagMarkup([kind = '', size, link, state = 'default']: readonly string[]): string {
   const dot = kind.startsWith('dot-') ? kind.slice(4) : undefined;
   const plain = kind === 'plain';
   const status = !plain && dot === undefined && kind !== 'info' ? kind : undefined;
@@ -118,6 +146,7 @@ function tagMarkup([kind = '', size, link]: readonly string[]): string {
     status ? ` data-status="${status}"` : '',
     size === 'small' ? ' data-size="small"' : '',
     dot ? ` data-dot="${dot}"` : '',
+    stateStyles[state] ?? '',
   ].join('');
   const lead = dot
     ? '<span class="dot" aria-hidden="true"></span>'
