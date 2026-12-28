@@ -10,6 +10,8 @@ export type FontFace = {
 export type TextMeasurer = {
   /** Width in px of `text` set in this face at `size` px, with `letterSpacing` px after each letter. */
   readonly width: (text: string, face: FaceKey, size: number, letterSpacing: number) => number;
+  /** The face's ascent and descent over its em (the line height "normal" is their sum). */
+  readonly metrics: (face: FaceKey) => { readonly ascent: number; readonly descent: number };
 };
 
 export type FaceKey = {

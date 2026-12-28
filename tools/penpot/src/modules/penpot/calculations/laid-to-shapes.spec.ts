@@ -429,4 +429,18 @@ describe('laidToShapes', () => {
       shapeRef: 'lib:icons/button/inner',
     });
   });
+
+  test('with a way to measure, a text carries where its lines are drawn', () => {
+    const measured = {
+      ...ctx,
+      text: { measure: (t: string) => t.length, metrics: () => ({ ascent: 0.9, descent: 0.3 }) },
+    };
+    const [shape] = laidToShapes(
+      { node: label, box: laid.box, children: [] },
+      ['t'],
+      { parentId: rootId, frameId: rootId, inLayout: false },
+      measured,
+    );
+    expect((shape?.positionData as { text: string }[])[0]?.text).toBe('Salvar');
+  });
 });

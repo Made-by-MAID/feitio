@@ -123,7 +123,7 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'content-text',
     name: 'Feitio · Content & Text',
-    colour: 'warn',
+    colour: 'group-5',
     tagline: 'Headings, reading text and the page around it',
     components: [
       'Heading',
@@ -149,14 +149,14 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'overlays',
     name: 'Feitio · Overlays',
-    colour: 'group-2',
+    colour: 'text-soft',
     tagline: 'Paper laid on top of the screen',
     components: ['Dialog', 'Drawer', 'InfoTip'],
   },
   {
     slug: 'visualization',
     name: 'Feitio · Visualization',
-    colour: 'group-5',
+    colour: 'text',
     tagline: 'Numbers and how they change, drawn by hand',
     components: ['StatCard', 'ProgressBar', 'SegmentedBar', 'Heatmap', 'NetworkGraph'],
   },

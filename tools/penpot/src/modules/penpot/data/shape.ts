@@ -17,8 +17,12 @@ export type Change = Record<string, unknown> & { readonly type: string };
 export const rootId = '00000000-0000-0000-0000-000000000000';
 
 /** What turning a design into shapes needs to know about the library around it. */
+import type { TextMetrics } from '../calculations/position-data.ts';
+
 export type ShapeContext = {
   readonly fileId: string;
+  /** How to measure texts, to write where their lines are drawn; without it Penpot measures them on open. */
+  readonly text?: TextMetrics;
   /** Penpot's font id of each family (`custom-<uuid>` for a team font). */
   readonly fontIds: ReadonlyMap<string, string>;
   /** The id of a shape of this file, from the path of keys to it. */

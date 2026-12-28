@@ -62,7 +62,14 @@ async function prepare(options: SyncOptions) {
   const docs = new Map(
     (await loadDrafts(options.docsContent)).map((d) => [d.name, componentDoc(d, 'en')]),
   );
-  return { library, resolvedBySet, theme: kit.theme, fontIds, measure, kit, docs };
+  function metrics(style: TextStyle) {
+    return measurer.metrics({
+      family: style.family,
+      weight: style.weight,
+      style: style.italic ? 'italic' : 'normal',
+    });
+  }
+  return { library, resolvedBySet, theme: kit.theme, fontIds, measure, metrics, kit, docs };
 }
 
 const coverIcons = [
@@ -187,6 +194,7 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
     const ctx: ShapeContext = {
       fileId,
       fontIds: shared.fontIds,
+      text: { measure, metrics: shared.metrics },
       shapeId: (path) => uuidFromName(`feitio-penpot:${fileId}:shape:${path.join('/')}`),
       shapeIdIn: (other, path) => uuidFromName(`feitio-penpot:${other}:shape:${path.join('/')}`),
       component: (key) => {

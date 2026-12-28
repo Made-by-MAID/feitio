@@ -2,6 +2,7 @@ import svgpath from 'svgpath';
 import type { Bound, DesignNode, FrameNode, Laid, Paint, Stroke } from '../../design/data/node.ts';
 import type { Shape, ShapeContext } from '../data/shape.ts';
 import { geometry } from './geometry.ts';
+import { positionData } from './position-data.ts';
 import { textContent } from './text-content.ts';
 
 /** What makes the root of a design the main instance of a component (a variant, when it has a set). */
@@ -161,6 +162,9 @@ function kindAttrs(
         growType: node.h === 'auto' ? 'auto-width' : node.v === 'auto' ? 'auto-height' : 'fixed',
         content: textContent(node, fontId),
         fills: [],
+        ...(ctx.text
+          ? { positionData: positionData(node, laid.box, laid.lines ?? [node.text], ctx.text) }
+          : {}),
       };
     }
     case 'path':

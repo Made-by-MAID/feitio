@@ -33,4 +33,8 @@ describe('createFontkitMeasurer', () => {
       measurer.width('x', { family: 'Mono', weight: 400, style: 'normal' }, 16, 0),
     ).toThrow('Mono');
   });
+
+  test("the face's ascent and descent over its em", () => {
+    expect(measurer.metrics(bold)).toEqual({ ascent: 0.9, descent: 0.3 });
+  });
 });
