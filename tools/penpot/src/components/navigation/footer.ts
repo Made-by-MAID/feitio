@@ -3,7 +3,7 @@ import type { FrameNode } from '../../modules/design/data/node.ts';
 import { flex, frame, px, text } from '../../modules/feitio/calculations/build.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
-import { none, restyle, rule } from './parts.ts';
+import { none, rule } from './parts.ts';
 
 const links = ['Changelog', 'MIT License', 'GitHub'];
 
@@ -13,7 +13,7 @@ function footer(theme: Theme, wide: boolean, hover: boolean): FrameNode {
     'who',
     'who',
     [
-      text('name', 'Feitio', restyle(theme.text('ui-small', 'text'), { weight: 800 })),
+      text('name', 'Feitio', theme.text('ui-small-heavy', 'text')),
       text('years', '© 2024–2026', theme.text('ui-small', 'text-soft')),
     ],
     { layout: flex('row', theme.num('space.2'), none(), { align: 'center' }) },

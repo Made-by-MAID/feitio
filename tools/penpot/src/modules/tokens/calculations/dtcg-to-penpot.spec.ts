@@ -98,7 +98,7 @@ describe('dtcgToPenpot', () => {
     ).toBeUndefined();
   });
 
-  test('a typography: families as a list, the line of the font when it has none', () => {
+  test('a typography: families as a list, and no line height when Feitio gives none (CSS normal)', () => {
     const value = {
       fontFamily: '{font.ui}',
       fontSize: '{font-size.small}',
@@ -108,7 +108,6 @@ describe('dtcgToPenpot', () => {
       fontFamily: ['{font.ui}'],
       fontSize: '{font-size.small}',
       fontWeight: '{font-weight.bold}',
-      lineHeight: '1.2',
     });
     const spaced = {
       ...value,

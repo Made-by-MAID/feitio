@@ -51,7 +51,7 @@ function shadow(value: unknown): PenpotToken['value'] {
 
 /**
  * A typography as Penpot keeps it: the families as a list, sizes with their unit. Without a line height
- * the text keeps its font's own line (CSS normal): 1.2 for Alegreya Sans, the face Feitio sets UI in.
+ * (CSS normal) it has none: the text keeps its font's own line.
  */
 function typography(value: unknown): PenpotToken['value'] {
   const v = value as Record<string, unknown>;
@@ -59,7 +59,7 @@ function typography(value: unknown): PenpotToken['value'] {
     fontFamily: [String(v.fontFamily)],
     fontSize: dimension(v.fontSize),
     fontWeight: String(v.fontWeight),
-    lineHeight: v.lineHeight === undefined ? '1.2' : String(v.lineHeight),
+    ...(v.lineHeight === undefined ? {} : { lineHeight: String(v.lineHeight) }),
     ...(v.letterSpacing === undefined ? {} : { letterSpacing: dimension(v.letterSpacing) }),
   };
 }

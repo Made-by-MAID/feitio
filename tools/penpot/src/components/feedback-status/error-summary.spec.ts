@@ -23,7 +23,11 @@ describe('errorSummarySet', async () => {
   test('the heading: the X and the title at h3 size; each error a link after its disc', () => {
     const [heading, list] = rest.children as [FrameNode, FrameNode];
     expect((heading.children[0] as FrameNode).width).toBeCloseTo(32.4);
-    expect((heading.children[1] as TextNode).style).toMatchObject({ size: 24, lineHeight: 1.2 });
+    expect((heading.children[1] as TextNode).style).toMatchObject({
+      size: 24,
+      typography: 'typography.ui-h3-bold',
+    });
+    expect((heading.children[1] as TextNode).style.lineHeight).toBeCloseTo(29 / 24, 5);
     expect(list.children).toHaveLength(3);
     const item = list.children[0] as FrameNode;
     expect((item.children[0] as FrameNode).children[0]).toMatchObject({ kind: 'ellipse' });

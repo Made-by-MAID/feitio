@@ -27,7 +27,8 @@ describe('chatThreadSet', async () => {
     expect(theirs.stroke?.paint.token).toBe('color.line');
     expect(mine).toMatchObject({ alignSelf: 'end', fill: { token: 'color.surface-raised' } });
     const who = (theirs.children[0] as FrameNode).children[0] as TextNode;
-    expect(who.style).toMatchObject({ weight: 800, lineHeight: 1.2 });
+    expect(who.style).toMatchObject({ weight: 800 });
+    expect(who.style.lineHeight).toBeCloseTo(19 / 16, 5);
   });
 
   test('writing in soft words; a failure in a wine line, why, and Send again; new messages pinned at the foot', () => {

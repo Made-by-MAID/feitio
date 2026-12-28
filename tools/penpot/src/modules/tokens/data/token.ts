@@ -36,7 +36,8 @@ export type TypographyValue = {
   readonly fontFamily: readonly string[];
   readonly fontSize: string;
   readonly fontWeight: string;
-  readonly lineHeight: string;
+  /** Absent: the text keeps its font's own line (CSS normal). */
+  readonly lineHeight?: string;
   readonly letterSpacing?: string;
 };
 

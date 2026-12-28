@@ -1,5 +1,4 @@
 import type { PenpotToken, TokenSet, TokenTheme } from '../data/token.ts';
-import { typographies } from '../data/typographies.ts';
 import { controlTokens } from './control-tokens.ts';
 import { dtcgToPenpot } from './dtcg-to-penpot.ts';
 import { flattenDtcg } from './flatten-dtcg.ts';
@@ -28,11 +27,9 @@ export function buildTokenLibrary(files: FeitioTokenFiles): {
   themes: TokenTheme[];
 } {
   const own = penpotTokens(files.base);
-  // Feitio's own typographies win; the toolkit's fill in the names Feitio does not have (yet).
-  const extra = typographies.filter((t) => !own.some((o) => o.name === t.name));
   const base: TokenSet = {
     name: 'base',
-    tokens: [...own, ...controlTokens(files.baseCss), ...extra],
+    tokens: [...own, ...controlTokens(files.baseCss)],
   };
   const themed = files.themes.map((theme) => ({
     set: { name: `${theme.name}/${theme.mode}`, tokens: penpotTokens(theme.file) },

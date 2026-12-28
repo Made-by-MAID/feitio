@@ -41,7 +41,7 @@ function visualSize(shape: Json): { width: number; height: number } {
  * writes one side-by-side page per set, as HTML and PNG, into `out/<file>/`.
  */
 export async function compareLibraries(options: CompareOptions): Promise<string[]> {
-  const { kit } = await loadKit(options.feitioCore);
+  const { kit } = await loadKit(options.feitioCore, join(import.meta.dir, '..', '..', 'fonts'));
   const files = await options.rpc.call<{ id: string; name: string }[]>('get-project-files', {
     projectId: options.projectId,
   });

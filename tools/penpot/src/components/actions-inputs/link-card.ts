@@ -14,7 +14,7 @@ function card(theme: Theme, arrow: Icon, state: string): FrameNode {
     'title',
     'title',
     [
-      text('word', 'Schedule', theme.text('h3', 'text')),
+      text('word', 'Schedule', theme.text('ui-h3-bold', 'text')),
       iconDesign(arrow, 32.4, theme.color('text'), { instance: true }),
     ],
     {

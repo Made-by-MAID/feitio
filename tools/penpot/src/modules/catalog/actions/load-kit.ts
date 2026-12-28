@@ -2,6 +2,8 @@ import { join } from 'node:path';
 import { loadIcons } from '../../feitio/actions/load-icons.ts';
 import { makeTheme } from '../../feitio/calculations/make-theme.ts';
 import type { Icon } from '../../feitio/data/icon.ts';
+import { createFontkitMeasurer } from '../../fonts/actions/create-fontkit-measurer.ts';
+import { bundledFontFaces } from '../../fonts/calculations/bundled-font-faces.ts';
 import { loadFeitioTokenFiles } from '../../tokens/actions/load-feitio-token-files.ts';
 import { buildTokenLibrary } from '../../tokens/calculations/build-token-library.ts';
 import { type Resolved, resolveTokens } from '../../tokens/calculations/resolve-tokens.ts';
@@ -9,9 +11,10 @@ import type { Kit } from '../data/component-definition.ts';
 
 /**
  * Reads what the designs need from Feitio's core package: the token library, each theme's resolved
- * values (the base set resolves with the first theme, day), and every icon of the sprite.
+ * values (the base set resolves with the first theme, day), and every icon of the sprite; and, from the
+ * tool's fonts, each family's ascent and descent (the line of a typography without one).
  */
-export async function loadKit(feitioCore: string) {
+export async function loadKit(feitioCore: string, fontsDir: string) {
   const library = buildTokenLibrary(await loadFeitioTokenFiles(feitioCore));
   const [base, ...themed] = library.sets;
   if (!base) throw new Error('Feitio has no base tokens');
@@ -32,6 +35,11 @@ export async function loadKit(feitioCore: string) {
     if (!found) throw new Error(`Feitio has no icon named ${name}`);
     return found;
   }
-  const kit: Kit = { theme: makeTheme(day), icon, icons };
-  return { library, resolvedBySet, kit };
+  const faces = bundledFontFaces([...new Bun.Glob('*.woff2').scanSync(fontsDir)]);
+  const measurer = createFontkitMeasurer(fontsDir, faces);
+  function fontMetrics(family: string) {
+    return measurer.metrics({ family, weight: 500, style: 'normal' });
+  }
+  const kit: Kit = { theme: makeTheme(day, fontMetrics), icon, icons };
+  return { library, resolvedBySet, kit, fontMetrics };
 }

@@ -23,12 +23,11 @@ describe('buildTokenLibrary', () => {
     baseCss,
   });
 
-  test('one base set (tokens, control sizes, typographies) and one set per theme and mode', () => {
+  test('one base set (tokens and control sizes) and one set per theme and mode', () => {
     expect(library.sets.map((s) => s.name)).toEqual(['base', 'casa/day', 'casa/night']);
     const baseNames = library.sets[0]?.tokens.map((t) => t.name);
     expect(baseNames).toContain('space.1');
     expect(baseNames).toContain('control.min-size');
-    expect(baseNames).toContain('typography.body');
     expect(baseNames).not.toContain('duration.place');
     expect(library.sets[2]?.tokens).toEqual([
       { name: 'color.text', type: 'color', value: '#ffffff', description: '' },
@@ -42,18 +41,21 @@ describe('buildTokenLibrary', () => {
     ]);
   });
 
-  test("Feitio's own typography tokens win over the toolkit's of the same name", () => {
+  test("Feitio's typography tokens come from its own base file", () => {
     const withType = {
       ...base,
       typography: {
         $type: 'typography',
-        body: { $value: { fontFamily: '{font.ui}', fontSize: '1rem', fontWeight: 500 } },
+        body: {
+          $value: { fontFamily: '{font.ui}', fontSize: { value: 1, unit: 'rem' }, fontWeight: 500 },
+        },
       },
     };
     const lib = buildTokenLibrary({ base: withType, themes: [], baseCss });
-    const bodies = lib.sets[0]?.tokens.filter((t) => t.name === 'typography.body') ?? [];
-    expect(bodies).toHaveLength(1);
-    expect(bodies[0]?.value).toMatchObject({ fontFamily: ['{font.ui}'] });
-    expect(lib.sets[0]?.tokens.map((t) => t.name)).toContain('typography.tag');
+    expect(lib.sets[0]?.tokens.find((t) => t.name === 'typography.body')?.value).toEqual({
+      fontFamily: ['{font.ui}'],
+      fontSize: '1rem',
+      fontWeight: '500',
+    });
   });
 });

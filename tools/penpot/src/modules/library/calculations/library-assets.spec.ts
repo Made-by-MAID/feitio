@@ -13,6 +13,12 @@ const base: TokenSet = {
       description: '',
     },
     {
+      name: 'typography.label',
+      type: 'typography',
+      value: { fontFamily: ['x'], fontSize: '1', fontWeight: '1' },
+      description: '',
+    },
+    {
       name: 'typography.lost',
       type: 'typography',
       value: { fontFamily: ['x'], fontSize: '1', fontWeight: '1', lineHeight: '1' },
@@ -35,6 +41,13 @@ const resolved = new Map<string, ReadonlyMap<string, Resolved>>([
           value: { family: 'Alegreya', size: 20, weight: 400, lineHeight: 1.6, letterSpacing: 0 },
         },
       ],
+      [
+        'typography.label',
+        {
+          kind: 'typography',
+          value: { family: 'Alegreya Sans', size: 16, weight: 700, letterSpacing: 0 },
+        },
+      ],
     ]),
   ],
   [
@@ -52,6 +65,7 @@ describe('libraryAssets', () => {
     new Map([['Alegreya', 'custom-a']]),
     (n) => `id:${n}`,
     'Feitio',
+    () => ({ ascent: 0.9, descent: 0.3 }),
   );
 
   test('a colour per colour token of each theme set, grouped by set', () => {
@@ -67,7 +81,7 @@ describe('libraryAssets', () => {
   });
 
   test('a typography per typography token, in the team font', () => {
-    expect(assets.typographies).toEqual([
+    expect(assets.typographies.slice(0, 1)).toEqual([
       {
         id: 'id:typography:typography.body',
         name: 'body',
@@ -83,5 +97,9 @@ describe('libraryAssets', () => {
         textTransform: 'none',
       },
     ]);
+  });
+
+  test("a typography without a line height gets the font's own line at its size", () => {
+    expect(assets.typographies[1]).toMatchObject({ name: 'label', lineHeight: String(19 / 16) });
   });
 });
