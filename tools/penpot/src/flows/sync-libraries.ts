@@ -13,6 +13,7 @@ import type { ComponentSet } from '../modules/feitio/data/component-set.ts';
 import { createFontkitMeasurer } from '../modules/fonts/actions/create-fontkit-measurer.ts';
 import { ensureTeamFonts } from '../modules/fonts/actions/ensure-team-fonts.ts';
 import { bundledFontFaces } from '../modules/fonts/calculations/bundled-font-faces.ts';
+import { clearFrameThumbnails } from '../modules/library/actions/clear-frame-thumbnails.ts';
 import { findOrCreateFile } from '../modules/library/actions/find-or-create-file.ts';
 import { componentKey, componentPage } from '../modules/library/calculations/component-page.ts';
 import { cover, type Hero } from '../modules/library/calculations/cover.ts';
@@ -298,6 +299,11 @@ export async function syncLibraries(options: SyncOptions): Promise<Map<string, s
       vern: current.vern,
       changes,
     });
+    await clearFrameThumbnails(
+      rpc,
+      fileId,
+      plan.pages.map((p) => p.id),
+    );
     const after = summarizeFile(await rpc.call<Json>('get-file', { id: fileId }), tokenIds);
     const missing = plan.pages.filter(
       (p) => after.pages.find((a) => a.id === p.id)?.objects !== p.shapes.length + 1,
