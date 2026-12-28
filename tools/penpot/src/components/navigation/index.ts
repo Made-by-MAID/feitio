@@ -1,5 +1,6 @@
 import type { ComponentDefinition } from '../../modules/catalog/data/component-definition.ts';
 import { anchorComponent } from './anchor.ts';
+import { appShellComponent } from './app-shell.ts';
 import { backToTopComponent } from './back-to-top.ts';
 import { breadcrumbsComponent } from './breadcrumbs.ts';
 import { detailsComponent } from './details.ts';
@@ -24,4 +25,5 @@ export const definitions: readonly ComponentDefinition[] = [
   headerComponent,
   footerComponent,
   searchComponent,
+  appShellComponent,
 ];
