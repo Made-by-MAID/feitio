@@ -16,11 +16,22 @@ function box(theme: Theme, size: string): { w: number; h: number } {
 
 function thumbnail(theme: Theme, size: string, state: string): FrameNode {
   const { w, h } = box(theme, size);
+  return thumbnailBox(theme, w, h, 'PDF', state);
+}
+
+/** A thumbnail with no picture at a given size (line included): the file's type on raised paper. */
+export function thumbnailBox(
+  theme: Theme,
+  w: number,
+  h: number,
+  label: string,
+  state = 'default',
+): FrameNode {
   const border = theme.num('border.width').value;
   const hover = state === 'hover';
   const type = text(
     'type',
-    'PDF',
+    label,
     restyled(theme, 'ui-small-bold', 'text-soft', {
       weight: theme.num('font-weight.heavy').value,
       lineHeight: 1.6,
