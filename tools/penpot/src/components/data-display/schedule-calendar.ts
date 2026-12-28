@@ -420,9 +420,11 @@ function chip(theme: Theme, item: Item): FrameNode {
     'chip',
     item.title,
     [
-      ...(item.time
-        ? [text('time', item.time, { ...style, weight: theme.num('font-weight.heavy').value })]
-        : []),
+      ...[item.time]
+        .filter((time) => time !== undefined)
+        .map((time) =>
+          text('time', time, { ...style, weight: theme.num('font-weight.heavy').value }),
+        ),
       text('title', item.title, style),
     ],
     {
