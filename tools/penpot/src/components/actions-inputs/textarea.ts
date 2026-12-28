@@ -48,6 +48,8 @@ function textarea(theme: Theme, count: string, state: string): FrameNode {
       // As many lines as its rows, with space-2 above and below.
       height: rows * style.size * style.lineHeight + 2 * block.value,
       layout: flex('row', px(0), [block, inline, block, inline]),
+      // Longer than its rows, the text scrolls inside the box.
+      clip: true,
     }),
     key: 'textarea',
     name: 'textarea',

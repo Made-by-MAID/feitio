@@ -3,7 +3,9 @@ import { feitioFixture } from '../../../test-support/feitio-fixture.ts';
 import type { FrameNode } from '../../modules/design/data/node.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
 import { fieldsetComponent, fieldsetSet } from './fieldset.ts';
-import { radio, radiosComponent, radiosSet } from './radios.ts';
+import { radioCardSet } from './radio-card.ts';
+import { radio } from './radio-control.ts';
+import { radiosComponent, radiosSet } from './radios.ts';
 import { switchComponent, switchSet } from './switch.ts';
 
 describe('Fieldset, Radios and Switch', async () => {
@@ -26,6 +28,16 @@ describe('Fieldset, Radios and Switch', async () => {
     const high = (focus.children[1] as FrameNode).children[1] as FrameNode;
     expect((high.children[0] as FrameNode).shadows?.[0]?.value.spread).toBe(6);
     expect(radiosComponent.reference('radios', ['disabled'])).toContain('disabled>Urgent');
+  });
+
+  test('Radio card: the line soft, in ink and lifted when chosen, dashed with no paper when disabled', () => {
+    const cards = radioCardSet(theme).variants.map((v) => v.design as FrameNode);
+    expect(cards[0]?.stroke?.paint.token).toBe('color.line');
+    expect(cards[1]?.stroke?.paint.token).toBe('color.text-soft');
+    expect(cards[2]?.shadows?.[0]?.token).toBe('shadow.lift');
+    expect(cards[4]).toMatchObject({ stroke: { style: 'dashed' } });
+    expect(cards[4]?.fill).toBeUndefined();
+    expect(radiosComponent.reference('radio-card', ['hover'])).toContain('text-soft');
   });
 
   test('Switch: the knob slides and turns paper when on; dashed when disabled', () => {

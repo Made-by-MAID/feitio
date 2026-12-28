@@ -131,10 +131,12 @@ function actions(theme: Theme, check: Icon): FrameNode {
     [
       {
         ...buttonDesign(theme, check, 'primary', 'small', false, 'default', 'Accept'),
+        key: 'accept',
         margin: edge,
       },
       {
         ...buttonDesign(theme, check, 'default', 'small', false, 'default', 'Refuse'),
+        key: 'refuse',
         margin: edge,
       },
     ],
@@ -165,6 +167,7 @@ function reason(theme: Theme, check: Icon): FrameNode {
           field,
           {
             ...buttonDesign(theme, check, 'default', 'small', false, 'default', 'Refuse'),
+            key: 'refuse',
             margin: [1, 1, 1, 1],
           },
         ],

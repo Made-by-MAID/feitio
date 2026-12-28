@@ -7,61 +7,11 @@ import type { Icon } from '../../modules/feitio/data/icon.ts';
 import { focusStyle } from '../../modules/render/calculations/markup.ts';
 import { choice } from './checkbox.ts';
 import { choices, fieldsetDesign, fieldsetMarkup } from './fieldset.ts';
-import { focusRing } from './focus-ring.ts';
+import { radioCardMarkup, radioCardSet } from './radio-card.ts';
+import { radio } from './radio-control.ts';
 
 const options = ['Normal', 'High', 'Urgent'];
 const states = ['none', 'chosen', 'focus', 'error', 'disabled'] as const;
-
-/**
- * Chrome's own radio, which Feitio keeps (accent-color: the ink): a 1.15rem circle, white with a grey
- * ring, or with the ink ring and the ink dot inside a white gap when chosen.
- */
-export function radio(theme: Theme, checked: boolean, state: string): FrameNode {
-  const size = 18.4;
-  const white = { value: { hex: '#ffffff', opacity: 1 } };
-  const ink = theme.color('text');
-  const round = px(size / 2);
-  const dot = 11;
-  return frame(
-    'radio',
-    'radio',
-    checked
-      ? [
-          {
-            kind: 'ellipse' as const,
-            key: 'dot',
-            name: 'dot',
-            h: 'fix' as const,
-            v: 'fix' as const,
-            width: dot,
-            height: dot,
-            fill: ink,
-          },
-        ]
-      : [],
-    {
-      h: 'fix',
-      v: 'fix',
-      width: size,
-      height: size,
-      layout: flex('row', px(0), [px(0), px(0), px(0), px(0)], {
-        align: 'center',
-        justify: 'center',
-      }),
-      fill: white,
-      stroke: {
-        paint: checked ? ink : { value: { hex: '#767676', opacity: 1 } },
-        width: px(checked ? 1.1 : 1),
-        style: 'solid',
-        align: 'inner',
-      },
-      radius: [round, round, round, round],
-      // Chrome greys a disabled radio out.
-      ...(state === 'disabled' ? { opacity: 0.4 } : {}),
-      ...(state === 'focus' ? focusRing(theme, false) : {}),
-    },
-  );
-}
 
 /** The option the state chooses: the second, except when nothing is chosen yet (or wrong for it). */
 function chosenIndex(state: string): number {
@@ -124,10 +74,11 @@ function radiosMarkup([state = 'none']: readonly string[]): string {
 }
 
 function radiosSets(kit: Kit) {
-  return [radiosSet(kit.theme, kit.icon('close'))];
+  return [radiosSet(kit.theme, kit.icon('close')), radioCardSet(kit.theme)];
 }
 
 function radiosReference(setKey: string, props: readonly string[]): string | undefined {
+  if (setKey === 'radio-card') return radioCardMarkup(props);
   return setKey === 'radios' ? radiosMarkup(props) : undefined;
 }
 
