@@ -1,4 +1,5 @@
 import type { ComponentDefinition } from '../../modules/catalog/data/component-definition.ts';
+import { heatmapComponent } from './heatmap.ts';
 import { progressBarComponent } from './progress-bar.ts';
 import { segmentedBarComponent } from './segmented-bar.ts';
 import { statCardComponent } from './stat-card.ts';
@@ -8,4 +9,5 @@ export const definitions: readonly ComponentDefinition[] = [
   progressBarComponent,
   segmentedBarComponent,
   statCardComponent,
+  heatmapComponent,
 ];
