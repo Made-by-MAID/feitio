@@ -18,8 +18,10 @@ const selectStates = ['empty', 'chosen', 'focus', 'error', 'disabled', 'open'] a
 function selectBox(theme: Theme, chevron: Icon, state: string): FrameNode {
   const chosen = state !== 'empty' && state !== 'error';
   const ink = chosen && state !== 'disabled' ? 'text' : 'text-soft';
+  // Chrome's base-select keeps its words at the top of the box (the chevron is centred by the CSS).
   const words = text('value', chosen ? (options[0] as string) : empty, theme.text('ui-body', ink), {
     h: 'fill',
+    alignSelf: 'start',
   });
   // The chevron, at the size the body gives an icon (1.35em), space-3 from the end.
   const icon = iconDesign(chevron, 1.35 * theme.text('ui-body', ink).size, theme.color(ink), {

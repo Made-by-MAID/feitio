@@ -65,7 +65,7 @@ function radiosMarkup([state = 'none']: readonly string[]): string {
         state === 'disabled' && i === 2 ? ' disabled' : '',
         state === 'focus' && i === chosen ? ` style="${focusStyle}"` : '',
       ].join('');
-      return `<label class="feitio-choice"><input type="radio" name="priority"${attrs}>${option}</label>`;
+      return `<label class="feitio-choice"><input type="radio" name="priority-${state}"${attrs}>${option}</label>`;
     })
     .join('');
   return fieldsetMarkup('Priority', `<div class="feitio-choices">${labels}</div>`, {

@@ -49,6 +49,11 @@ function head(theme: Theme, state: string): FrameNode {
   });
 }
 
+function focusedLift(theme: Theme): Partial<FrameNode> {
+  const ring = focusRing(theme);
+  return { ...ring, shadows: [theme.shadow('lift'), ...(ring.shadows ?? [])] };
+}
+
 function card(theme: Theme, state: string): FrameNode {
   const disabled = state === 'disabled';
   const inset = theme.num('space.3');
@@ -67,7 +72,8 @@ function card(theme: Theme, state: string): FrameNode {
     stroke: line(theme, theme.color(lineColour(state)), disabled ? 'dashed' : 'solid'),
     radius: corners(theme),
     ...(state === 'chosen' ? { shadows: [theme.shadow('lift')] } : {}),
-    ...(state === 'focus' ? focusRing(theme) : {}),
+    // Focused, it is the chosen card (the arrows pick as they move): lifted, with the ring around it.
+    ...(state === 'focus' ? focusedLift(theme) : {}),
   });
 }
 
@@ -89,5 +95,5 @@ export function radioCardMarkup([state = 'default']: readonly string[]): string 
   const checked = state === 'chosen' || state === 'focus' ? ' checked' : '';
   const disabled = state === 'disabled' ? ' disabled' : '';
   const style = `width: 400px${stateStyles[state] ? `; ${stateStyles[state]}` : ''}`;
-  return `<div class="feitio-choices" data-appearance="card"><div class="feitio-choice-card" data-ref style="${style}"><label class="head"><input type="radio" name="digest"${checked}${disabled}><span><span class="name">Weekly digest</span><span class="description">One email on Monday morning</span></span><span class="meta">1 a week</span></label><div class="body"><div class="text"><p>Everything that changed last week, in one place, with the links to each change.</p></div></div></div></div>`;
+  return `<div class="feitio-choices" data-appearance="card"><div class="feitio-choice-card" data-ref style="${style}"><label class="head"><input type="radio" name="digest-${state}"${checked}${disabled}><span><span class="name">Weekly digest</span><span class="description">One email on Monday morning</span></span><span class="meta">1 a week</span></label><div class="body"><div class="text"><p>Everything that changed last week, in one place, with the links to each change.</p></div></div></div></div>`;
 }
