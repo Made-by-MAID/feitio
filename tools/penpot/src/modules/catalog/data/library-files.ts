@@ -121,6 +121,12 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'data-display',
     name: 'Feitio · Data Display',
+    hero: [
+      { set: 'chat-thread' },
+      { set: 'pagination', match: 'middle' },
+      { set: 'task-list' },
+      { set: 'stepper' },
+    ],
     colour: 'group-6',
     tagline: 'Tables, lists, files and conversations',
     components: [
