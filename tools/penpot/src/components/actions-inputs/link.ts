@@ -56,7 +56,11 @@ function link(theme: Theme, newTab: Icon, opensTab: boolean, state: string): Fra
     'link',
     'Link',
     [
-      underlinedWord(theme, opensTab ? 'the time guide' : 'this week’s schedules', state === 'hover'),
+      underlinedWord(
+        theme,
+        opensTab ? 'the time guide' : 'this week’s schedules',
+        state === 'hover',
+      ),
       ...(opensTab
         ? [
             {

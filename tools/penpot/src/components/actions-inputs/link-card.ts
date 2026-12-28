@@ -55,7 +55,7 @@ export function linkCardSet(theme: Theme, arrow: Icon): ComponentSet {
 
 // The HTML Feitio renders for each variant, for the comparison with Feitio's CSS.
 
-function stateStyle(state: string): string {
+function stateStyle(state: string | undefined): string {
   if (state === 'hover') return `; ${liftStyle}`;
   if (state === 'focus') return `; ${focusStyle}`;
   return '';

@@ -55,20 +55,30 @@ export function box(theme: Theme, checked: boolean, state: string): FrameNode {
   );
 }
 
-function checkbox(theme: Theme, checked: boolean, state: string): FrameNode {
-  const disabled = state === 'disabled';
+/** A choice (Checkbox, a radio of Radios): the control, then its words in the body size, clickable together. */
+export function choice(
+  theme: Theme,
+  control: FrameNode,
+  words: string,
+  disabled: boolean,
+): FrameNode {
   return frame(
-    'checkbox',
-    'Checkbox',
-    [
-      box(theme, checked, state),
-      text('label', 'Notify me by email', theme.text('ui-body', disabled ? 'text-soft' : 'text')),
-    ],
+    'choice',
+    words,
+    [control, text('label', words, theme.text('ui-body', disabled ? 'text-soft' : 'text'))],
     {
       layout: flex('row', theme.num('space.2'), [px(0), px(0), px(0), px(0)], { align: 'center' }),
       minH: 32,
     },
   );
+}
+
+function checkbox(theme: Theme, checked: boolean, state: string): FrameNode {
+  return {
+    ...choice(theme, box(theme, checked, state), 'Notify me by email', state === 'disabled'),
+    key: 'checkbox',
+    name: 'Checkbox',
+  };
 }
 
 /** Checkbox with its label: unchecked or checked; at rest, focused (the ring around the box) or disabled. */

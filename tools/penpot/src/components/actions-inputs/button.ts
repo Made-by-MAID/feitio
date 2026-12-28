@@ -14,7 +14,7 @@ const looks = {
   danger: { fill: 'surface-top', line: 'error', ink: 'error' },
 } as const;
 
-type Look = keyof typeof looks;
+export type Look = keyof typeof looks;
 
 const sizes = {
   small: {
@@ -40,7 +40,7 @@ const sizes = {
   },
 } as const;
 
-type Size = keyof typeof sizes;
+export type Size = keyof typeof sizes;
 
 export const buttonStates = ['default', 'hover', 'focus', 'pressed', 'disabled', 'busy'] as const;
 
@@ -69,17 +69,19 @@ function stateEffects(theme: Theme, state: string): Partial<FrameNode> {
   return {};
 }
 
-function button(
+/** A Button's design; other components draw theirs with it, in their own words. */
+export function buttonDesign(
   theme: Theme,
   icon: Icon,
   look: Look,
   size: Size,
   withIcon: boolean,
   state: string,
+  words = state === 'busy' ? 'Saving…' : 'Save',
 ): FrameNode {
   const s = sizes[size];
   const style = theme.text(s.typography, inkOf(look, state));
-  const label = text('label', state === 'busy' ? 'Saving…' : 'Save', style);
+  const label = text('label', words, style);
   const block = theme.num(s.block);
   const inline = theme.num(s.inline);
   const border = theme.num('border.width').value;
@@ -117,7 +119,7 @@ export function buttonSet(theme: Theme, icon: Icon): ComponentSet {
       ['no', 'yes'].flatMap((withIcon) =>
         buttonStates.map((state) => ({
           props: [look, size, withIcon, state],
-          design: button(theme, icon, look, size, withIcon === 'yes', state),
+          design: buttonDesign(theme, icon, look, size, withIcon === 'yes', state),
         })),
       ),
     ),
