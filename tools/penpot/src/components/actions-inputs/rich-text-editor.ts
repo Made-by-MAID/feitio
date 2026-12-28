@@ -130,7 +130,18 @@ function writing(theme: Theme): DesignNode[] {
       key,
       words,
       [
-        text('bullet', '•', reading(theme, 'text'), { margin: [0, 7, 0, -14] }),
+        // The disc the browser draws for a list item, outside the text, half way up its first line.
+        {
+          kind: 'ellipse',
+          key: 'bullet',
+          name: 'bullet',
+          h: 'fix',
+          v: 'fix',
+          width: 6,
+          height: 6,
+          fill: theme.color('text'),
+          margin: [13, 8, 0, -14],
+        },
         text('words', words, style),
       ],
       {
