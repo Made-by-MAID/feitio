@@ -18,7 +18,11 @@ type Where = {
   /** The parent lays its children out: they get sizing attributes. */
   readonly inLayout: boolean;
   /** Inside an instance: the path of the main shape the root of the instance copies, and the keys below it. */
-  readonly instance?: { readonly mainPath: readonly string[]; readonly below: readonly string[] };
+  readonly instance?: {
+    readonly fileId: string;
+    readonly mainPath: readonly string[];
+    readonly below: readonly string[];
+  };
 };
 
 function fills(paint?: Paint): Record<string, unknown>[] {
@@ -48,7 +52,10 @@ function bind(
 }
 
 function frameAttrs(node: FrameNode, tokens: Record<string, string>): Record<string, unknown> {
-  const attrs: Record<string, unknown> = { showContent: !node.clip };
+  const attrs: Record<string, unknown> = {
+    showContent: !node.clip,
+    ...(node.thumbnail ? { useForThumbnail: true } : {}),
+  };
   if (node.radius) {
     node.radius.forEach((r, i) => {
       attrs[`r${i + 1}`] = r.value;
@@ -170,6 +177,12 @@ function kindAttrs(
     case 'ellipse':
       bind(tokens, ['fill'], node.fill);
       return { type: 'circle', fills: fills(node.fill), strokes: [] };
+    case 'image':
+      return {
+        type: 'rect',
+        fills: [{ fillOpacity: 1, fillImage: { ...node.image, keepAspectRatio: true } }],
+        strokes: [],
+      };
   }
   bind(tokens, ['fill'], node.fill);
   const radius = Object.fromEntries((node.radius ?? []).map((r, i) => [`r${i + 1}`, r.value]));
@@ -183,21 +196,26 @@ function walk(laid: Laid, where: Where, ctx: ShapeContext, main?: MainOf): Shape
   const tokens: Record<string, string> = {};
   const attrs = kindAttrs(laid, ctx, tokens);
 
-  // An instance of a library component starts here; inside one, every shape copies its main's shape.
+  // An instance of a library component starts here; inside one, every shape copies its main's shape,
+  // and an instance nested in it copies the nested instance of the main.
   const component =
     node.kind === 'frame' && node.instanceOf ? ctx.component(node.instanceOf) : undefined;
-  const instance = component
-    ? { mainPath: component.mainPath, below: [] as readonly string[] }
-    : where.instance && { ...where.instance, below: [...where.instance.below, node.key] };
+  const instance =
+    where.instance && component
+      ? { ...where.instance, below: [...where.instance.below, node.key] }
+      : component
+        ? { fileId: component.fileId, mainPath: component.mainPath, below: [] as readonly string[] }
+        : where.instance && { ...where.instance, below: [...where.instance.below, node.key] };
   const copy: Record<string, unknown> = {};
   if (component) {
     Object.assign(copy, {
       componentId: component.id,
-      componentFile: ctx.fileId,
+      componentFile: component.fileId,
       componentRoot: true,
-      shapeRef: ctx.shapeId(component.mainPath),
     });
-  } else if (instance) copy.shapeRef = ctx.shapeId([...instance.mainPath, ...instance.below]);
+  }
+  if (instance)
+    copy.shapeRef = ctx.shapeIdIn(instance.fileId, [...instance.mainPath, ...instance.below]);
   if (node.touched?.length) copy.touched = node.touched;
   const mainAttrs = main
     ? {

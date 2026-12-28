@@ -73,6 +73,8 @@ export type FrameNode = Base & {
   readonly shadows?: readonly Bound<Shadow>[];
   readonly clip?: boolean;
   readonly children: readonly DesignNode[];
+  /** The board Penpot draws as the file's thumbnail in the dashboard. */
+  readonly thumbnail?: boolean;
   /** Set when this board is an instance of a component of the library. */
   readonly instanceOf?: string;
 };
@@ -112,7 +114,18 @@ export type RectNode = Base & {
   readonly radius?: readonly [Bound<number>, Bound<number>, Bound<number>, Bound<number>];
 };
 
-export type DesignNode = FrameNode | TextNode | PathNode | EllipseNode | RectNode;
+/** A picture uploaded to the file (a docs demo drawn by Feitio's CSS), at a fixed size. */
+export type ImageNode = Base & {
+  readonly kind: 'image';
+  readonly image: {
+    readonly id: string;
+    readonly width: number;
+    readonly height: number;
+    readonly mtype: string;
+  };
+};
+
+export type DesignNode = FrameNode | TextNode | PathNode | EllipseNode | RectNode | ImageNode;
 
 export type Box = {
   readonly x: number;

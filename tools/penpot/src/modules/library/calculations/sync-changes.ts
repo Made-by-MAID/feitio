@@ -54,11 +54,24 @@ export function syncChanges(current: FileSummary, plan: LibraryPlan): Change[] {
     id: theme.id,
     attrs: theme,
   }));
-  const status: Change = {
-    type: 'set-tokens-status',
-    themeIds: plan.activeTheme.themeIds,
-    setIds: plan.activeTheme.setIds,
-  };
+  const status: Change[] = plan.activeTheme
+    ? [
+        {
+          type: 'set-tokens-status',
+          themeIds: plan.activeTheme.themeIds,
+          setIds: plan.activeTheme.setIds,
+        },
+      ]
+    : [];
+  const source: Change[] = plan.tokensSource
+    ? [
+        {
+          type: 'set-tokens-source',
+          fileId: plan.tokensSource.fileId,
+          libraryId: plan.tokensSource.libraryId,
+        },
+      ]
+    : [];
 
   const assets: Change[] = [
     ...plan.colors.map((color) => ({ type: 'add-color', color })),
@@ -80,5 +93,14 @@ export function syncChanges(current: FileSummary, plan: LibraryPlan): Change[] {
 
   const components: Change[] = plan.components.map((c) => ({ type: 'add-component', ...c }));
 
-  return [...removals, ...tokens, ...themes, status, ...assets, ...pages, ...components];
+  return [
+    ...removals,
+    ...source,
+    ...tokens,
+    ...themes,
+    ...status,
+    ...assets,
+    ...pages,
+    ...components,
+  ];
 }

@@ -8,7 +8,8 @@ const ctx: ShapeContext = {
   fileId: 'file',
   fontIds: new Map([['Alegreya Sans', 'custom-1']]),
   shapeId: (path) => path.join('/'),
-  component: (key) => ({ id: `component:${key}`, mainPath: ['icons', key] }),
+  shapeIdIn: (fileId, path) => `${fileId}:${path.join('/')}`,
+  component: (key) => ({ id: `component:${key}`, fileId: 'lib', mainPath: ['icons', key] }),
 };
 const px = (value: number, token?: string) => (token ? { value, token } : { value });
 
@@ -164,9 +165,9 @@ describe('laidToShapes', () => {
     expect(iconShape).toMatchObject({
       componentId: 'component:check',
       componentRoot: true,
-      shapeRef: 'icons/check',
+      shapeRef: 'lib:icons/check',
     });
-    expect(pathShape).toMatchObject({ shapeRef: 'icons/check/p0', touched: ['stroke-group'] });
+    expect(pathShape).toMatchObject({ shapeRef: 'lib:icons/check/p0', touched: ['stroke-group'] });
     expect(pathShape).not.toHaveProperty('componentId');
   });
 
@@ -345,5 +346,87 @@ describe('laidToShapes', () => {
     expect(b?.growType).toBe('fixed');
     expect(JSON.stringify(b?.content)).toContain('"fontVariantId":"italic-700"');
     expect(JSON.stringify(b?.content)).toContain('"textDecoration":"underline"');
+  });
+
+  test('a picture is a rectangle filled with its image', () => {
+    const picture = {
+      kind: 'image' as const,
+      key: 'pic',
+      name: 'pic',
+      h: 'fix' as const,
+      v: 'fix' as const,
+      image: { id: 'm1', width: 10, height: 5, mtype: 'image/png' },
+    };
+    const [shape] = laidToShapes(
+      { node: picture, box: { x: 0, y: 0, w: 10, h: 5 }, children: [] },
+      ['p'],
+      { parentId: rootId, frameId: rootId, inLayout: false },
+      ctx,
+    );
+    expect(shape).toMatchObject({
+      type: 'rect',
+      fills: [
+        {
+          fillOpacity: 1,
+          fillImage: { id: 'm1', width: 10, height: 5, mtype: 'image/png', keepAspectRatio: true },
+        },
+      ],
+    });
+  });
+
+  test('a board can be the file thumbnail', () => {
+    const board: FrameNode = {
+      kind: 'frame',
+      key: 'c',
+      name: 'c',
+      h: 'fix',
+      v: 'fix',
+      thumbnail: true,
+      children: [],
+    };
+    const [shape] = laidToShapes(
+      { node: board, box: { x: 0, y: 0, w: 1, h: 1 }, children: [] },
+      ['c'],
+      { parentId: rootId, frameId: rootId, inLayout: false },
+      ctx,
+    );
+    expect(shape?.useForThumbnail).toBe(true);
+  });
+
+  test('an instance nested in an instance copies the nested copy of its main', () => {
+    const inner: FrameNode = {
+      kind: 'frame',
+      key: 'inner',
+      name: 'inner',
+      h: 'fix',
+      v: 'fix',
+      instanceOf: 'check',
+      children: [],
+    };
+    const outer: FrameNode = {
+      kind: 'frame',
+      key: 'outer',
+      name: 'outer',
+      h: 'fix',
+      v: 'fix',
+      instanceOf: 'button',
+      children: [inner],
+    };
+    const tree: Laid = {
+      node: outer,
+      box: { x: 0, y: 0, w: 1, h: 1 },
+      children: [{ node: inner, box: { x: 0, y: 0, w: 1, h: 1 }, children: [] }],
+    };
+    const [, nested] = laidToShapes(
+      tree,
+      ['o'],
+      { parentId: rootId, frameId: rootId, inLayout: false },
+      ctx,
+    );
+    expect(nested).toMatchObject({
+      componentId: 'component:check',
+      componentRoot: true,
+      shapeRef: 'lib:icons/button/inner',
+    });
   });
 });

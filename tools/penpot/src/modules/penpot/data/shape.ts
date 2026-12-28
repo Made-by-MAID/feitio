@@ -21,11 +21,14 @@ export type ShapeContext = {
   readonly fileId: string;
   /** Penpot's font id of each family (`custom-<uuid>` for a team font). */
   readonly fontIds: ReadonlyMap<string, string>;
-  /** The id of a shape of the library, from its page and the path of keys to it. */
+  /** The id of a shape of this file, from the path of keys to it. */
   readonly shapeId: (path: readonly string[]) => string;
-  /** The component an instance points to, and the path of its main instance. */
+  /** The id of a shape of any file of the library (an instance's main may live in another file). */
+  readonly shapeIdIn: (fileId: string, path: readonly string[]) => string;
+  /** The component an instance points to: its id, the file it lives in and the path of its main instance. */
   readonly component: (key: string) => {
     readonly id: string;
+    readonly fileId: string;
     readonly mainPath: readonly string[];
   };
 };

@@ -122,4 +122,16 @@ describe('syncChanges', () => {
       ),
     ).toEqual([]);
   });
+
+  test('a file that takes its tokens from a library says so, and turns no theme on', () => {
+    const changes = syncChanges(empty, {
+      ...plan,
+      activeTheme: undefined,
+      tokenSets: [],
+      tokenThemes: [],
+      tokensSource: { fileId: 'f', libraryId: 'lib' },
+    });
+    expect(changes[0]).toEqual({ type: 'set-tokens-source', fileId: 'f', libraryId: 'lib' });
+    expect(changes.some((c) => c.type === 'set-tokens-status')).toBe(false);
+  });
 });

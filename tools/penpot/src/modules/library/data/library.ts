@@ -52,10 +52,13 @@ export type LibraryPlan = {
     readonly name: string;
     readonly sets: readonly string[];
   }[];
-  readonly activeTheme: {
+  /** The theme and sets to turn on, in the file that holds the tokens. */
+  readonly activeTheme?: {
     readonly themeIds: readonly string[];
     readonly setIds: readonly string[];
   };
+  /** A file that takes its tokens from a library (Foundations) instead of holding its own. */
+  readonly tokensSource?: { readonly fileId: string; readonly libraryId: string };
   readonly typographies: readonly Record<string, unknown>[];
   readonly colors: readonly Record<string, unknown>[];
   /** Typographies and colours whose path starts with this are the sync's own. */
