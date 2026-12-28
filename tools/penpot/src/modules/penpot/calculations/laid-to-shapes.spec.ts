@@ -449,4 +449,16 @@ describe('laidToShapes', () => {
       ).text,
     ).toBe('Salvar');
   });
+
+  test('the main instance of a component that is not a variant', () => {
+    const [shape] = laidToShapes(
+      { node: label, box: laid.box, children: [] },
+      ['m'],
+      { parentId: rootId, frameId: rootId, inLayout: false },
+      ctx,
+      { componentId: 'c9' },
+    );
+    expect(shape).toMatchObject({ componentId: 'c9', mainInstance: true });
+    expect(shape).not.toHaveProperty('variantId');
+  });
 });

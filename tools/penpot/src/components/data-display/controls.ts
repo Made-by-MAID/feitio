@@ -37,7 +37,8 @@ export function statusTag(
   status: string,
   word: string,
 ): FrameNode {
-  const tag = tagSet(theme, icons).variants.find((v) => v.props.join() === `${status},medium,no`)
-    ?.design as FrameNode;
+  const tag = tagSet(theme, icons).variants.find(
+    (v) => v.props.join() === `${status},medium,no,default`,
+  )?.design as FrameNode;
   return reworded(theme, tag, word);
 }
