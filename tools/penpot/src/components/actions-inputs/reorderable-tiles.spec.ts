@@ -30,7 +30,7 @@ describe('reorderableTilesSet', async () => {
       ((find('handle-hover').children[0] as FrameNode).children[0] as FrameNode).fill?.token,
     ).toBe('color.surface-raised');
     const drag = find('dragging');
-    expect(drag.children[0]).toMatchObject({ key: 'lifted', at: { x: 89 } });
+    expect(drag.children[3]).toMatchObject({ key: 'lifted', at: { x: 89 } });
     expect(drag.children[1]).toMatchObject({
       stroke: { style: 'dashed', paint: { token: 'color.text' } },
     });

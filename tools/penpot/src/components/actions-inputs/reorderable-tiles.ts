@@ -68,10 +68,10 @@ function tileRow(theme: Theme, menu: Icon, state: string): FrameNode {
       'tiles',
       'ReorderableTiles',
       [
-        { node: { ...tile(theme, menu, 0, 'held'), key: 'lifted' }, x: step / 2, y: 0 },
         { node: tile(theme, menu, 0, 'gap'), y: 0 },
         { node: tile(theme, menu, 1, 'rest'), x: step, y: 0 },
         { node: tile(theme, menu, 2, 'rest'), x: 2 * step, y: 0 },
+        { node: { ...tile(theme, menu, 0, 'held'), key: 'lifted' }, x: step / 2, y: 0 },
       ],
       3 * step - gap,
       130,
@@ -82,12 +82,7 @@ function tileRow(theme: Theme, menu: Icon, state: string): FrameNode {
     'ReorderableTiles',
     tiles.map((_, i) => ({ ...tile(theme, menu, i, stateOf(state, i)), margin: lineRoom(theme) })),
     {
-      layout: flex('row', px(gap - 2 * theme.num('border.width').value), [
-        px(0),
-        px(0),
-        px(0),
-        px(0),
-      ]),
+      layout: flex('row', theme.num('space.3'), [px(0), px(0), px(0), px(0)]),
     },
   );
 }

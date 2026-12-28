@@ -55,16 +55,16 @@ function stateOf(state: string, index: number): ItemState {
 function checklist(theme: Theme, menu: Icon, state: string): FrameNode {
   const step = theme.num('control.min-size').value + theme.num('space.2').value;
   if (state === 'dragging') {
-    // The first item in the hand, half way down to the second place; the gap waits where it was.
+    // The first item in the hand, half way down to the second place, drawn last (on top); the gap waits where it was.
     const lifted = item(theme, menu, 0, 'held');
     return stacked(
       'list',
       'ReorderableChecklist',
       [
-        { node: { ...lifted, key: 'lifted' }, y: step / 2 },
         { node: item(theme, menu, 0, 'gap'), y: 0 },
         { node: item(theme, menu, 1, 'rest'), y: step },
         { node: item(theme, menu, 2, 'rest'), y: 2 * step },
+        { node: { ...lifted, key: 'lifted' }, y: step / 2 },
       ],
       width,
       3 * step - theme.num('space.2').value,
@@ -75,12 +75,7 @@ function checklist(theme: Theme, menu: Icon, state: string): FrameNode {
     'ReorderableChecklist',
     items.map((_, i) => ({ ...item(theme, menu, i, stateOf(state, i)), margin: lineRoom(theme) })),
     {
-      layout: flex('column', px(theme.num('space.2').value - 2 * theme.num('border.width').value), [
-        px(0),
-        px(0),
-        px(0),
-        px(0),
-      ]),
+      layout: flex('column', theme.num('space.2'), [px(0), px(0), px(0), px(0)]),
     },
   );
 }

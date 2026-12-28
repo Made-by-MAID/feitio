@@ -77,12 +77,7 @@ function fileInput(theme: Theme, close: Icon, state: State): FrameNode {
   return frame('file-input', 'FileInput', [drop, ...refused], {
     h: 'fix',
     width,
-    layout: flex('column', px(theme.num('space.2').value - 2 * border), [
-      px(0),
-      px(0),
-      px(0),
-      px(0),
-    ]),
+    layout: flex('column', theme.num('space.2'), [px(0), px(0), px(0), px(0)]),
   });
 }
 

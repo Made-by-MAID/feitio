@@ -177,7 +177,7 @@ function groupMarkup(g: Group, index: number, state: string): string {
 }
 
 function checkboxTreeMarkup([state = 'default']: readonly string[]): string {
-  return `<fieldset class="feitio-tree" data-ref${state === 'disabled' ? ' disabled' : ''}>${groups.map((g, i) => groupMarkup(g, i, state)).join('')}</fieldset>`;
+  return `<fieldset class="feitio-tree" data-ref style="width: fit-content"${state === 'disabled' ? ' disabled' : ''}>${groups.map((g, i) => groupMarkup(g, i, state)).join('')}</fieldset>`;
 }
 
 function checkboxTreeSets(kit: Kit) {

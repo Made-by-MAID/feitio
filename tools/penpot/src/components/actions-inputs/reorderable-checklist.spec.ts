@@ -32,8 +32,8 @@ describe('reorderableChecklistSet', async () => {
   test('dragging: the lifted item drawn over the dashed gap where it was', () => {
     const drag = find('dragging');
     expect(drag.layout).toBeUndefined();
-    expect(drag.children[0]).toMatchObject({ key: 'lifted', at: { y: 27 } });
-    expect(drag.children[1]).toMatchObject({ stroke: { style: 'dashed' }, children: [] });
+    expect(drag.children[3]).toMatchObject({ key: 'lifted', at: { y: 27 } });
+    expect(drag.children[0]).toMatchObject({ stroke: { style: 'dashed' }, children: [] });
   });
 
   test('the HTML', () => {

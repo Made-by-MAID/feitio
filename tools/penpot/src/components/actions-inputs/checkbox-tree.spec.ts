@@ -45,7 +45,7 @@ describe('checkboxTreeSet', async () => {
 
   test('the HTML', () => {
     expect(checkboxTreeComponent.reference('checkbox-tree', ['disabled'])).toContain(
-      '<fieldset class="feitio-tree" data-ref disabled>',
+      '<fieldset class="feitio-tree" data-ref style="width: fit-content" disabled>',
     );
     expect(checkboxTreeComponent.reference('checkbox-tree', [])).toContain('data-mixed');
   });
