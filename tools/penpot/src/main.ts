@@ -1,6 +1,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { compareLibraries } from './flows/compare-libraries.ts';
+import { docImages } from './flows/doc-images.ts';
 import { renderCovers } from './flows/render-covers.ts';
 import { syncLibraries } from './flows/sync-libraries.ts';
 import { createHttpRpc } from './modules/rpc/actions/create-http-rpc.ts';
@@ -23,7 +24,20 @@ const [command, ...only] = process.argv.slice(2);
 const log = (line: string) => console.log(line);
 
 if (command === 'sync') {
-  const ids = await syncLibraries({ rpc, ...config, only, log });
+  const images = {
+    rpc,
+    chrome: config.chrome,
+    feitioCore: config.feitioCore,
+    docsStyles: join(repo, 'apps', 'docs', 'src', 'styles'),
+    out: join(process.cwd(), 'out', 'doc-images'),
+  };
+  const ids = await syncLibraries({
+    rpc,
+    ...config,
+    only,
+    log,
+    docImages: (fileId, doc) => docImages(images, fileId, doc),
+  });
   for (const [slug, id] of ids) {
     if (only.length === 0 || only.includes(slug))
       console.log(
