@@ -9,9 +9,39 @@ describe('buttonSet', async () => {
   const find = (...props: string[]) =>
     set.variants.find((v) => v.props.join() === props.join())?.design as FrameNode;
 
-  test('every variant, size, icon and state: 36 buttons', () => {
+  test('every variant, size, icon and state: 108 buttons', () => {
     expect(set.properties).toEqual(['Variant', 'Size', 'Icon', 'State']);
-    expect(set.variants).toHaveLength(36);
+    expect(set.variants).toHaveLength(108);
+  });
+
+  test('large: its paddings, least height and the body size', () => {
+    const button = find('default', 'large', 'yes', 'default');
+    expect(button.layout?.padding[0]?.token).toBe('control.padding-block-large');
+    expect(button.minH).toBe(50);
+    const [icon, label] = button.children as [FrameNode, TextNode];
+    expect(label.style.typography).toBe('typography.ui-body-bold');
+    expect(icon.width).toBeGreaterThan(17.6);
+  });
+
+  test('focus: the ring past the line; pressed: flat, no shadow', () => {
+    const focus = find('primary', 'medium', 'no', 'focus');
+    expect(focus.halo).toMatchObject({ width: { value: 4 }, paint: { token: 'color.surface' } });
+    expect(focus.shadows?.[0]?.value.spread).toBe(7);
+    expect(find('default', 'medium', 'no', 'pressed').shadows).toBeUndefined();
+  });
+
+  test('busy: says what it is doing and looks disabled', () => {
+    const busy = find('default', 'small', 'no', 'busy');
+    expect((busy.children[0] as TextNode).text).toBe('Saving…');
+    expect(busy.stroke?.style).toBe('dashed');
+  });
+
+  test('a disabled primary keeps a solid accent line: its background reaches under the dashes', () => {
+    expect(find('primary', 'medium', 'no', 'disabled').stroke).toMatchObject({
+      style: 'solid',
+      paint: { token: 'color.accent' },
+    });
+    expect(find('primary', 'large', 'yes', 'busy').stroke?.style).toBe('solid');
   });
 
   test('the default button: Feitio paddings and gap bound to tokens, the ink line outside', () => {

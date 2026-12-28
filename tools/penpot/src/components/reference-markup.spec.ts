@@ -13,7 +13,7 @@ import { tabListComponent } from './navigation/tab-list.ts';
 
 const byKey: Record<string, ComponentDefinition> = {
   button: buttonComponent,
-  input: textInputComponent,
+  'text-input': textInputComponent,
   checkbox: checkboxComponent,
   tag: tagComponent,
   notice: noticeComponent,
@@ -36,9 +36,9 @@ describe('referenceMarkup', () => {
     expect(referenceMarkup('button', ['default', 'medium', 'no', 'hover'])).toContain(
       'var(--feitio-shadow-lift)',
     );
-    expect(referenceMarkup('input', ['error'])).toContain('aria-invalid="true"');
-    expect(referenceMarkup('input', ['focus'])).toContain('outline-offset');
-    expect(referenceMarkup('input', ['disabled'])).toContain(' disabled');
+    expect(referenceMarkup('text-input', ['full', 'error'])).toContain('aria-invalid="true"');
+    expect(referenceMarkup('text-input', ['4', 'focus'])).toContain('outline-offset');
+    expect(referenceMarkup('text-input', ['full', 'disabled'])).toContain(' disabled');
     expect(referenceMarkup('checkbox', ['yes', 'disabled'])).toContain('checked disabled');
     expect(referenceMarkup('tag', ['dot-2', 'medium', 'yes'])).toBe(
       '<a class="feitio-tag" data-ref data-dot="2"><span class="dot" aria-hidden="true"></span>Folder</a>'.replace(

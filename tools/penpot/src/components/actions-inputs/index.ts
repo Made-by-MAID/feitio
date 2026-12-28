@@ -1,6 +1,7 @@
 import type { ComponentDefinition } from '../../modules/catalog/data/component-definition.ts';
 import { buttonComponent } from './button.ts';
 import { checkboxComponent } from './checkbox.ts';
+import { fieldComponent } from './field.ts';
 import { linkCardComponent } from './link-card.ts';
 import { segmentedControlComponent } from './segmented-control.ts';
 import { textInputComponent } from './text-input.ts';
@@ -9,6 +10,7 @@ import { textInputComponent } from './text-input.ts';
 export const definitions: readonly ComponentDefinition[] = [
   buttonComponent,
   linkCardComponent,
+  fieldComponent,
   textInputComponent,
   checkboxComponent,
   segmentedControlComponent,
