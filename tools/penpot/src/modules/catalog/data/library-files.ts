@@ -9,6 +9,11 @@ export type LibraryFile = {
   readonly colour: string;
   readonly tagline: string;
   readonly components: readonly string[];
+  /**
+   * The pieces the cover lays on its colour field, in order: a set and, optionally, words its variant's
+   * properties contain (`primary-medium`). Without it, the file's first sets.
+   */
+  readonly hero?: readonly { readonly set: string; readonly match?: string }[];
 };
 
 export const foundations: LibraryFile = {
@@ -24,6 +29,12 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'actions-inputs',
     name: 'Feitio · Actions & Inputs',
+    hero: [
+      { set: 'button', match: 'primary-medium-yes-default' },
+      { set: 'calendar' },
+      { set: 'combobox', match: 'open' },
+      { set: 'segmented-control' },
+    ],
     colour: 'group-4',
     tagline: 'Buttons, links and every way to type, pick and choose',
     components: [
@@ -62,6 +73,12 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'navigation',
     name: 'Feitio · Navigation',
+    hero: [
+      { set: 'tab-list', match: 'yes' },
+      { set: 'breadcrumbs' },
+      { set: 'tree' },
+      { set: 'nav' },
+    ],
     colour: 'group-1',
     tagline: 'Where you are, where you can go',
     components: [
@@ -82,6 +99,12 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'feedback-status',
     name: 'Feitio · Feedback & Status',
+    hero: [
+      { set: 'toast' },
+      { set: 'notice', match: 'ok' },
+      { set: 'tag', match: 'warn-medium' },
+      { set: 'empty-state' },
+    ],
     colour: 'group-3',
     tagline: 'What happened, what is wrong, what is next',
     components: [
@@ -123,6 +146,7 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'content-text',
     name: 'Feitio · Content & Text',
+    hero: [{ set: 'heading' }, { set: 'block' }, { set: 'code-block' }, { set: 'kbd' }],
     colour: 'group-5',
     tagline: 'Headings, reading text and the page around it',
     components: [
@@ -149,6 +173,7 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'overlays',
     name: 'Feitio · Overlays',
+    hero: [{ set: 'dialog' }, { set: 'drawer' }, { set: 'infotip-bubble' }],
     colour: 'text-soft',
     tagline: 'Paper laid on top of the screen',
     components: ['Dialog', 'Drawer', 'InfoTip'],
@@ -156,6 +181,12 @@ export const libraryFiles: readonly LibraryFile[] = [
   {
     slug: 'visualization',
     name: 'Feitio · Visualization',
+    hero: [
+      { set: 'stat-card' },
+      { set: 'heatmap' },
+      { set: 'progress-bar' },
+      { set: 'segmented-bar' },
+    ],
     colour: 'text',
     tagline: 'Numbers and how they change, drawn by hand',
     components: ['StatCard', 'ProgressBar', 'SegmentedBar', 'Heatmap', 'NetworkGraph'],

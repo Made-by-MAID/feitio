@@ -4,10 +4,11 @@ import { loadKit } from '../modules/catalog/actions/load-kit.ts';
 import { type LibraryFile, libraryFiles } from '../modules/catalog/data/library-files.ts';
 import { layOut, type Measure } from '../modules/design/calculations/lay-out.ts';
 import { scaleDesign } from '../modules/design/calculations/scale-design.ts';
-import type { DesignNode, TextStyle } from '../modules/design/data/node.ts';
+import type { DesignNode, FrameNode, TextStyle } from '../modules/design/data/node.ts';
 import { loadDrafts } from '../modules/docs/actions/load-drafts.ts';
 import { componentDoc } from '../modules/docs/calculations/component-doc.ts';
 import type { ComponentDoc } from '../modules/docs/data/component-doc.ts';
+import { corners, flex, frame, line, px } from '../modules/feitio/calculations/build.ts';
 import type { Theme } from '../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../modules/feitio/data/component-set.ts';
 import { createFontkitMeasurer } from '../modules/fonts/actions/create-fontkit-measurer.ts';
@@ -120,11 +121,26 @@ const heroSlots = [
  * The cover's hero: the first variant of up to five of the file's sets, enlarged to fill the colour
  * field (the first one wider than the field, cropped by its edge), staggered down it.
  */
-function heroes(sets: readonly ComponentSet[], measure: Measure): Hero[] {
+function heroes(
+  theme: Theme,
+  file: LibraryFile,
+  sets: readonly ComponentSet[],
+  measure: Measure,
+): Hero[] {
   if (sets.length === 1 && sets[0]?.key === 'icon') return iconHeroes(sets[0]);
+  const picks = (
+    file.hero ?? sets.map((s) => ({ set: s.key, match: undefined as string | undefined }))
+  )
+    .map((pick) => {
+      const set = sets.find((s) => s.key === pick.set);
+      const variant =
+        set?.variants.find((v) => !pick.match || v.props.join('-').includes(pick.match)) ??
+        set?.variants[0];
+      return set && variant ? { set, variant } : undefined;
+    })
+    .filter((p) => p !== undefined);
   let y = 90;
-  return sets.slice(0, heroSlots.length).flatMap((set, i) => {
-    const variant = set.variants[0];
+  return picks.slice(0, heroSlots.length).flatMap(({ set, variant }, i) => {
     const slot = heroSlots[i];
     if (!variant || !slot) return [];
     const natural = layOut(variant.design, { x: 0, y: 0 }, measure).box;
@@ -134,8 +150,20 @@ function heroes(sets: readonly ComponentSet[], measure: Measure): Hero[] {
       key: `hero-${i + 1}`,
       instanceOf: componentKey(set, variant.props),
     } as DesignNode;
-    const hero = { design, at: { x: slot.x, y } };
-    y += natural.h * scale + 56;
+    // A piece without paper of its own (tabs, a tree, a chart) is laid on a sheet, to read on the colour.
+    const bare = design.kind === 'frame' && !(design as FrameNode).fill;
+    const pad = 28;
+    const laidOn = bare
+      ? frame(`sheet-${i + 1}`, 'sheet', [design], {
+          layout: flex('row', px(0), [px(pad), px(pad), px(pad), px(pad)]),
+          fill: theme.color('surface'),
+          stroke: line(theme, theme.color('text')),
+          radius: corners(theme)?.map((r) => px(r.value * 3)) as FrameNode['radius'],
+          shadows: [theme.shadow('lift')],
+        })
+      : design;
+    const hero = { design: laidOn, at: { x: slot.x, y } };
+    y += natural.h * scale + 56 + (bare ? pad * 2 : 0);
     return [hero];
   });
 }
@@ -148,7 +176,11 @@ function coverPage(
   ctx: ShapeContext,
   id: string,
 ): PagePlan {
-  const laid = layOut(cover(theme, file, heroes(sets, measure), measure), { x: 0, y: 0 }, measure);
+  const laid = layOut(
+    cover(theme, file, heroes(theme, file, sets, measure), measure),
+    { x: 0, y: 0 },
+    measure,
+  );
   return {
     id,
     name: 'Cover',
