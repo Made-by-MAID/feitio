@@ -25,7 +25,8 @@ share.
 3. **Orange is rare.** One main action per screen gets `accent`. Links and notes use
    `accent-strong`. Never orange for decoration.
 4. **Type:** Alegreya Sans for headings and anything you act on, Alegreya for reading, italic for
-   process notes (`feitio-note`).
+   process notes (`feitio-note`). Set text with a text style, `font: var(--feitio-typography-ui-small)`
+   or the class `feitio-typography-ui-small` (body, h1 to h3, ui-body, ui-small, caption, tag...).
 5. **Shape:** the uneven radius (`--feitio-radius`) on blocks and controls; borders are the 1px ink
    line; what floats is lifted paper (`feitio-lift`) and arrives with `feitio-place`.
 6. **Motion:** the base CSS already transitions every change of state. Add no motion that nobody

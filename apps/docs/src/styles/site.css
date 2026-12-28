@@ -569,6 +569,10 @@ body {
   color: var(--feitio-color-text-soft);
   border-bottom-color: var(--feitio-color-text);
 }
+/* The text styles: a style's name stays on one line. */
+.attrs .styles td:first-child code {
+  white-space: nowrap;
+}
 code {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 0.92em;

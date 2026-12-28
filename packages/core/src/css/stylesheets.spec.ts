@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
+import base from '../../tokens/base.tokens.json';
 import { readTextFile } from '../tokens/actions/read-text-file.ts';
+import { flattenTokens } from '../tokens/calculations/flatten-tokens.ts';
+import type { TokenGroup } from '../tokens/data/token.ts';
 import { definedVariables, usedVariables } from './calculations/css-variables.ts';
 import { hiddenOpenStates } from './calculations/hidden-open-states.ts';
 
@@ -54,4 +57,21 @@ test('the components read no Feitio variable that the tokens or the base do not 
 test('no open state of a component is left invisible: opacity 0 only where an entry starts', async () => {
   const components = (await readTextFile(join(cssFolder, 'components.css'))) ?? '';
   expect(hiddenOpenStates(components)).toEqual([]);
+});
+
+test('every text style has its class in the base, and every class in the base is a text style', async () => {
+  const css = (await readTextFile(join(cssFolder, 'base.css'))) ?? '';
+  const styles = flattenTokens(base as unknown as TokenGroup)
+    .filter((token) => token.type === 'typography')
+    .map((token) => token.path.slice(1).join('-'));
+  const classes = [
+    ...css.matchAll(
+      /\.feitio-typography-([a-z0-9-]+) \{\n\s+font: var\(--feitio-typography-([a-z0-9-]+)\);/g,
+    ),
+  ]
+    .filter((match) => match[1] === match[2])
+    .map((match) => match[1]);
+  const named = [...css.matchAll(/\.feitio-typography-([a-z0-9-]+)/g)].map((match) => match[1]);
+  expect(classes).toEqual(styles);
+  expect(named).toEqual(styles);
 });

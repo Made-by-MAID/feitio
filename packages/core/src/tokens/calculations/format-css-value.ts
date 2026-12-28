@@ -1,4 +1,11 @@
-import type { ColorValue, Dimension, ShadowValue, TokenType, TokenValue } from '../data/token.ts';
+import type {
+  ColorValue,
+  Dimension,
+  ShadowValue,
+  TokenType,
+  TokenValue,
+  TypographyValue,
+} from '../data/token.ts';
 import { cssVariableName } from './css-variable-name.ts';
 
 const GENERIC_FAMILIES = new Set([
@@ -35,6 +42,17 @@ function shadow({ color: ink, offsetX, offsetY, blur, spread }: ShadowValue): st
   return [offsetX, offsetY, blur, spread].map(dimension).concat(inkCss).join(' ');
 }
 
+function part<T>(value: T | string, write: (value: T) => string): string {
+  return typeof value === 'string' ? reference(value) : write(value);
+}
+
+/** A text style as the `font` shorthand: weight, size, line height (when it has one), family. */
+function typography({ fontFamily, fontSize, fontWeight, lineHeight }: TypographyValue): string {
+  const size = part(fontSize, dimension);
+  const line = lineHeight === undefined ? '' : ` / ${part(lineHeight, String)}`;
+  return `${part(fontWeight, String)} ${size}${line} ${part(fontFamily, family)}`;
+}
+
 function mismatch(type: TokenType, value: TokenValue): never {
   throw new Error(`a ${type} token cannot hold ${JSON.stringify(value)}`);
 }
@@ -62,6 +80,10 @@ export function formatCssValue(type: TokenType, value: TokenValue): string {
     case 'shadow':
       return typeof value === 'object' && 'offsetX' in value
         ? shadow(value)
+        : mismatch(type, value);
+    case 'typography':
+      return typeof value === 'object' && 'fontFamily' in value
+        ? typography(value)
         : mismatch(type, value);
   }
 }

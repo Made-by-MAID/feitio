@@ -43,6 +43,29 @@ describe('renderCss', () => {
     );
   });
 
+  test('a typography token is a font shorthand, and its letter spacing a variable beside it', () => {
+    const withType: TokenGroup = {
+      typography: {
+        $type: 'typography',
+        h1: {
+          $value: {
+            fontFamily: '{font.ui}',
+            fontSize: '{font-size.h1}',
+            fontWeight: 800,
+            lineHeight: 1.08,
+            letterSpacing: { value: -0.055, unit: 'rem' },
+          },
+        },
+        small: {
+          $value: { fontFamily: '{font.ui}', fontSize: '{font-size.small}', fontWeight: 500 },
+        },
+      },
+    };
+    expect(renderCss(withType, [], 'casa')).toContain(
+      '    --feitio-typography-h1: 800 var(--feitio-font-size-h1) / 1.08 var(--feitio-font-ui);\n    --feitio-typography-h1-letter-spacing: -0.055rem;\n    --feitio-typography-small: 500 var(--feitio-font-size-small) var(--feitio-font-ui);\n  }',
+    );
+  });
+
   test('writes base tokens on :root', () => {
     expect(css).toContain(':root {\n    --feitio-space-1: 0.25rem;\n  }');
   });

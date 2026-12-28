@@ -50,6 +50,12 @@
   },
   "overrides": [
     {
+      "includes": ["packages/core/css/tokens.css"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": ["**/*.astro"],
       "linter": {
         "rules": {

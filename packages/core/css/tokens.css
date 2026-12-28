@@ -45,6 +45,21 @@
   :root,
   [data-theme],
   [data-mode] {
+    --feitio-typography-body: var(--feitio-font-weight-regular) var(--feitio-font-size-body) / var(--feitio-line-height-text) var(--feitio-font-text);
+    --feitio-typography-h1: var(--feitio-font-weight-heavy) var(--feitio-font-size-h1) / var(--feitio-line-height-heading) var(--feitio-font-ui);
+    --feitio-typography-h1-letter-spacing: -0.055rem;
+    --feitio-typography-h2: var(--feitio-font-weight-bold) var(--feitio-font-size-h2) / var(--feitio-line-height-heading) var(--feitio-font-ui);
+    --feitio-typography-h3: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) / var(--feitio-line-height-heading) var(--feitio-font-ui);
+    --feitio-typography-ui-h3-bold: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    --feitio-typography-ui-body: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    --feitio-typography-ui-body-bold: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    --feitio-typography-ui-small: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    --feitio-typography-ui-small-bold: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    --feitio-typography-ui-small-heavy: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    --feitio-typography-caption: var(--feitio-font-weight-medium) var(--feitio-font-size-small) / var(--feitio-line-height-text) var(--feitio-font-ui);
+    --feitio-typography-tag: var(--feitio-font-weight-bold) var(--feitio-font-size-small) / var(--feitio-line-height-heading) var(--feitio-font-ui);
+    --feitio-typography-tag-medium: var(--feitio-font-weight-medium) var(--feitio-font-size-small) / var(--feitio-line-height-heading) var(--feitio-font-ui);
+    --feitio-typography-segmented: var(--feitio-font-weight-bold) 0.85rem var(--feitio-font-ui);
     --feitio-shadow-lift: 5px 6px 0px 0px var(--feitio-color-shadow);
   }
 

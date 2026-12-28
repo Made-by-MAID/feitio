@@ -47,6 +47,37 @@ describe('formatCssValue', () => {
     expect(formatCssValue('shadow', shadow)).toBe('5px 6px 0px 0px var(--feitio-color-shadow)');
   });
 
+  test('a typography token becomes a font shorthand, its references pointing at the variables', () => {
+    const style = {
+      fontFamily: '{font.ui}',
+      fontSize: '{font-size.small}',
+      fontWeight: '{font-weight.bold}',
+      lineHeight: '{line-height.heading}',
+    };
+    expect(formatCssValue('typography', style)).toBe(
+      'var(--feitio-font-weight-bold) var(--feitio-font-size-small) / var(--feitio-line-height-heading) var(--feitio-font-ui)',
+    );
+  });
+
+  test('a typography token takes values as well as references', () => {
+    const style = {
+      fontFamily: ['Alegreya Sans', 'sans-serif'],
+      fontSize: { value: 0.85, unit: 'rem' },
+      fontWeight: 700,
+      lineHeight: 1.2,
+    } as const;
+    expect(formatCssValue('typography', style)).toBe(
+      '700 0.85rem / 1.2 "Alegreya Sans", sans-serif',
+    );
+  });
+
+  test("a typography token with no line height keeps the font's own", () => {
+    const style = { fontFamily: '{font.ui}', fontSize: '{font-size.body}', fontWeight: 500 };
+    expect(formatCssValue('typography', style)).toBe(
+      '500 var(--feitio-font-size-body) var(--feitio-font-ui)',
+    );
+  });
+
   test('a reference anywhere becomes the variable it names', () => {
     expect(formatCssValue('dimension', '{space.3}')).toBe('var(--feitio-space-3)');
   });
@@ -60,6 +91,7 @@ describe('formatCssValue', () => {
     ['number', { value: 1, unit: 'px' }],
     ['cubicBezier', 12],
     ['shadow', 12],
+    ['typography', 12],
   ] as const)('refuses a %s token holding %p', (type, value) => {
     expect(() => formatCssValue(type, value)).toThrow(`a ${type} token cannot hold`);
   });

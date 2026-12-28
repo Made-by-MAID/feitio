@@ -193,11 +193,10 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-h3-bold);
   }
   .feitio-link-card > span {
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-text);
+    font: var(--feitio-typography-caption);
     color: var(--feitio-color-text-soft);
   }
 
@@ -211,7 +210,7 @@
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     translate: 0 -200%;
   }
   .feitio-skip-link:focus {
@@ -275,7 +274,7 @@
     gap: var(--feitio-space-2);
     min-block-size: var(--feitio-control-min-size);
     padding: var(--feitio-control-padding-block) var(--feitio-control-padding-inline);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-text);
     text-decoration: none;
     background: var(--feitio-color-surface-top);
@@ -345,8 +344,7 @@
     gap: var(--feitio-space-1);
     padding: calc(var(--feitio-space-1) / 2) var(--feitio-inset-word);
     border-radius: var(--feitio-radius);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-tag);
     color: var(--feitio-color-text);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text-soft);
@@ -433,8 +431,7 @@
     align-items: start;
     padding: var(--feitio-space-3);
     border-radius: var(--feitio-radius);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-tag-medium);
     color: var(--feitio-color-text);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text-soft);
@@ -573,8 +570,7 @@
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
     box-shadow: var(--feitio-shadow-lift);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-tag-medium);
     pointer-events: auto;
   }
   .feitio-toast[data-status="ok"] {
@@ -669,7 +665,7 @@
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
     box-shadow: var(--feitio-shadow-lift);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-menu-list:popover-open {
     animation: feitio-place var(--feitio-duration-place) var(--feitio-easing-place);
@@ -847,10 +843,10 @@
     font-family: var(--feitio-font-ui);
   }
   .feitio-label {
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
   }
   .feitio-hint {
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-input,
@@ -859,7 +855,7 @@
     min-block-size: var(--feitio-control-min-size);
     margin: 0;
     padding: 0 var(--feitio-space-3);
-    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     color: var(--feitio-color-text);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
@@ -913,7 +909,7 @@
   .feitio-textarea-count {
     display: block;
     text-align: end;
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     font-variant-numeric: tabular-nums;
     color: var(--feitio-color-text-soft);
   }
@@ -991,7 +987,7 @@
   .feitio-rich-text-editor .tools button {
     min-block-size: var(--feitio-control-min-size-small);
     padding: 0 var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-text);
     background: transparent;
     border: var(--feitio-border-width) solid transparent;
@@ -1039,7 +1035,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--feitio-space-1);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-error);
   }
   .feitio-select {
@@ -1053,7 +1049,7 @@
     inline-size: 100%;
     min-block-size: var(--feitio-control-min-size);
     padding: 0 calc(var(--feitio-space-3) + 1.5rem) 0 var(--feitio-space-3);
-    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     color: var(--feitio-color-text);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
@@ -1102,7 +1098,7 @@
     align-items: center;
     gap: var(--feitio-space-2);
     min-block-size: 32px;
-    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     cursor: pointer;
   }
   .feitio-choice input {
@@ -1141,7 +1137,7 @@
     align-items: center;
     gap: var(--feitio-space-3);
     min-block-size: 40px;
-    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     cursor: pointer;
   }
   .feitio-switch input {
@@ -1194,7 +1190,7 @@
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
-    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     font-variant-numeric: tabular-nums;
   }
   .feitio-time-field:focus-within {
@@ -1230,7 +1226,7 @@
     position: relative;
     margin-inline-start: var(--feitio-space-2);
     padding: 0.1rem var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-text);
     background: transparent;
     border: var(--feitio-border-width) solid var(--feitio-color-line);
@@ -1264,7 +1260,7 @@
       2
     );
     max-inline-size: 100%;
-    font: var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
   }
   .feitio-date-input .box .feitio-input {
     padding-inline-end: calc(var(--feitio-control-min-size-small) + var(--feitio-space-2));
@@ -1307,7 +1303,7 @@
     display: none;
   }
   .feitio-date-input .weekday {
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-date-input .weekday:empty {
@@ -1342,7 +1338,7 @@
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
     box-shadow: var(--feitio-shadow-lift);
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     font-variant-numeric: tabular-nums;
   }
   .feitio-calendar .head {
@@ -1417,7 +1413,7 @@
   }
   .feitio-date-range .days {
     padding-block-end: var(--feitio-space-2);
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-date-range .days:empty {
@@ -1441,7 +1437,7 @@
     font-variant-numeric: tabular-nums;
   }
   .feitio-number .unit {
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
 
@@ -1579,7 +1575,7 @@
   .feitio-choice-card .description,
   .feitio-choice-card .meta {
     display: block;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-choice-card .meta {
@@ -1630,7 +1626,7 @@
     gap: var(--feitio-space-2);
     margin: 0;
     padding-inline-start: 1.2em;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     color: var(--feitio-color-text-soft);
   }
   @container (min-width: 40rem) {
@@ -1670,7 +1666,7 @@
     gap: 2px;
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
-    font: var(--feitio-font-weight-bold) 0.85rem var(--feitio-font-ui);
+    font: var(--feitio-typography-segmented);
   }
   .feitio-segmented button {
     position: relative;
@@ -1704,7 +1700,7 @@
     padding-inline: var(--feitio-space-3);
   }
   .feitio-filter .count {
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   /* The field and what waits under and inside it: a line filling while the search waits (debounce),
@@ -1813,7 +1809,7 @@
     inline-size: auto;
     max-inline-size: 100%;
     padding-inline-start: var(--feitio-space-3);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body-bold);
     color: var(--feitio-color-text);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-line);
@@ -1910,7 +1906,7 @@
     min-block-size: var(--feitio-control-min-size-small);
     margin: 0;
     padding: 0;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     color: inherit;
     text-overflow: ellipsis;
     background: transparent;
@@ -1962,7 +1958,7 @@
     min-inline-size: 100%;
     max-inline-size: calc(100vw - var(--feitio-space-4));
     padding: var(--feitio-space-1);
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
@@ -2022,7 +2018,7 @@
     align-items: center;
     gap: var(--feitio-space-1);
     padding-inline-start: var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     background: var(--feitio-color-surface-raised);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
@@ -2051,7 +2047,7 @@
     block-size: 0.9em;
   }
   .feitio-combobox .limit {
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-combobox .limit:empty {
@@ -2076,7 +2072,7 @@
     gap: var(--feitio-space-2);
   }
   .feitio-tree .count {
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     font-variant-numeric: tabular-nums;
     color: var(--feitio-color-text-soft);
   }
@@ -2195,7 +2191,7 @@
     margin-inline-start: calc(var(--feitio-space-2) * -1);
   }
   .feitio-reorder[data-layout="tiles"] .name {
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body-bold);
     overflow-wrap: anywhere;
   }
   .feitio-reorder[data-layout="tiles"] li[data-hidden] {
@@ -2351,7 +2347,7 @@
     block-size: calc(var(--feitio-space-5) * 2.5);
     padding: 0;
     overflow: hidden;
-    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-heavy);
     color: var(--feitio-color-text-soft);
     text-decoration: none;
     background: var(--feitio-color-surface-raised);
@@ -2496,7 +2492,7 @@
     gap: var(--feitio-space-2);
     background: color-mix(in oklch, var(--feitio-color-surface) 72%, transparent);
     border-radius: inherit;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-text);
     opacity: 0;
     visibility: hidden;
@@ -2565,7 +2561,7 @@
     display: flex;
     align-items: center;
     gap: var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-h3-bold);
     color: var(--feitio-color-error);
   }
   .feitio-error-summary ul {
@@ -2607,7 +2603,7 @@
   }
   .feitio-empty h3 {
     margin: 0;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-h3-bold);
   }
   .feitio-empty p {
     margin: 0;
@@ -2628,7 +2624,7 @@
   .feitio-table {
     inline-size: 100%;
     border-collapse: collapse;
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
   }
@@ -2636,8 +2632,7 @@
     caption-side: top;
     text-align: start;
     padding-block-end: var(--feitio-space-3);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-h3);
   }
   .feitio-table th,
   .feitio-table td {
@@ -2784,7 +2779,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--feitio-space-3);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-data-table > .views > .summary {
@@ -2800,7 +2795,7 @@
     color: var(--feitio-color-surface);
     background: var(--feitio-color-text);
     border-radius: var(--feitio-radius);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body-bold);
   }
   .feitio-data-table[data-selecting] > .selection {
     display: flex;
@@ -2931,12 +2926,11 @@
     border-top: var(--feitio-border-width) solid var(--feitio-color-line);
   }
   .feitio-summary-list dt {
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-tag);
   }
   .feitio-summary-list dd {
     margin: 0;
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     line-height: 1.4;
   }
   .feitio-summary-list .change {
@@ -2973,8 +2967,7 @@
   .feitio-task-list .name {
     display: grid;
     gap: var(--feitio-space-1);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-tag-medium);
   }
   .feitio-task-list .name a {
     font-weight: var(--feitio-font-weight-bold);
@@ -2989,7 +2982,7 @@
     display: grid;
     gap: var(--feitio-space-3);
     justify-items: start;
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-pagination ul {
     margin: 0;
@@ -3111,7 +3104,7 @@
   .feitio-diff .fold > summary {
     display: block;
     padding: var(--feitio-space-1) var(--feitio-space-3);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-text-soft);
     background: var(--feitio-color-surface-raised);
     cursor: pointer;
@@ -3152,7 +3145,7 @@
     align-items: center;
     gap: var(--feitio-space-1) var(--feitio-space-2);
     padding: var(--feitio-space-1) var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     background: var(--feitio-color-surface-raised);
     border-bottom: var(--feitio-border-width) solid var(--feitio-color-line);
     border-start-start-radius: var(--feitio-radius-top-left);
@@ -3294,7 +3287,7 @@
   .feitio-markdown-editor .broken {
     margin: 0;
     padding: 0 var(--feitio-space-3) var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-error);
   }
   .feitio-markdown-editor .broken:empty {
@@ -3306,7 +3299,7 @@
     inline-size: max-content;
     max-inline-size: min(24rem, 100%);
     padding: var(--feitio-space-1);
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     background: var(--feitio-color-surface-top);
     border: var(--feitio-border-width) solid var(--feitio-color-text);
     border-radius: var(--feitio-radius);
@@ -3413,7 +3406,7 @@
     gap: var(--feitio-space-1) var(--feitio-space-3);
     margin: 0;
     padding: 0;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     list-style: none;
   }
   .feitio-graph .legend li {
@@ -3478,7 +3471,7 @@
     inline-size: 100%;
     flex-direction: column;
     gap: var(--feitio-space-2);
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-progress .rail,
   .feitio-segmented-bar .rail {
@@ -3541,7 +3534,7 @@
     flex-direction: column;
     gap: var(--feitio-space-2);
     margin: 0;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-segmented-bar figcaption {
     font-weight: var(--feitio-font-weight-bold);
@@ -3796,7 +3789,7 @@
     inline-size: var(--feitio-space-5);
     block-size: var(--feitio-space-5);
     overflow: hidden;
-    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-heavy);
     line-height: 1;
     color: var(--feitio-color-text);
     background: var(--feitio-color-surface-raised);
@@ -3946,8 +3939,7 @@
   }
   .feitio-drawer .drawer-header h2 {
     margin: 0;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-h3);
   }
   .feitio-drawer .drawer-header .close {
     margin-inline-start: auto;
@@ -4008,7 +4000,7 @@
     translate: 0 calc(-100% - 2px);
   }
   .feitio-app-header .brand {
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-h3-bold);
     color: var(--feitio-color-text);
     text-decoration: none;
   }
@@ -4161,7 +4153,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-page-header .facts li {
@@ -4194,7 +4186,7 @@
     flex-basis: 100%;
     margin: 0;
     text-align: end;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   /* A phone: the trail, the title, the status on its own line, the facts, the actions in one row. */
@@ -4218,7 +4210,7 @@
     align-items: center;
     gap: var(--feitio-space-1);
     min-block-size: var(--feitio-control-min-size-small);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-accent-strong);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -4236,7 +4228,7 @@
     margin: 0;
     max-inline-size: var(--feitio-measure-reading);
     color: var(--feitio-color-text-soft);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   /* A page's switch (a filter) is as wide as its options. */
   .feitio-page > .feitio-segmented {
@@ -4384,7 +4376,7 @@
   .feitio-nav {
     display: grid;
     gap: var(--feitio-space-5);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-nav .group {
     display: grid;
@@ -4496,7 +4488,7 @@
      right. The level indents the row inside it, so the current row's raised paper and the focus ring
      run the full width. The current item is bold on raised paper; a filter's match is marked. */
   .feitio-treeview {
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text);
   }
   .feitio-treeview ul {
@@ -4620,7 +4612,7 @@
   .feitio-tabs {
     position: relative;
     inline-size: 100%;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body-bold);
   }
   .feitio-tabs > ul {
     display: flex;
@@ -4718,7 +4710,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--feitio-space-1) var(--feitio-space-2);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-breadcrumbs li {
     display: inline-flex;
@@ -4755,8 +4747,7 @@
 
   /* Details: o que é de apoio, fechado até a pessoa pedir. */
   .feitio-details {
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-text);
+    font: var(--feitio-typography-caption);
   }
   .feitio-details summary {
     display: inline-flex;
@@ -4794,7 +4785,7 @@
     transition: none;
   }
   .feitio-anchor {
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-anchor .title {
     margin: 0 0 var(--feitio-space-2);
@@ -4857,7 +4848,7 @@
   .feitio-footer {
     padding: var(--feitio-space-5) var(--feitio-space-4);
     border-block-start: var(--feitio-border-width) solid var(--feitio-color-line);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-footer .inner {
@@ -4923,7 +4914,7 @@
     gap: var(--feitio-space-2);
     color: var(--feitio-color-text);
     text-decoration: none;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-h3-bold);
   }
   .feitio-header .areas {
     display: none;
@@ -4936,7 +4927,7 @@
     padding: 0 var(--feitio-space-2);
     color: var(--feitio-color-text);
     text-decoration: none;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     border: var(--feitio-border-width) solid transparent;
     border-radius: var(--feitio-radius);
   }
@@ -5019,7 +5010,7 @@
     border-color: var(--feitio-color-line);
   }
   .feitio-chat-thread .who {
-    font: var(--feitio-font-weight-heavy) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-heavy);
   }
   .feitio-chat-thread .who .time {
     font-weight: var(--feitio-font-weight-medium);
@@ -5051,13 +5042,13 @@
   }
   .feitio-chat-thread .message > .why {
     margin: 0;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-error);
   }
   .feitio-chat-thread .event {
     align-self: center;
     text-align: center;
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-chat-thread .event p {
@@ -5117,7 +5108,7 @@
     justify-content: flex-end;
   }
   .feitio-chat-composer .hint {
-    font: var(--feitio-font-weight-medium) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-chat-composer[data-state="off"] {
@@ -5287,11 +5278,11 @@
   .feitio-example .about {
     padding: var(--feitio-space-3) var(--feitio-space-4);
     border-top: var(--feitio-border-width) solid var(--feitio-color-line);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
   }
   .feitio-example .about h3 {
     margin: 0;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-body) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-body-bold);
   }
   .feitio-example .about p {
     margin: var(--feitio-space-1) 0 0;
@@ -5397,8 +5388,7 @@
   }
   .feitio-dialog h2 {
     margin: 0;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-h3) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-h3);
   }
   .feitio-dialog p,
   .feitio-dialog ul {
@@ -5466,7 +5456,7 @@
     gap: var(--feitio-space-2);
     margin: 0;
     padding: var(--feitio-space-2) var(--feitio-space-3);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
   }
   .feitio-dodont .do .verdict {
     color: var(--feitio-color-ok);
@@ -5485,7 +5475,7 @@
   .feitio-dodont .why {
     margin: 0;
     padding: 0 var(--feitio-space-4) var(--feitio-space-4);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
 
@@ -5506,8 +5496,7 @@
     border-collapse: separate;
     border-spacing: var(--feitio-space-1);
     margin: calc(var(--feitio-space-1) * -1);
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
-    line-height: var(--feitio-line-height-heading);
+    font: var(--feitio-typography-tag-medium);
     color: var(--feitio-color-text-soft);
   }
   .feitio-heatmap caption {
@@ -5582,7 +5571,7 @@
     gap: var(--feitio-space-1) var(--feitio-space-3);
     padding: 0;
     list-style: none;
-    font: var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small);
     color: var(--feitio-color-text-soft);
   }
   .feitio-heatmap > .legend > li {
@@ -6079,7 +6068,7 @@
     gap: var(--feitio-space-1);
     min-block-size: var(--feitio-control-min-size-small);
     padding: 0;
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     white-space: nowrap;
     color: var(--feitio-color-text-soft);
     background: none;
@@ -6143,7 +6132,7 @@
     gap: var(--feitio-space-1);
     min-block-size: var(--feitio-control-min-size);
     padding: var(--feitio-space-2);
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
     color: var(--feitio-color-text-soft);
     background: none;
     border: var(--feitio-border-width) dashed var(--feitio-color-text-soft);
@@ -6211,7 +6200,7 @@
     gap: var(--feitio-space-2);
   }
   .feitio-kanban-card.draft label {
-    font: var(--feitio-font-weight-bold) var(--feitio-font-size-small) var(--feitio-font-ui);
+    font: var(--feitio-typography-ui-small-bold);
   }
   .feitio-kanban-card.draft .actions {
     display: flex;
