@@ -55,8 +55,10 @@ describe('referenceMarkup', () => {
     expect(referenceMarkup('link-card', ['hover'])).toContain('shadow-lift');
     expect(referenceMarkup('tab-list', ['yes'])).toContain('<span class="count">');
     expect(referenceMarkup('segmented-control', ['2'])).toContain('aria-pressed="true">Week');
-    expect(referenceMarkup('breadcrumbs', ['3'])).toContain('Projects</a>');
-    expect(referenceMarkup('breadcrumbs', ['2'])).toContain('aria-current="page">Projects');
+    expect(referenceMarkup('breadcrumbs', ['3', 'default'])).toContain('Projects</a>');
+    expect(referenceMarkup('breadcrumbs', ['2', 'default'])).toContain(
+      'aria-current="page">Projects',
+    );
     expect(referenceMarkup('icon', ['info'])).toContain('#feitio-info');
   });
 
