@@ -5,9 +5,9 @@ import { iconDesign } from '../../modules/feitio/calculations/icon-design.ts';
 import type { Theme } from '../../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../../modules/feitio/data/component-set.ts';
 import type { Icon } from '../../modules/feitio/data/icon.ts';
-import { iconMarkup } from '../../modules/render/calculations/markup.ts';
+import { focusStyle, iconMarkup } from '../../modules/render/calculations/markup.ts';
 import { smallButton } from './controls.ts';
-import { inherited, lineRoom, restyled, round, wideLine } from './parts.ts';
+import { focusRing, inherited, lineRoom, restyled, round, wideLine } from './parts.ts';
 
 type Card = { readonly title: string; readonly detail: string; readonly fixed?: boolean };
 type Column = {
@@ -48,6 +48,7 @@ const columns: readonly Column[] = [
 
 type Icons = { check: Icon; down: Icon; plus: Icon };
 type Look = { readonly empty: boolean; readonly over: boolean };
+type Mode = { readonly over: boolean; readonly creating: boolean };
 
 /** The folder's sizes, from the CSS: the tab 2.25rem, the column 17rem (11rem empty), at least 26rem tall. */
 export const folder = { tab: 36, col: 272, colEmpty: 176, minHeight: 416 } as const;
@@ -70,6 +71,19 @@ function moveButton(theme: Theme, icons: Icons): FrameNode {
       iconDesign(icons.down, 17.6, theme.color('text'), { instance: true }),
     ],
   };
+}
+
+/** The strip of tape across a card's top, 3.5rem wide, half over the card. */
+function tape(theme: Theme, width: number): FrameNode {
+  return frame('tape', 'tape', [], {
+    h: 'fix',
+    v: 'fix',
+    width: 56,
+    height: theme.num('space.4').value,
+    at: { x: (width - 56) / 2, y: -theme.num('space.2').value },
+    fill: theme.color('line'),
+    opacity: 0.8,
+  });
 }
 
 /** The card: lifted paper in an ink line, the tape across its top (drawn straight: Penpot's boards here do not turn). */
@@ -107,20 +121,67 @@ function card(theme: Theme, icons: Icons, item: Card, index: number, width: numb
       shadows: [theme.shadow('lift')],
     },
   );
-  const tape = frame('tape', 'tape', [], {
-    h: 'fix',
-    v: 'fix',
-    width: 56,
-    height: theme.num('space.4').value,
-    at: { x: (width - 56) / 2, y: -theme.num('space.2').value },
-    fill: theme.color('line'),
-    opacity: 0.8,
-  });
-  return frame(`card-${index}`, item.title, [paper, tape], {
+  return frame(`card-${index}`, item.title, [paper, tape(theme, width)], {
     h: 'fix',
     v: 'fix',
     width,
     height: cardHeight(item.fixed === true),
+  });
+}
+
+/** The new card's form, opened by the add button: a card not pinned yet, its field focused, Save and Cancel. */
+export const draftHeight = 24 + 19.2 + 8 + 82 + 8 + 32 + 16 + 2;
+
+function draftCard(theme: Theme, icons: Icons, width: number): FrameNode {
+  const border = theme.num('border.width').value;
+  const s2 = theme.num('space.2');
+  const field = frame('field', 'textarea', [], {
+    h: 'fill',
+    v: 'fix',
+    height: 82 - 2 * border,
+    fill: theme.color('surface-top'),
+    stroke: line(theme, theme.color('text')),
+    radius: corners(theme),
+    margin: lineRoom(border),
+    ...focusRing(theme),
+  });
+  const actions = frame(
+    'actions',
+    'actions',
+    [
+      // Siblings need keys of their own: their shapes' ids are made from them.
+      { ...smallButton(theme, icons.check, 'Save', 'small', 'primary'), key: 'save' },
+      { ...smallButton(theme, icons.check, 'Cancel'), key: 'cancel' },
+    ],
+    { layout: flex('row', s2, [px(0), px(0), px(0), px(0)]) },
+  );
+  const paper = frame(
+    'card',
+    'new card',
+    [text('label', 'Title', theme.text('ui-small-bold', 'text')), field, actions],
+    {
+      h: 'fix',
+      v: 'fix',
+      width: width - 2 * border,
+      height: draftHeight - 2 * border,
+      at: { x: border, y: border },
+      layout: flex('column', s2, [
+        theme.num('space.4'),
+        theme.num('space.3'),
+        theme.num('space.3'),
+        theme.num('space.3'),
+      ]),
+      fill: theme.color('surface-top'),
+      stroke: line(theme, theme.color('text')),
+      radius: corners(theme),
+      shadows: [theme.shadow('lift')],
+    },
+  );
+  return frame('draft', 'new card', [paper, tape(theme, width)], {
+    h: 'fix',
+    v: 'fix',
+    width,
+    height: draftHeight,
   });
 }
 
@@ -166,8 +227,9 @@ function columnContent(
   icons: Icons,
   column: Column,
   inner: number,
-  over: boolean,
+  mode: Mode,
 ): DesignNode[] {
+  const over = mode.over;
   return [
     ...(column.cards.length === 0 && column.empty
       ? [
@@ -183,8 +245,30 @@ function columnContent(
       : []),
     ...(over ? [landing(theme, inner)] : []),
     ...column.cards.map((c, i) => card(theme, icons, c, i, inner)),
-    ...(column.add ? [addButton(theme, icons)] : []),
+    // Creating, the add button hides and the new card's form takes its place.
+    ...(column.add
+      ? [mode.creating ? draftCard(theme, icons, inner) : addButton(theme, icons)]
+      : []),
   ];
+}
+
+/** How tall a folder's content is: its pieces and the space.5 between them. */
+export function contentHeight(column: Column, mode: Mode): number {
+  const pieces = [
+    ...(column.cards.length === 0 && column.empty ? [25.6] : []),
+    ...(mode.over ? [cardHeight(false)] : []),
+    ...column.cards.map((c) => cardHeight(c.fixed === true)),
+    ...(column.add ? [mode.creating ? draftHeight : 46] : []),
+  ];
+  return pieces.reduce((a, b) => a + b, 0) + 40 * Math.max(0, pieces.length - 1);
+}
+
+/** A folder's height: the tab and space.4 above the content, space.3 below, at least 26rem; they all take the tallest. */
+export function boardHeight(mode: (column: Column) => Mode): number {
+  return Math.max(
+    folder.minHeight,
+    ...columns.map((c) => folder.tab + 24 + contentHeight(c, mode(c)) + 16),
+  );
 }
 
 function head(theme: Theme, column: Column, look: Look): FrameNode {
@@ -237,13 +321,14 @@ function folderColumn(
   column: Column,
   width: number,
   height: number,
-  over: boolean,
+  mode: Mode,
 ): FrameNode {
+  const over = mode.over;
   const empty = column.cards.length === 0;
   const look = { empty, over };
   const inset = theme.num('space.3').value;
   const inner = width - 2 * inset;
-  const body = frame('folder', 'folder', columnContent(theme, icons, column, inner, over), {
+  const body = frame('folder', 'folder', columnContent(theme, icons, column, inner, mode), {
     h: 'fix',
     v: 'fix',
     width: width - 2,
@@ -285,8 +370,17 @@ function folderColumn(
   });
 }
 
-function board(theme: Theme, icons: Icons, dragging: boolean): FrameNode {
+function modeOf(state: string): (column: Column) => Mode {
+  return (column) => ({
+    over: state === 'dragging' && column.id === 'review',
+    creating: state === 'creating',
+  });
+}
+
+function board(theme: Theme, icons: Icons, state: string): FrameNode {
   const gap = theme.num('space.3').value;
+  const mode = modeOf(state);
+  const height = boardHeight(mode);
   return frame(
     'kanban',
     'Kanban',
@@ -296,8 +390,8 @@ function board(theme: Theme, icons: Icons, dragging: boolean): FrameNode {
         icons,
         c,
         c.cards.length === 0 && !c.add ? folder.colEmpty : folder.col,
-        folder.minHeight,
-        dragging && c.id === 'review',
+        height,
+        mode(c),
       ),
     ),
     {
@@ -357,20 +451,26 @@ function phone(theme: Theme, icons: Icons): FrameNode {
           px(0),
         ]),
       }),
-      frame('col', first.title, columnContent(theme, icons, first, width, false), {
-        h: 'fill',
-        layout: flex('column', theme.num('space.5'), [px(0), px(0), px(0), px(0)]),
-      }),
+      frame(
+        'col',
+        first.title,
+        columnContent(theme, icons, first, width, { over: false, creating: false }),
+        {
+          h: 'fill',
+          layout: flex('column', theme.num('space.5'), [px(0), px(0), px(0), px(0)]),
+        },
+      ),
     ],
     { h: 'fix', width, layout: flex('column', px(0), [px(0), px(0), px(0), px(0)]) },
   );
 }
 
-/** Kanban: stages as folders of lifted, taped cards; an empty folder dashed and narrow; dragging (the folder that takes it in accent, the landing place); on a phone, tabs and one stage. */
+/** Kanban: stages as folders of lifted, taped cards; an empty folder dashed and narrow; dragging (the folder that takes it in accent, the landing place); a new card's form; on a phone, tabs and one stage. */
 export function kanbanSet(theme: Theme, icons: Icons): ComponentSet {
   const designs: Record<string, FrameNode> = {
-    board: board(theme, icons, false),
-    dragging: board(theme, icons, true),
+    board: board(theme, icons, 'board'),
+    dragging: board(theme, icons, 'dragging'),
+    creating: board(theme, icons, 'creating'),
     phone: phone(theme, icons),
   };
   return {
@@ -391,14 +491,17 @@ function cardMarkup(c: Card): string {
   return `<article class="feitio-kanban-card" data-id="${c.title}" data-to="writing" aria-label="${c.title}"><strong>${c.title}</strong><span>${c.detail}</span>${end}</article>`;
 }
 
-function columnMarkup(c: Column, i: number, dragging: boolean): string {
+const draftMarkup = `<form class="feitio-kanban-card draft"><label for="new-1">Title</label><textarea class="feitio-textarea" id="new-1" required rows="2" style="${focusStyle}"></textarea><div class="actions"><button type="submit" class="feitio-button" data-variant="primary" data-size="small">Save</button><button type="button" class="feitio-button" data-size="small">Cancel</button></div></form>`;
+
+function columnMarkup(c: Column, i: number, state: string): string {
   const n = c.cards.length;
-  const over = dragging && c.id === 'review';
+  const over = state === 'dragging' && c.id === 'review';
+  const creating = state === 'creating';
   const attrs = `${i === 0 ? ' data-current=""' : ''}${n ? '' : ' data-empty=""'}${over ? ' data-over=""' : ''}`;
   const empty = c.empty ? `<p class="empty"${n > 0 ? ' hidden' : ''}>${c.empty}</p>` : '';
   const slot = over ? `<div class="slot" style="block-size: ${cardHeight(false)}px"></div>` : '';
   const add = c.add
-    ? `<button type="button" class="add" data-field="Title">${iconMarkup('plus')}Add a card</button>`
+    ? `${creating ? draftMarkup : ''}<button type="button" class="add" data-field="Title"${creating ? ' hidden' : ''}>${iconMarkup('plus')}Add a card</button>`
     : '';
   return `<div class="col" role="group" data-col="${c.id}"${attrs}><div class="col-head" style="inline-size: ${c.tab}px"><h3>${c.title}</h3><span class="n">${n}</span></div>${empty}${slot}${c.cards.map(cardMarkup).join('')}${add}</div>`;
 }
@@ -411,7 +514,7 @@ function kanbanMarkup([state]: readonly string[]): string {
         `<button type="button" data-col="${c.id}" aria-pressed="${i === 0}"${c.cards.length ? ' data-has=""' : ''}>${c.title} <span class="n">${c.cards.length}</span></button>`,
     )
     .join('');
-  const cols = columns.map((c, i) => columnMarkup(c, i, state === 'dragging')).join('');
+  const cols = columns.map((c, i) => columnMarkup(c, i, state ?? 'board')).join('');
   const width = wide ? 3 * folder.col + folder.colEmpty + 48 : 360;
   return `<div class="feitio-kanban" data-ref data-move-label="Move to" style="width: ${width}px"><div class="feitio-kanban-scroll tabs-scroll"><div class="tabs" role="group" aria-label="Posts">${tabs}</div></div><div class="feitio-kanban-scroll"><div class="cols">${cols}</div></div></div>`;
 }

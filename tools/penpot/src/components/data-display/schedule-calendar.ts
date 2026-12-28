@@ -303,7 +303,7 @@ function row(theme: Theme, icons: Icons, r: Row, index: number): FrameNode {
   );
 }
 
-function day(theme: Theme, icons: Icons, date: string, w: number): FrameNode {
+function day(theme: Theme, icons: Icons, date: string, w: number, stacked: boolean): FrameNode {
   const weekend = [0, 6].includes(weekday(date));
   const past = date < today;
   const current = date === today;
@@ -352,7 +352,8 @@ function day(theme: Theme, icons: Icons, date: string, w: number): FrameNode {
         ];
   return frame(date, `${names[weekday(date)]} ${dayLabel(date)}`, [head, ...body], {
     h: 'fix',
-    v: 'fill',
+    // Side by side the days of a week are as tall as the tallest; stacked, each as tall as its rows.
+    v: stacked ? 'auto' : 'fill',
     width: w - 2,
     layout: flex('column', theme.num('space.2'), [
       theme.num('space.2'),
@@ -385,7 +386,13 @@ function weeks(theme: Theme, icons: Icons, narrow: boolean): FrameNode {
         `week ${w + 1}`,
         Array.from({ length: 7 }, (_, i) => {
           const date = addDays(start, w * 7 + i);
-          return day(theme, icons, date, i === 0 || i === 6 ? sizes.weekend : sizes.weekday);
+          return day(
+            theme,
+            icons,
+            date,
+            i === 0 || i === 6 ? sizes.weekend : sizes.weekday,
+            narrow,
+          );
         }),
         // The lines sit outside the days: the week's padding holds them, the gap is wider by both.
         // Narrow, the days stack.

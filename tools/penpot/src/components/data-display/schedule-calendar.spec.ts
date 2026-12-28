@@ -82,6 +82,7 @@ describe('scheduleCalendarSet', async () => {
     expect(narrow.width).toBe(360);
     const week = (narrow.children[1] as FrameNode).children[0] as FrameNode;
     expect(week.layout?.dir).toBe('column');
+    expect((week.children[0] as FrameNode).v).toBe('auto');
     expect(((narrow.children[0] as FrameNode).children[0] as FrameNode).layout?.dir).toBe('column');
   });
 

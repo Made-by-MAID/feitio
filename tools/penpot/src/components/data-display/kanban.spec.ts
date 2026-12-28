@@ -63,7 +63,23 @@ describe('kanbanSet', async () => {
     expect(dots[2]).toBeUndefined();
   });
 
+  test('creating: the new card’s form, focused, in place of the add button; the folders grow to it', () => {
+    const writing = find('creating').children[1] as FrameNode;
+    expect(writing.height).toBeCloseTo(36 + 24 + 150 + 40 + 191.2 + 16, 5);
+    const body = writing.children[0] as FrameNode;
+    const draft = body.children.at(-1) as FrameNode;
+    expect(draft.key).toBe('draft');
+    const paper = draft.children[0] as FrameNode;
+    expect((paper.children[1] as FrameNode).halo?.paint.token).toBe('color.surface');
+    expect(((paper.children[2] as FrameNode).children[0] as FrameNode).fill?.token).toBe(
+      'color.accent',
+    );
+  });
+
   test('the reference', () => {
+    expect(kanbanComponent.reference('kanban', ['creating'])).toContain(
+      'class="feitio-kanban-card draft"',
+    );
     expect(kanbanComponent.reference('kanban', ['dragging'])).toContain('data-over');
     expect(kanbanComponent.reference('kanban', ['board'])).toContain('class="add"');
     expect(kanbanComponent.reference('kanban', ['phone'])).toContain('width: 360px');
