@@ -12,7 +12,7 @@ import type { Theme } from '../modules/feitio/calculations/make-theme.ts';
 import type { ComponentSet } from '../modules/feitio/data/component-set.ts';
 import { createFontkitMeasurer } from '../modules/fonts/actions/create-fontkit-measurer.ts';
 import { ensureTeamFonts } from '../modules/fonts/actions/ensure-team-fonts.ts';
-import { latinFontFaces } from '../modules/fonts/calculations/latin-font-faces.ts';
+import { bundledFontFaces } from '../modules/fonts/calculations/bundled-font-faces.ts';
 import { findOrCreateFile } from '../modules/library/actions/find-or-create-file.ts';
 import { componentKey, componentPage } from '../modules/library/calculations/component-page.ts';
 import { cover, type Hero } from '../modules/library/calculations/cover.ts';
@@ -47,14 +47,10 @@ export type SyncOptions = {
 /** Everything the files share: the tokens, the theme, the fonts, the measure, the icons and the docs. */
 async function prepare(options: SyncOptions) {
   const { library, resolvedBySet, kit } = await loadKit(options.feitioCore);
-  const faces = latinFontFaces(await Bun.file(join(options.feitioCore, 'css', 'fonts.css')).text());
-  const fontIds = await ensureTeamFonts(
-    options.rpc,
-    options.teamId,
-    join(options.feitioCore, 'fonts'),
-    faces,
-  );
-  const measurer = createFontkitMeasurer(join(options.feitioCore, 'fonts'), faces);
+  const fontsDir = join(import.meta.dir, '..', '..', 'fonts');
+  const faces = bundledFontFaces([...new Bun.Glob('*.woff2').scanSync(fontsDir)]);
+  const fontIds = await ensureTeamFonts(options.rpc, options.teamId, fontsDir, faces);
+  const measurer = createFontkitMeasurer(fontsDir, faces);
   function measure(text: string, style: TextStyle): number {
     const face = {
       family: style.family,

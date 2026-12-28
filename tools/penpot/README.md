@@ -23,6 +23,13 @@ bun run penpot:compare                 # Penpot's drawing beside Feitio's CSS, p
 - Google Chrome for `compare` (`CHROME`).
 - Team, project and public URL: `PENPOT_TEAM_ID`, `PENPOT_PROJECT_ID`, `PENPOT_PUBLIC_URL` (see `src/main.ts`).
 
+## Fonts
+
+`fonts/` holds Alegreya and Alegreya Sans complete (Latin Extended, Greek, Cyrillic, Vietnamese), in the
+weights Feitio uses, from the Google Fonts repository (SIL Open Font License 1.1, `fonts/OFL-*.txt`).
+They have the same metrics and kerning as the Latin subsets Feitio serves; Penpot takes one file per
+weight and style, so the sync uploads these as team fonts (and replaces an older upload of a face).
+
 ## How it is built
 
 - `modules/tokens`: Feitio's DTCG files mapped to Penpot token types (a dimension's type comes from its
